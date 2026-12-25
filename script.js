@@ -29,7 +29,7 @@ const I18N = {
         mythic_buy_atk: "🌌 Меч Бездны (1,000,000 монет)", mythic_buy_hp: "👑 Щит Этернала (1,000,000 монет)", mythic_buy_gold: "💎 Рог Изобилия (1,000,000 монет)",
         mythic_squad: "Мифический отряд",
         banner_title: "Молитва Прекрасных Воительниц",
-        banner_subtitle: "1 призыв = 100 монет. Соберите сильнейший отряд для покорения подземелий.",
+        banner_subtitle: "Выберите цель призыва. Соберите сильнейший отряд для покорения подземелий.",
         btn_summon_x1: "Призыв x1", btn_summon_x10: "Призыв x10",
         forge_common: "🟢 Обычная Ковка", forge_rare: "🔵 Редкая Ковка", forge_epic: "🟣 Эпическая Ковка", forge_legendary: "🟡 Легендарная Ковка", forge_mythic: "👑 Мифический крафт",
         forge_cost_c: "Стоимость: 10 🟢", forge_cost_r: "Стоимость: 10 🔵", forge_cost_e: "Стоимость: 10 🟣", forge_cost_l: "Стоимость: 5 🟡", forge_cost_m: "Стоимость: 20 🟡 легендарных жетонов",
@@ -116,7 +116,7 @@ const I18N = {
         alert_warehouse_full_rarity: "Склад этой редкости всё ещё полон!",
         alert_forge_full: "Ваша оружейная для редкости {tier} забита! Максимум: {n} шт.",
         alert_not_enough_tokens_or_space: "Недостаточно жетонов {tier} или нет свободного места!",
-        alert_need3_reforge: "Необходимо минимум 3 свободных реликвии редкости {tier} для перековки!",
+        alert_need3_reforge: "Нужны 3 свободные реликвии без защиты · {tier}",
         alert_mythic_full: "Оружейная мификов переполнена!",
         wiki_rank: "Ранг", wiki_mythic_rank: "👑 МИФИЧЕСКИЙ РАНГ",
         wiki_owned: "✅ Открыта (копий: {n}/10)", wiki_owned_mythic: "✅ Получена", wiki_locked: "🔒 Закрыта",
@@ -164,7 +164,7 @@ const I18N = {
         mythic_buy_atk: "🌌 Blade of the Abyss (1,000,000 coins)", mythic_buy_hp: "👑 Aegis of the Eternal (1,000,000 coins)", mythic_buy_gold: "💎 Horn of Plenty (1,000,000 coins)",
         mythic_squad: "Mythic Squad",
         banner_title: "Prayer of the Beautiful Warriors",
-        banner_subtitle: "1 summon = 100 coins. Gather the strongest squad to conquer the dungeons.",
+        banner_subtitle: "Pick your summon target. Gather the strongest squad to conquer the dungeons.",
         btn_summon_x1: "Summon x1", btn_summon_x10: "Summon x10",
         forge_common: "🟢 Common Forging", forge_rare: "🔵 Rare Forging", forge_epic: "🟣 Epic Forging", forge_legendary: "🟡 Legendary Forging", forge_mythic: "👑 Mythic crafting",
         forge_cost_c: "Cost: 10 🟢", forge_cost_r: "Cost: 10 🔵", forge_cost_e: "Cost: 10 🟣", forge_cost_l: "Cost: 5 🟡", forge_cost_m: "Cost: 20 🟡 legendary tokens",
@@ -251,7 +251,7 @@ const I18N = {
         alert_warehouse_full_rarity: "This rarity's storage is still full!",
         alert_forge_full: "Your armory for rarity {tier} is full! Maximum: {n} pcs.",
         alert_not_enough_tokens_or_space: "Not enough {tier} tokens or no free space!",
-        alert_need3_reforge: "You need at least 3 free {tier} relics to reforge!",
+        alert_need3_reforge: "Reforging requires 3 spare, unlocked {tier} relics.",
         alert_mythic_full: "The mythic armory is full!",
         wiki_rank: "Rank", wiki_mythic_rank: "👑 MYTHIC RANK",
         wiki_owned: "✅ Unlocked (copies: {n}/10)", wiki_owned_mythic: "✅ Obtained", wiki_locked: "🔒 Locked",
@@ -568,7 +568,7 @@ function buildCharCardHTML(char, currentCharAtk, currentCharHp, currentCharGold,
         pickerHTML += `
             <div class="gear-picker-item ${isEq ? 'equipped' : ''}" style="border-left-color:${rarityColors[gear.rarity]}" onclick="changeEquipmentFromPicker('${char.id}','${gear.instanceId}')">
                 ${buildGearPortraitHTML(gear, 'gear-portrait-sm')}
-                <span class="gpi-text">[${tierLabel(gear.rarity)}] ${localizedName(gear)} (+${gear.bonus.toFixed(2)} ${getGearLabel(gear.type)}${pctTag})</span>
+                <span class="gpi-text">[${tierLabel(gear.rarity)}] ${relicName(gear)} (+${gear.bonus.toFixed(2)} ${getGearLabel(gear.type)}${pctTag})</span>
                 ${isEq ? '<span class="gpi-check">✓</span>' : ''}
             </div>
         `;
@@ -591,6 +591,7 @@ function buildCharCardHTML(char, currentCharAtk, currentCharHp, currentCharGold,
         <div class="char-portrait-full">
             <div class="char-stars-badge" style="color:${rarityColors[char.stars]}">${starsStr}</div>
             <div class="char-count" ${isMax ? 'style="background:#ff8f00;"' : ''}>${countText}</div>
+            ${char.stars===5 ? face(char) : ''}
             <div class="portrait-fallback">${portraitInitial}</div>
             <img class="portrait-img" src="assets/characters/${char.id}.png" alt=""
                  onload="this.previousElementSibling.style.display='none';"
@@ -602,7 +603,7 @@ function buildCharCardHTML(char, currentCharAtk, currentCharHp, currentCharGold,
         </div>
         <button class="lead-btn" onclick="rosterAction('${char.id}')" style="color:${schoolOf(char).color}">${icon(schoolOf(char).id)} ${rosterLabel(char.id)}</button>
         <div class="char-card-details">
-            <b>${tr(schoolOf(char).skill)} · ${tr(schoolOf(char).note)}</b>
+            <b>${tr(spellOf(char).skill)} · ${tr(spellOf(char).note)}</b>
             <div class="char-stat-row">
                 <span class="char-income">${currentCharAtk.toFixed(2)} ${currentLang === 'en' ? 'ATK' : 'АТК'}</span>
                 <span class="char-hp-stat">${currentCharHp.toFixed(2)} ${currentLang === 'en' ? 'HP' : 'ХП'}</span>
@@ -1182,7 +1183,7 @@ function heroStatMultiplier() {
     return Math.pow(2, player.dailyReward.powerDoubles);
 }
 
-function calculateTotalAtk() {
+function calculateTotalAtk(inventory=player.gearInventory) {
     let total = 0;
     const party = combatParty();
     let globalMultiplier = 1;
@@ -1192,7 +1193,7 @@ function calculateTotalAtk() {
         let charAtk = char.baseAtk * (1 + (char.count - 1) * 0.5);
         if (char.stars < 6 && hasCdrChronos) charAtk *= 1.10; 
 
-        const equipped = player.gearInventory.find(g => g.equippedTo === char.id);
+        const equipped = inventory.find(g => g.equippedTo === char.id);
         if (equipped && equipped.type === "atk") {
             if (equipped.rarity === "mythic") {
                 charAtk = (charAtk + equipped.bonus) * (1 + (equipped.pct || 0) / 100);
@@ -1214,7 +1215,7 @@ function calculateTotalAtk() {
     return total * (formationBuff(party).assault ? 1.25 : 1) * globalMultiplier * trainingBonus('strength') * (1 + bonusFrom('blade'));
 }
 
-function calculateTotalHp() {
+function calculateTotalHp(inventory=player.gearInventory) {
     let total = 0;
     const party = combatParty();
     const hasCdrChronos = party.some(c => c.id === "mythic_cdr_buff");
@@ -1223,7 +1224,7 @@ function calculateTotalHp() {
         let charHp = char.baseHp * (1 + (char.count - 1) * 0.5);
         if (char.stars < 6 && hasCdrChronos) charHp *= 1.10;
 
-        const equipped = player.gearInventory.find(g => g.equippedTo === char.id);
+        const equipped = inventory.find(g => g.equippedTo === char.id);
         if (equipped && equipped.type === "hp") {
             if (equipped.rarity === "mythic") {
                 charHp = (charHp + equipped.bonus) * (1 + (equipped.pct || 0) / 100);
@@ -1241,7 +1242,7 @@ function calculateTotalBM() {
     return calculateTotalAtk() + calculateTotalHp();
 }
 
-function calculateTotalGoldIncome(includeBoost = true) {
+function calculateTotalGoldIncome(includeBoost = true, inventory=player.gearInventory) {
     let totalGold = 0;
     let globalGoldMultiplier = 1;
     const hasCdrChronos = player.ownedCharacters.some(c => c.id === "mythic_cdr_buff");
@@ -1250,7 +1251,7 @@ function calculateTotalGoldIncome(includeBoost = true) {
         let charGold = char.baseGold * (1 + (char.count - 1) * 0.5);
         if (char.stars < 6 && hasCdrChronos) charGold *= 1.10;
 
-        const equipped = player.gearInventory.find(g => g.equippedTo === char.id);
+        const equipped = inventory.find(g => g.equippedTo === char.id);
         if (equipped && equipped.type === "gold") {
             if (equipped.rarity === "mythic") {
                 charGold = (charGold + equipped.bonus) * (1 + (equipped.pct || 0) / 100);
@@ -1357,7 +1358,8 @@ function spawnEnemy() {
     currentEnemy.hp = stats.hp;
     currentEnemy.atk = stats.atk;
 
-    currentEnemy.reward = getGoldReward(player.battleStage, hpMod) * (player.blessing === 'wealth' ? 2 : 1);
+    currentEnemy.firstClear = isBoss && player.battleStage > player.journey.best ? 1000 : 0;
+    currentEnemy.reward = getGoldReward(player.battleStage, hpMod) * (player.blessing === 'wealth' ? 2 : 1) + currentEnemy.firstClear;
     setArenaResting(false);
     renderArenaEnemySide();
 }
@@ -1381,17 +1383,17 @@ function generateRandomGear(tier, focus) {
 }
 
 function getDynamicDropTier(stage) {
-    let wLegendary = Math.min(15, 0.2 + (stage * 0.15)); 
-    let wEpic = Math.min(30, 3.8 + (stage * 0.35));       
-    let wRare = Math.min(45, 16.0 + (stage * 0.5));       
-    let wCommon = Math.max(10, 100 - (wLegendary + wEpic + wRare));
+    const wLegendary = Math.min(8, Math.max(0, stage - 29) * 0.06);
+    const wEpic = Math.min(25, Math.max(0, stage - 9) * 0.25);
+    const wRare = Math.min(45, 8 + stage * 0.45);
+    const wCommon = Math.max(10, 100 - (wLegendary + wEpic + wRare));
 
     const totalWeight = wLegendary + wEpic + wRare + wCommon;
     const roll = Math.random() * totalWeight;
 
-    if (roll <= wLegendary) return 'legendary';
-    if (roll <= wLegendary + wEpic) return 'epic';
-    if (roll <= wLegendary + wEpic + wRare) return 'rare';
+    if (roll < wLegendary) return 'legendary';
+    if (roll < wLegendary + wEpic) return 'epic';
+    if (roll < wLegendary + wEpic + wRare) return 'rare';
     return 'common';
 }
 
@@ -1467,13 +1469,14 @@ function claimPendingGear() {
 }
 
 function sellOldGearFromOverflow(instanceId) {
-    const itemIndex = player.gearInventory.findIndex(g => g.instanceId === instanceId && g.equippedTo === null);
+    const itemIndex = player.gearInventory.findIndex(g => g.instanceId === instanceId && spare(g));
     if (itemIndex === -1) return;
 
     const item = player.gearInventory[itemIndex];
     const price = GEAR_SELL_PRICES[item.rarity] || 50;
     
     player.gold += price;
+    addDust(salvageYield(item));
     player.gearInventory.splice(itemIndex, 1);
     
     showToast(t('toast_old_gear_sold', { price: price }), '#4caf50');
@@ -1484,7 +1487,7 @@ function sellOldGearFromOverflow(instanceId) {
 }
 
 function bulkReforgeFromOverflow(tier) {
-    const unequipped = player.gearInventory.filter(g => g.rarity === tier && g.equippedTo === null);
+    const unequipped = player.gearInventory.filter(g => g.rarity === tier && spare(g));
     if (unequipped.length < 3) {
         showToast(t('alert_need3_reforge', { tier: tierLabel(tier) }), '#ff5252');
         return;
@@ -1493,7 +1496,7 @@ function bulkReforgeFromOverflow(tier) {
     let removedCount = 0;
     for (let i = player.gearInventory.length - 1; i >= 0; i--) {
         const g = player.gearInventory[i];
-        if (g.rarity === tier && g.equippedTo === null && removedCount < 3) {
+        if (g.rarity === tier && spare(g) && removedCount < 3) {
             player.gearInventory.splice(i, 1);
             removedCount++;
         }
@@ -1524,7 +1527,7 @@ function renderOverflowInventoryManager() {
     if (!listDiv) return;
     listDiv.innerHTML = '';
     
-    const unequippedItems = player.gearInventory.filter(g => g.equippedTo === null);
+    const unequippedItems = player.gearInventory.filter(spare);
     
     const claimBtn = document.getElementById('btn-overflow-claim');
     if (claimBtn) {
@@ -1574,80 +1577,6 @@ function renderOverflowInventoryManager() {
         `;
         listDiv.appendChild(row);
     });
-}
-
-function pullCharacter() {
-    const roll = Math.random() * 100;
-    let selectedRarity = 1;
-
-    if (roll <= DROP_RATES[5]) selectedRarity = 5;
-    else if (roll <= DROP_RATES[5] + DROP_RATES[4]) selectedRarity = 4;
-    else if (roll <= DROP_RATES[5] + DROP_RATES[4] + DROP_RATES[3]) selectedRarity = 3;
-    else if (roll <= DROP_RATES[5] + DROP_RATES[4] + DROP_RATES[3] + DROP_RATES[2]) selectedRarity = 2;
-    else selectedRarity = 1;
-
-    if (++player.pity >= PITY_LIMIT) selectedRarity = 5;
-    if (selectedRarity === 5) { player.pity = 0; atlas().stars5++; }
-    player.journey.pulls++;
-    const pool = CHARACTER_DATABASE[selectedRarity];
-    return pool[Math.floor(Math.random() * pool.length)];
-}
-
-const MAX_PULLS_PER_ACTION = 300;
-
-function handlePulls(amount) {
-    let pullsToPerform = amount;
-    if (amount === 'max') pullsToPerform = Math.min(Math.floor(player.gold / 100), MAX_PULLS_PER_ACTION);
-
-    if (typeof amount === 'number' && player.gold < amount * 100) {
-        pullsToPerform = 0;
-    }
-
-    if (pullsToPerform <= 0) {
-        showToast(t('toast_not_enough_gold'), "#ff3333");
-        return;
-    }
-
-    if (!spendGold(pullsToPerform * 100)) return;
-    grantPulls(pullsToPerform, false);
-}
-
-function grantPulls(pullsToPerform, rewarded) {
-    clearSummonHighlight();
-    const oldMaxHp = calculateTotalHp();
-    const hpRatio = oldMaxHp > 0 ? (player.squadCurrentHp / oldMaxHp) : 1;
-
-    let results = [];
-
-    for (let i = 0; i < pullsToPerform; i++) {
-        let char = pullCharacter();
-        let existing = player.ownedCharacters.find(c => c.id === char.id);
-        results.push({...char, result: !existing ? 'new' : existing.count >= 10 ? 'token' : 'copy'});
-        if (existing) {
-            if (existing.count < 10) {
-                existing.count++;
-            } else {
-                if (char.stars === 1 || char.stars === 2) player.tokens.common += char.stars;
-                else if (char.stars === 3) player.tokens.rare += 1;
-                else if (char.stars === 4) player.tokens.epic += 1;
-                else if (char.stars === 5) player.tokens.legendary += 1;
-            }
-        } else {
-            player.ownedCharacters.push({ ...char, count: 1 });
-        }
-    }
-
-    player.ownedCharacters.sort((a,b)=>b.stars-a.stars);
-    fillParty();
-    const newMaxHp = calculateTotalHp();
-    player.squadCurrentHp = Math.min(hpRatio * newMaxHp, newMaxHp);
-
-    document.getElementById('modal-title').innerText = t('gacha_result_title', { n: pullsToPerform });
-    lastGachaWasRewarded = rewarded;
-    showGachaModal(results, "char");
-    renderInventory();
-    updateUI();
-    saveGame();
 }
 
 function rollGear(tier, mode) {
@@ -1724,13 +1653,14 @@ function buyCharacterCopy(charId, stars) {
 }
 
 function sellGear(instanceId) {
-    const itemIndex = player.gearInventory.findIndex(g => g.instanceId === instanceId && g.equippedTo === null);
+    const itemIndex = player.gearInventory.findIndex(g => g.instanceId === instanceId && spare(g));
     if (itemIndex === -1) return;
 
     const item = player.gearInventory[itemIndex];
     const price = GEAR_SELL_PRICES[item.rarity] || 50;
     
     player.gold += price;
+    addDust(salvageYield(item));
     player.gearInventory.splice(itemIndex, 1);
     
     showToast(t('toast_gear_sold', { price: price }), '#4caf50');
@@ -1740,7 +1670,7 @@ function sellGear(instanceId) {
 }
 
 function bulkReforge(tier) {
-    const unequipped = player.gearInventory.filter(g => g.rarity === tier && g.equippedTo === null);
+    const unequipped = player.gearInventory.filter(g => g.rarity === tier && spare(g));
     if (unequipped.length < 3) {
         showToast(t('alert_need3_reforge', { tier: tierLabel(tier) }), '#ff5252');
         return;
@@ -1749,7 +1679,7 @@ function bulkReforge(tier) {
     let removedCount = 0;
     for (let i = player.gearInventory.length - 1; i >= 0; i--) {
         const g = player.gearInventory[i];
-        if (g.rarity === tier && g.equippedTo === null && removedCount < 3) {
+        if (g.rarity === tier && spare(g) && removedCount < 3) {
             player.gearInventory.splice(i, 1);
             removedCount++;
         }
@@ -1775,7 +1705,7 @@ function bulkReforge(tier) {
 }
 
 function bulkReforgeAll(tier) {
-    const countFree = () => player.gearInventory.filter(g => g.rarity === tier && g.equippedTo === null).length;
+    const countFree = () => player.gearInventory.filter(g => g.rarity === tier && spare(g)).length;
 
     if (countFree() < 3) {
         showToast(t('alert_need3_reforge', { tier: tierLabel(tier) }), '#ff5252');
@@ -1792,7 +1722,7 @@ function bulkReforgeAll(tier) {
         let removedCount = 0;
         for (let i = player.gearInventory.length - 1; i >= 0 && removedCount < 3; i--) {
             const g = player.gearInventory[i];
-            if (g.rarity === tier && g.equippedTo === null) {
+            if (g.rarity === tier && spare(g)) {
                 player.gearInventory.splice(i, 1);
                 removedCount++;
             }
@@ -2305,7 +2235,7 @@ function sortGearForPicker(list) {
 }
 
 function getBestAvailableGearForChar(char) {
-    const available = player.gearInventory.filter(g => g.equippedTo === null);
+    const available = player.gearInventory.filter(spare);
     if (available.length === 0) return null;
 
     const recType = recommendMythicGear(char).type;
@@ -2325,6 +2255,7 @@ function equipRecommendedGear(charId) {
     const oldMaxHp = calculateTotalHp();
     const hpRatio = oldMaxHp > 0 ? (player.squadCurrentHp / oldMaxHp) : 1;
 
+    if (equippedBy(charId)?.locked) return showToast(say('Реликвия защищена в кузне','Relic locked in the forge'));
     player.gearInventory.forEach(g => { if (g.equippedTo === charId) g.equippedTo = null; });
     const best = getBestAvailableGearForChar(char);
 
@@ -2351,8 +2282,9 @@ function equipRecommendedGearAll() {
     const hpRatio = oldMaxHp > 0 ? (player.squadCurrentHp / oldMaxHp) : 1;
 
     const sortedChars = [...player.ownedCharacters].sort((a,b) => Number(player.lineup.includes(b.id)) - Number(player.lineup.includes(a.id)) || b.stars-a.stars);
-    player.gearInventory.forEach(g => { g.equippedTo = null; });
+    player.gearInventory.forEach(g => { if (!g.locked) g.equippedTo = null; });
     sortedChars.forEach(char => {
+        if (equippedBy(char.id)) return;
         const best = getBestAvailableGearForChar(char);
         if (best) best.equippedTo = char.id;
     });
@@ -2384,9 +2316,6 @@ function updateUI() {
         }
     }
     
-    const maxPullsCount = Math.min(Math.floor(player.gold / 100), MAX_PULLS_PER_ACTION);
-    document.getElementById('btn-summon-max').innerText = currentLang === 'en' ? `Summon MAX (${maxPullsCount})` : `Призыв МАКС (${maxPullsCount})`;
-
     const adBtn = document.getElementById('btn-summon-ad');
     if (adBtn) {
         adBtn.innerText = t('ad_summon_btn', { n: getAdSummonAmount() });
@@ -2416,6 +2345,7 @@ function updateUI() {
     if (mythicPanel && currentHall === 'goddess') {
         if (player.ownedCharacters.length > 0) {
             mythicPanel.style.display = 'block';
+            renderMythicGate();
             const diff = 1800 - player.mythicTimer;
             document.getElementById('mythic-timer-display').innerText = t('mythic_timer', { m: Math.floor(diff/60), s: diff%60 });
 
@@ -2486,6 +2416,7 @@ function renderInventory() {
     player.ownedCharacters.sort((a, b) => b.stars - a.stars);
     fillParty();
     renderArenaSquadSide();
+    if (currentHall === 'armory') return drawArmory();
     if (!['heroes', 'forge', 'goddess'].includes(currentHall)) return;
     if (currentHall === 'heroes') byId('positions').innerHTML = squadEditor();
     const grid = document.getElementById('inventory-grid');
@@ -2578,9 +2509,9 @@ function renderInventory() {
             row.innerHTML = `
                 <div class="unassigned-item-left">
                     ${buildGearPortraitHTML(gear, 'gear-portrait-sm')}
-                    <span>${localizedName(gear)}<br>+${gear.bonus.toFixed(2)} ${getGearLabel(gear.type)}${pctTag}</span>
+                    <span>${gear.locked?"◆ ":""}${relicName(gear)}<br>+${gear.bonus.toFixed(2)} ${getGearLabel(gear.type)}${pctTag}</span>
                 </div>
-                <button class="btn-sell-gear" onclick="sellGear('${gear.instanceId}')" title="${sellTitle}">💰</button>
+                <button class="btn-sell-gear" ${gear.locked?"disabled":""} onclick="sellGear('${gear.instanceId}')" title="${sellTitle}">💰</button>
             `;
             rGrid.appendChild(row);
         });
@@ -2589,11 +2520,13 @@ function renderInventory() {
 }
 
 function showGachaModal(items, type) {
-    items.sort((a,b) => (b.stars || RARITY_RANK[b.rarity]) - (a.stars || RARITY_RANK[a.rarity]));
+    const score = item => (item.stars || RARITY_RANK[item.rarity]) * 10 + (item.hit ? 3 : item.result === 'new' ? 2 : item.result === 'fragment' ? -1 : 0);
+    items.sort((a,b) => score(b) - score(a));
     const modal = document.getElementById('gacha-modal');
     const grid = document.getElementById('modal-results-grid');
     if (!modal || !grid) return;
 
+    byId('wish-recap').textContent = '';
     lastGachaModalType = type;
     grid.innerHTML = '';
     modal.style.display = 'flex';
@@ -2605,7 +2538,7 @@ function showGachaModal(items, type) {
             el.style.setProperty('--rarity-color', rarityColors[item.stars]);
             let starsStr = item.stars === 6 ? (currentLang === 'en' ? "👑 MYTHIC" : "👑 МИФИК") : "★".repeat(item.stars);
             el.innerHTML = `
-                ${buildCharPortraitSquareHTML(item)}
+                ${item.stars===5 ? face(item) : buildCharPortraitSquareHTML(item)}
                 <div class="char-stars" style="color:${rarityColors[item.stars]}">${starsStr}</div>
                 <div class="char-name" style="white-space:normal;">${localizedName(item)}</div>
             `;
@@ -2621,7 +2554,7 @@ function showGachaModal(items, type) {
         if (item.result) {
             const tag = document.createElement('small');
             tag.className = 'result-' + item.result;
-            tag.textContent = word(item.result);
+            tag.textContent = resultLabel(item);
             el.appendChild(tag);
         }
         el.style.animationDelay = Math.min(index, 12) * 65 + 'ms';
@@ -2645,7 +2578,7 @@ function closeModal() {
 }
 
 setInterval(() => {
-    if (!gameBooted || paused || currentHall === 'expeditions' || document.visibilityState === 'hidden' || isAdFreeze || isSdkPaused) return;
+    if (!gameBooted || paused || ['expeditions','armory','forge','odds'].includes(currentHall) || document.visibilityState === 'hidden' || isAdFreeze || isSdkPaused) return;
     if (pendingDroppedGear !== null || document.getElementById('overflow-modal').style.display === 'flex') {
         return; 
     }
@@ -2659,11 +2592,7 @@ setInterval(() => {
         player.timeAlive++;
         player.totalTimeAlive++;
         
-        player.mythicTimer++;
-        if (player.mythicTimer >= 1800) {
-            player.mythicTimer = 0;
-            grantMythicHeroChance();
-        }
+        advanceMythic(1);
     }
 
     if (player.mythicCooldowns) {
@@ -2754,6 +2683,7 @@ setInterval(() => {
 
         if (currentEnemy.hp <= 0) {
             player.gold += currentEnemy.reward;
+            if (currentEnemy.firstClear) showToast(say('Первая победа над боссом · +1 000 монет','First boss clear · +1,000 coins'), '#ffe193');
             
             player.bossWinStreak++;
             if (player.bossWinStreak > player.maxBossWinStreak) player.maxBossWinStreak = player.bossWinStreak;
@@ -2763,10 +2693,12 @@ setInterval(() => {
             player.journey.best = Math.max(player.battleStage, player.journey.best);
             const reward = currentEnemy.reward;
             winEffect();
-            const tier = getDynamicDropTier(player.battleStage);
+            const drop = player.journey.kills === 1 || isBossStage() || Math.random() < .3;
+            const tier = drop && getDynamicDropTier(player.battleStage);
             player.battleStage++;
             spawnEnemy();
-            executeMonsterDrop(tier, reward);
+            if (drop) executeMonsterDrop(tier, reward);
+            else showSpoils(null, reward);
             saveGame();
         }
     }
@@ -2928,7 +2860,7 @@ function showTimedInterstitialAd() {
 }
 
 function getAdSummonAmount() {
-    return Math.min(Math.max(1, player.battleStage), 100);
+    return 1;
 }
 
 function handleRewardedSummon() {
@@ -3015,11 +2947,7 @@ function watchAdForMythicSpeedup() {
     freezeGameForAd(true);
     const started = Bridge.showRewarded({
         onRewarded: () => {
-            player.mythicTimer += 60;
-            if (player.mythicTimer >= 1800) {
-                player.mythicTimer = 0;
-                grantMythicHeroChance();
-            }
+            advanceMythic(60);
             showToast(t('toast_ad_mythic_speedup', { m: 1 }), '#ffd700');
             updateUI();
             saveGame();
@@ -3185,7 +3113,7 @@ const ONBOARDING_SLIDES = [
     { img: 'assets/world/vale.webp', title: ['Бой за долину','Battle for the valley'], text: ['Отряд атакует сам. Каждый четвёртый бой — босс, затем привал с полным лечением. На каждом десятом этапе меняется локация.','Your party fights automatically. Every fourth fight is a boss, then camp restores all HP. The scenery changes every ten stages.'] },
     { img: 'assets/world/shrine.webp', title: ['Магия капитана','Captain magic'], text: words.guide },
     { img: 'assets/world/wish.webp', title: words.wish, text: words.oddsNote },
-    { img: 'assets/world/vale.webp', title: words.forge, text: ['За победы вы получаете реликвии. Откройте «Героини» и экипируйте отряд. В кузне можно объединить три свободные реликвии или потратить жетоны на новые.','Victories grant relics. Open Heroes and equip your party. In the Forge, combine three spare relics or spend tokens on new ones.'] }
+    { img: 'assets/world/vale.webp', title: words.forge, text: ['Боссы всегда оставляют реликвию. В кузне закалите её за монеты и нанесите руну. Две или четыре одинаковые руны усиливают отряд.','Bosses always drop a relic. Temper it with coins and add a rune at the forge. Equip two or four matching runes to empower your party.'] }
 ];
 let onboardingIndex = 0;
 

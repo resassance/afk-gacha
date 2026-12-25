@@ -11,6 +11,7 @@
     <link rel="icon" href="assets/world/crest.svg">
     <link rel="stylesheet" href="arena.css">
     <link rel="stylesheet" href="expeditions.css">
+    <link rel="stylesheet" href="collection.css">
 </head>
 <body style="visibility:hidden;">
 
@@ -97,16 +98,18 @@
         <aside>
             <section class="banner-section">
                 <div class="art">
-                    <button class="square" data-label="odds" onclick="openHall('odds')"><i data-icon="info"></i></button>
+                    <button class="square" data-label="odds" onclick="openWishes('odds')"><i data-icon="info"></i></button>
+                    <button id="star-path" onclick="openWishes()"></button>
                     <h2 data-word="wish"></h2>
                 </div>
                 <div class="summons">
                     <div class="caption"><span data-word="guarantee"></span><b id="pity"></b></div>
                     <div class="track"><div id="pity-bar"></div></div>
                     <div class="choices">
-                        <button onclick="handlePulls(1)" id="single"><b data-word="pull1"></b><span><i data-icon="coin"></i>100</span></button>
-                        <button onclick="handlePulls(10)" id="ten"><b data-word="pull10"></b><span><i data-icon="coin"></i>1 000</span></button>
+                        <button onclick="handlePulls(1)" id="single"><b data-word="pull1"></b><span><i data-icon="coin"></i><strong id="single-cost"></strong></span></button>
+                        <button onclick="handlePulls(10)" id="ten"><b data-word="pull10"></b><span><i data-icon="coin"></i><strong id="ten-cost"></strong></span></button>
                     </div>
+                    <small id="price-tip"></small>
                     <button onclick="handlePulls('max')" id="btn-summon-max"></button>
                     <button class="ad" onclick="handleRewardedSummon()" id="btn-summon-ad"></button>
                 </div>
@@ -120,7 +123,7 @@
     <nav class="dock">
         <button onclick="openHall('heroes')"><i data-icon="heroes"></i><span data-word="heroes"></span><small id="unique-display"></small></button>
         <button id="journeys-btn" onclick="showAtlas()"><i data-icon="map"></i><span data-word="expeditions"></span></button>
-        <button onclick="openHall('forge')"><i data-icon="forge"></i><span data-word="forge"></span></button>
+        <button onclick="openHall('armory')"><i data-icon="forge"></i><span data-word="forge"></span></button>
         <button onclick="openHall('goddess')"><i data-icon="star"></i><span data-word="goddess"></span></button>
         <button onclick="toggleWiki()"><i data-icon="book"></i><span data-word="book"></span></button>
         <button id="daily-open-btn" onclick="dailyAction()"><i data-icon="gift"></i><span data-word="daily"></span></button>
@@ -145,7 +148,9 @@
         <button class="btn-equip-recommended-all" onclick="equipRecommendedGearAll()" data-i18n="btn_equip_all">🎯 Экипировать всем лучшее доступное снаряжение</button>
         <div class="grid-container" id="inventory-grid"></div>
     </div></div>
+            <div id="armory" hidden></div>
             <div id="forge" hidden>
+                <button class="atlas-btn" data-word="armory" onclick="openHall('armory')"></button>
     <div class="shop-section">
         <div class="section-title" id="warehouse-summary">Древняя Кузня Реликвий (Лимит: 50 мест на ранг)</div>
         <div class="gear-gacha-grid">
@@ -260,6 +265,7 @@
             </div>
         </div>
         <div style="font-size: 11px; color: var(--text-muted); margin: 8px 0;" id="mythic-timer-display">До прихода мифической сущности: 30 мин 0 сек</div>
+        <div id="goddess-path"></div>
         <button class="btn-mythic-speedup-ad" onclick="watchAdForMythicSpeedup()" data-i18n="mythic_speedup_ad_btn">🎬 Ускорить приход на 1 минуту (реклама)</button>
 
         <div class="section-title" style="font-size:13px; margin-top:10px;" data-i18n="mythic_squad">Мифический отряд</div>
@@ -286,9 +292,10 @@
 <div class="modal-overlay" id="gacha-modal">
     <div class="modal-content">
         <h2 class="modal-results-title" id="modal-title">Результаты Призыва</h2>
+        <div id="wish-recap"></div>
         <button id="spotlight" onclick="endReveal()" hidden>
             <span id="summon-rank"></span>
-            <span class="halo"><img id="summon-image" alt=""></span>
+            <span class="halo"><span id="hero-face"></span><img id="summon-image" alt=""></span>
             <strong id="summon-name"></strong>
             <span id="summon-detail"></span>
             <small data-word="continue"></small>
@@ -387,6 +394,8 @@
 <script src="expeditions.js"></script>
 <script src="journal.js"></script>
 <script src="tactics.js"></script>
+<script src="wishes.js"></script>
+<script src="armory.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

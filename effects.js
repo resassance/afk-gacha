@@ -227,6 +227,7 @@ function fireSpell(s,damage,special,index=0,critical=false){
     if(!player.settings.low){
         if(special){
             captainEffect(s);
+            if(s.hero)signatureImpact(s);
             floatText(tr(s.skill),440,.46,s.color,0,true);
         }
         for(let i=0;i<(special?3:1);i++){
@@ -343,12 +344,14 @@ function revealSummons(items){
     playEffect('chime',.42,rank>=4?.92:1.14);
     if(player.settings.low)return;
     if(rank>=4 || items.length===1){
+        byId('hero-face').className=featured.stars===5?'star-face face-'+featured.id:'';
+        byId('summon-image').hidden=featured.stars===5;
         byId('summon-image').src='assets/'+(featured.stars?'characters/':'gears/')+featured.id+'.png';
         byId('summon-name').textContent=localizedName(featured);
         byId('summon-rank').textContent=featured.stars?'★'.repeat(featured.stars):tierLabel(featured.rarity);
-        const school=schoolOf(featured);
+        const school=spellOf(featured);
         byId('summon-detail').textContent=featured.stars
-            ? word(featured.result)+' · '+tr(school.skill)+' · '+tr(school.note)
+            ? resultLabel(featured)+(featured.result==='fragment'?'':' · '+tr(school.skill)+' · '+tr(school.note))
             : '+'+featured.bonus.toFixed(2)+' '+getGearLabel(featured.type);
         byId('spotlight').hidden=false;
         revealTimer=setTimeout(endReveal,rank>=4?2400:1250);
@@ -366,4 +369,60 @@ function revealSummons(items){
             diamond(c,0,100+190*t,7+(i%3)*8,color);
         }
     },0,true);
+}
+
+function signatureImpact(s){
+    enqueue(760,(c,t,h)=>{
+        c.translate(690,h*.63);
+        c.shadowColor=s.color;
+        c.shadowBlur=13;
+        c.globalAlpha=Math.min(1,t*7)*(1-t*t);
+        const spread=1-(1-t)**4;
+        if(s.hero==='esdeath'){
+            c.rotate(t*.7);
+            for(let i=0;i<6;i++){
+                c.rotate(Math.PI/3);
+                diamond(c,0,-75*spread,50*spread,'#abf5ff');
+                c.strokeStyle='#fff';
+                c.lineWidth=3;
+                c.beginPath();
+                c.moveTo(-21,-87*spread);
+                c.lineTo(0,-55*spread);
+                c.lineTo(21,-87*spread);
+                c.stroke();
+            }
+        }else if(s.hero==='freya'){
+            for(const side of [-1,1]){
+                c.save();
+                c.scale(side,1);
+                for(let i=0;i<6;i++){
+                    c.fillStyle=i%2?'#fff6c4':s.color;
+                    c.beginPath();
+                    c.moveTo(0,16);
+                    c.quadraticCurveTo(60,8,(155-i*18)*spread,(-114+i*28)*spread);
+                    c.quadraticCurveTo(65,52,0,16);
+                    c.fill();
+                }
+                c.restore();
+            }
+            glow(c,0,0,74*spread,s.color);
+        }else{
+            const claws=s.hero==='tiamat';
+            for(let i=-1;i<=1;i++){
+                c.save();
+                c.rotate(claws?.58:i*.88);
+                if(claws)c.translate(i*43,0);
+                c.scale(1,spread);
+                c.fillStyle=s.color;
+                c.beginPath();
+                c.moveTo(-24,-148);
+                c.quadraticCurveTo(32,-25,0,140);
+                c.quadraticCurveTo(1,-24,-24,-148);
+                c.fill();
+                c.scale(.06,1);
+                diamond(c,45,0,100,'#fff1ce');
+                c.restore();
+            }
+        }
+    },335);
 }

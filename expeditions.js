@@ -248,7 +248,9 @@ function resolveRunTurn(){
         const tokens=r.level%5===0?3:1;
         addDust(dust);
         player.tokens.legendary+=tokens;
-        r.rewards.push({dust,tokens});
+        const comet=r.level%3===0;
+        if(comet)sky().comets++;
+        r.rewards.push({dust,tokens,comet});
         finishRun('complete');
     }else resolveDungeon(r);
 }
@@ -340,7 +342,7 @@ function mapCard(mode){
             const left=pool.filter(t=>!a.levels[t[0]]).length;
             hint=say('Осталось ','Remaining ')+left+'/'+pool.length+' · '+crystal(left?level:4*level);
         }
-    }else if(mode==='tower')hint=word('floor')+' '+(a.tower+1)+' · '+tr(trials[a.tower%5]);
+    }else if(mode==='tower')hint=word('floor')+' '+(a.tower+1)+' · '+tr(trials[a.tower%5])+((a.tower+1)%3===0?' · ✦ '+word('comet'):'');
     else hint=say('Рекорд урона ','Best damage ')+points(a.record);
     return `<article class="mapcard">
         <div class="scene ${mode}">${guardian(mode)}<h3>${word(mode)}</h3></div>
@@ -387,6 +389,7 @@ function resultPage(){
         if(treasure)prize+=artifactIcon(treasures.indexOf(treasure))+'<b style="color:'+treasure[2]+'">'+tr(treasure[3])+'</b>';
         if(reward.gear)prize+='<img src="assets/gears/'+reward.gear.id+'.png" alt="">'+localizedName(reward.gear)+' +'+reward.gear.bonus.toFixed(2)+' '+getGearLabel(reward.gear.type);
         if(reward.salvaged)prize+=say('Склад полон · разобрано','Full storage · salvaged');
+        if(reward.comet)prize+='✦ '+word('comet');
         if(reward.tokens)prize+='🟡 ×'+reward.tokens;
         return '<div class="prize">'+prize+'</div>';
     }).join('');

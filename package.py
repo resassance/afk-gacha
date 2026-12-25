@@ -7,7 +7,7 @@ root = Path(__file__).resolve().parent
 out = root / 'dist'
 out.mkdir(exist_ok=True)
 
-paths = ['style.css', 'arena.css', 'platform-bridge.js', 'script.js', 'arena.js', 'effects.js', 'expeditions.js', 'journal.js', 'tactics.js', 'expeditions.css']
+paths = ['style.css', 'arena.css', 'platform-bridge.js', 'script.js', 'arena.js', 'effects.js', 'expeditions.js', 'journal.js', 'tactics.js', 'expeditions.css', 'wishes.js', 'collection.css', 'armory.js']
 for directory in ['world', 'daily', 'characters', 'mobs', 'gears']:
     for path in sorted((root / 'assets' / directory).iterdir()):
         if path.suffix in {'.png', '.webp', '.wav', '.svg'}:

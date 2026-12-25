@@ -68,7 +68,7 @@ function squadEditor(){
         <div class="synergies"><span class="${buffs.assault?'lit':''}">${say('3 одной стихии · +25% атаки','3 of one element · +25% ATK')}</span>
         <span class="${buffs.unity?'lit':''}">${say('4 разные стихии · +30% HP','4 different elements · +30% HP')}</span></div>
         <p>${say('Слоты 1–2 усиливают здоровье, 3–5 — атаку. Выберите слот, затем замену из резерва или напарницу для обмена местами. В резерве героини добывают золото.','Slots 1–2 boost HP, 3–5 boost attack. Select a slot and a reserve hero, or swap positions below. Reserves earn gold.')}</p>
-        <div class="swap">${say('Обмен с','Swap with')}${line}</div>`;
+        ${runeSummary(player.gearInventory)}<div class="swap">${say('Обмен с','Swap with')}${line}</div>`;
 }
 
 function bossRule(mode){
@@ -135,6 +135,15 @@ function retaliate(heavy,index){
         mob.broken=true;
         if(activeRun()?.trial)activeRun().blocks++;
         atlas().parries++;
+        if(leader().id==='freya'){
+            player.energy=Math.min(100,player.energy+35);
+            floatText('+35 ⚡',185,.54,'#ffe6a2',200,true);
+        }
+        const heal=runeEffect('frost')*calculateTotalHp();
+        if(heal){
+            player.squadCurrentHp=Math.min(calculateTotalHp(),player.squadCurrentHp+heal);
+            floatText('+'+points(heal),305,.57,'#62ffbd',250,true);
+        }
         shieldEffect();
         floatText(say('Блок!','Parry!'),310,.42,'#73f5ff',200,true);
         if(mode==='tomb')dealDamage(getCombatSquadAtk()*2);

@@ -78,6 +78,7 @@ function claimTask(day,i){
     if(d.day!==day)return drawAtlas();
     if(i===3 && dailyBonus(d)){
         d.bonus=true;
+        sky().comets++;
         player.tokens.legendary+=3;
         addDust(10);
     }else if(i<3 && dailyReady(d.tasks[i])){
@@ -117,7 +118,7 @@ function visitGoal(key){
     if(key==='days')return byId('hall-content').scrollTo({top:byId('hall-content').scrollHeight,behavior:'smooth'});
     closeHall();
     if(key==='equip')openHall('heroes');
-    else if(key==='forgeCount')openHall('forge');
+    else if(key==='forgeCount')openHall('armory');
     else if(key==='pulls')goSummon();
     else byId('arena-container').scrollIntoView({block:'nearest'});
 }
@@ -145,7 +146,7 @@ function journalPage(){
     return intro+taskRow(q.key,q.progress,q.target,coinPrice(q.reward)+(n>=7?crystal(2):''),'claimStory()')+
         '<h3>'+say('Сегодня · до полуночи','Today · until midnight')+'</h3>'+
         d.tasks.map((t,i)=>taskRow(t.key,tally(t.key)-t.start,t.target,coinPrice(200)+crystal(3),'claimTask('+d.day+','+i+')',t.claimed)).join('')+
-        taskRow('days',d.tasks.filter(t=>t.claimed).length,3,'🟡 ×3 '+crystal(10),'claimTask('+d.day+',3)',d.bonus);
+        taskRow('days',d.tasks.filter(t=>t.claimed).length,3,'🟡 ×3 '+crystal(10)+' ✦ '+word('comet'),'claimTask('+d.day+',3)',d.bonus);
 }
 function medalsPage(){
     const earned=Object.values(atlas().medals).reduce((a,b)=>a+b,0);

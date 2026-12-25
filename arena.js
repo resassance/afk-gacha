@@ -9,18 +9,18 @@ const words = {
     team: ['Мой отряд','My party'], resume: ['Продолжить','Resume'], close: ['Закрыть','Close'],
     captain: ['Капитан','Captain'], odds: ['Шансы призыва','Summon rates'], wish: ['Звёздный призыв','Stellar Summon'],
     guarantee: ['Гарант 5 ★','Guaranteed 5 ★'], pull1: ['Призыв ×1','Summon ×1'], pull10: ['Призыв ×10','Summon ×10'],
-    heroes: ['Героини','Heroes'], forge: ['Кузня','Forge'], goddess: ['Богини','Goddesses'], book: ['Справочник','Codex'],
+    armory: ['Снаряжение','Equipment'], heroes: ['Героини','Heroes'], forge: ['Кузня','Forge'], goddess: ['Богини','Goddesses'], book: ['Справочник','Codex'],
     daily: ['Дары дня','Daily gifts'], stats: ['Статистика','Statistics'], quests: ['Задания','Quests'],
     low: ['Упрощённые эффекты','Reduced effects'], auto: ['Автоумение капитана','Auto-cast captain skill'],
     vale: ['Лунная долина','Moonlit Vale'], shrine: ['Храм сакуры','Cherry Shrine'],
     stage: ['Этап','Stage'], camp: ['Привал','Camp'], boss: ['Босс','Boss'], cast: ['Применить','Cast'],
     danger: ['Мощный удар через','Heavy attack in'], claim: ['Забрать','Claim'], quest: ['Задание','Quest'],
     unlock: ['Дары откроются на этапе 4','Gifts unlock at stage 4'],
-    equip: ['Надеть снаряжение','Equip an item'], pulls: ['Призвать героинь','Summon heroes'],
+    equip: ['Надеть снаряжение','Equip an item'], pulls: ['Сделать призывы','Make summons'],
     stages: ['Пройти этап','Clear stage'], skills: ['Применить умение','Cast a skill'],
     kills: ['Победить врагов','Defeat enemies'], bosses: ['Победить боссов','Defeat bosses'],
     mark: ['Слабость','Weakness'], guide: ['Выберите капитана касанием портрета. Совпадение со слабостью врага усиливает весь отряд на 30%.','Tap a portrait to choose the captain. Match the enemy weakness for 30% more party damage.'],
-    oddsNote: ['Каждый 60-й призыв без 5★ гарантирует героиню 5★. Счётчик обнуляется при выпадении 5★. Каждая копия до десятой усиливает героиню, остальные дают жетоны.','A 5★ is guaranteed by pull 60. Getting a 5★ resets the counter. Copies up to ten increase stats. Further copies grant tokens.'],
+    oddsNote: ['Каждый 60-й призыв без 5★ гарантирует героиню 5★. Счётчик обнуляется при выпадении 5★. Выберите цель на баннере. Первые 10 призывов за монеты стоят по 100, следующие — по 2 000.','A 5★ is guaranteed by pull 60. Getting a 5★ resets the counter. Select a banner target. Your first 10 coin summons cost 100 each, then 2,000 each.'],
     gains: ['Золото за победу','Victory gold'], choose: ['Назначить капитаном','Set as captain'],
     power: ['Сила отряда','Party power'], income: ['Золото в секунду','Gold per second'],
     damage: ['Урон отряда в секунду','Party damage per second'], opponent: ['Атака противника','Enemy attack'],
@@ -69,6 +69,16 @@ const schools = [
 ];
 const affinity = Object.fromEntries(schools.flatMap(s=>s.heroes.split(' ').map(id=>[id,s])));
 const schoolOf = hero => affinity[hero.id] || schools[0];
+const signatureSpells = {
+    freya:{skill:['Рассвет','Dawn'], note:['Урон ×5. Парирование даёт 35 энергии','5× damage. Parrying restores 35 energy'],color:'#ffc358'},
+    kaneka:{skill:['Казнь','Reap'], note:['Урон ×3, по боссам ×7. Ещё +50% при HP врага ниже 40%','3× damage, 7× vs bosses. +50% below 40% enemy HP'],color:'#e49dff'},
+    esdeath:{skill:['Буран','Whiteout'], note:['Урон ×3, заморозка на 4 хода','3× damage, freeze for 4 turns'],color:'#78edff'},
+    tiamat:{skill:['Ярость','Wrath'], note:['Урон ×5. При HP выше 60% тратит 10% макс. HP для удара ×8','5× damage. Above 60% HP, spend 10% max HP to hit for 8×'],color:'#ff6247'}
+};
+function spellOf(hero){
+    const signature=signatureSpells[hero.id];
+    return signature?{...schoolOf(hero),...signature,hero:hero.id}:schoolOf(hero);
+}
 const isBossStage = () => activeRun() ? runBoss() : player.battleStage % 5 === 4;
 const weakness = () => activeRun() ? schools[(activeRun().level+activeRun().wave+activeRun().phases+places.indexOf(activeRun().mode))%schools.length] : schools[(player.battleStage - 1 + Math.floor(player.battleStage / 5)) % schools.length];
 const leader = () => player.ownedCharacters.find(h=>h.id===player.captain) || player.ownedCharacters[0];
@@ -89,6 +99,7 @@ function prepareAdventure() {
     player.journey = {kills:0, bosses:0, pulls:0, skills:0, completed:0, best:player.battleStage-1, ...player.journey};
     fillParty();
     initAtlas();
+    initWishes();
     player.pity ??= 0;
     player.energy ??= 50;
     player.settings.sound ??= true;
@@ -108,8 +119,7 @@ function localizeAdventure() {
         el.title=word(el.dataset.label);
         el.setAttribute('aria-label',el.title);
     });
-    byId('odds').innerHTML='<p>'+word('oddsNote')+'</p>'+Object.entries(DROP_RATES).reverse().map(([n,rate])=>
-        '<div class="pair"><b style="color:'+rarityColors[n]+'">'+'★'.repeat(n)+'</b><strong>'+rate+'%</strong></div>').join('');
+    if(currentHall==='odds')drawWishes();
 }
 
 function setOption(box) {
@@ -157,7 +167,7 @@ function chooseCaptain(id) {
     renderInventory();
     updateUI();
     saveGame();
-    const s=schoolOf(leader());
+    const s=spellOf(leader());
     playEffect('chime',.19);
     showToast(tr(s.skill)+' · '+tr(s.note),s.color);
     if (currentHall) closeHall();
@@ -165,7 +175,7 @@ function chooseCaptain(id) {
 }
 
 function renderLineup() {
-    const s=schoolOf(leader());
+    const s=spellOf(leader());
     const lineup=byId('lineup');
     const group=pickArenaSquadSubset();
     const signature=currentLang+player.captain+group.map(h=>h.id+h.count).join()+weakness().id;
@@ -174,7 +184,7 @@ function renderLineup() {
         lineup.innerHTML=Array.from({length:ARENA_MAX_SPRITES},(_,i)=>{
             const hero=group[i];
             if(!hero) return '<button class="empty" onclick="goSummon()" aria-label="'+word('wish')+'">+</button>';
-            const school=schoolOf(hero);
+            const school=spellOf(hero);
             const tip=localizedName(hero)+' · '+tr(school.name)+' · '+tr(school.note);
             return '<button title="'+tip+'" aria-label="'+tip+'" class="face '+(hero.id===player.captain?'captain':'')+'" style="--element:'+school.color+'" onclick="chooseCaptain(\''+hero.id+'\')"><img src="assets/characters/'+hero.id+'.png" alt=""><i>'+icon(school.id)+'</i></button>';
         }).join('');
@@ -226,8 +236,7 @@ function renderAdventure() {
     byId('hp-bar').style.width=Math.max(0,currentEnemy.hp/currentEnemy.maxHp*100)+'%';
     byId('pity').textContent=player.pity+' / '+PITY_LIMIT;
     byId('pity-bar').style.width=player.pity/PITY_LIMIT*100+'%';
-    byId('ten').disabled=player.gold<1000;
-    byId('single').disabled=byId('btn-summon-max').disabled=player.gold<100;
+    wishHud();
     byId('gold-display').textContent=player.gold>=100000?compact(player.gold):Math.floor(player.gold).toLocaleString(currentLang);
     byId('income-display').textContent=points(calculateTotalBM());
     if (currentHall==='stats') {
@@ -241,16 +250,24 @@ function renderAdventure() {
 
 function castSpell() {
     if(paused || isAdFreeze || isSdkPaused || campState.isActive || player.energy<100 || currentEnemy.hp<=0 || pendingDroppedGear) return;
-    const s=schoolOf(leader());
+    const s=spellOf(leader());
     const mult={flame:5, frost:3, leaf:2, storm:4, moon:isBossStage()?7:3};
-    const damage=getCombatSquadAtk()*mult[s.id]*(1+bonusFrom('gem'));
+    let power=mult[s.id];
+    if(s.hero==='kaneka' && currentEnemy.hp<currentEnemy.maxHp*.4)power*=1.5;
+    if(s.hero==='tiamat' && player.squadCurrentHp>calculateTotalHp()*.6){
+        const cost=calculateTotalHp()*.1;
+        player.squadCurrentHp-=cost;
+        floatText('−'+points(cost),230,.58,s.color,80,true);
+        power=8;
+    }
+    const damage=getCombatSquadAtk()*power*(1+bonusFrom('gem')+runeEffect('flame'));
     player.energy=s.id==='storm'?25:0;
-    if(s.id==='frost') currentEnemy.freeze=3;
+    if(s.id==='frost') currentEnemy.freeze=s.hero==='esdeath'?4:3;
     if(s.id==='leaf') player.squadCurrentHp=Math.min(calculateTotalHp(),player.squadCurrentHp+calculateTotalHp()*.35);
     player.journey.skills++;
     if(activeRun()?.trial && runBoss())activeRun().spell=true;
     dealDamage(damage);
-    fireSpell(s,damage,true);
+    fireSpell(s,damage,true,Math.max(0,player.lineup.indexOf(player.captain)));
     updateUI();
     saveGame();
 }
@@ -292,7 +309,7 @@ function fightTurn() {
     const s=schoolOf(party[index]);
     const critical=runTrial()!==3 && Math.random()<.12+bonusFrom('spark');
     const damage=getCombatSquadAtk()*(critical?1.75+bonusFrom('ash'):1);
-    player.energy=Math.min(100,player.energy+(runTrial()===2?5:10));
+    player.energy=Math.min(100,player.energy+(runTrial()===2?5:10)+runeEffect('storm'));
     dealDamage(damage);
     fireSpell(s,damage,false,index,critical);
     if(currentEnemy.hp<=0) return;

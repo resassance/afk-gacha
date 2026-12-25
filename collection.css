@@ -1,0 +1,128 @@
+.star-face{display:block;aspect-ratio:1;background:url(assets/world/stars.webp) var(--cell)/202% 202%;image-rendering:pixelated}
+.face-freya{--cell:0 0}
+.face-kaneka{--cell:100% 0}
+.face-esdeath{--cell:0 100%}
+.face-tiamat{--cell:100% 100%}
+#star-path{display:flex;align-items:center;gap:8px;position:absolute;left:12px;top:13px;padding:4px 10px 4px 4px;font-size:11px;line-height:1.3;text-align:left;background:#18122ce8;color:#fae4ff;border-radius:24px 10px 10px 24px;border:1px solid #ffe1a9b0;box-shadow:0 3px 9px #0d07297f;z-index:1}
+#star-path .star-face{width:37px;border-radius:50%;border:1px solid var(--gold)}
+#star-path b{display:block;font-size:13px;color:var(--gold)}
+#star-path em{position:absolute;right:0;top:92%;border:1px solid #a687d7;border-radius:12px;background:#322954;color:#ffda86;font-style:normal;padding:1px 8px}
+#hall:has(#odds:not([hidden])) .modal-content{max-width:780px}
+.path-title,.star-info,.fragment-line{display:flex;gap:12px;align-items:center;text-align:left}
+.path-title{margin:17px 0 12px;justify-content:space-between;font-size:16px}
+.path-title strong,#goddess-path,.fragment-line small{color:var(--gold)}
+.star-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.target{position:relative;isolation:isolate;background:#111126;padding:0 0 10px;overflow:hidden;border-radius:13px;border:2px solid #574876;color:#ded2fa;font-size:14px;line-height:1.3;font-weight:bold;display:flex;flex-direction:column;align-items:center;gap:5px}
+.target .star-face{width:100%;mask:linear-gradient(black 72%,transparent);margin-bottom:-12px;z-index:-1;transition:scale .3s}
+.target:hover .star-face{scale:1.07}
+.target.picked{border-color:var(--gold);box-shadow:0 0 16px #ffb24059;color:#ffe3a4;background:#342138}
+.target.picked:before{content:"✓";position:absolute;top:0;left:0;border-radius:0 0 12px;background:#ffda8d;color:#391b24;padding:3px 8px;font-size:16px}
+.target small{position:absolute;top:3px;right:4px;background:#141124cf;color:white;padding:4px 5px;border-radius:6px}
+.star-info,.fragment-line{background:linear-gradient(120deg,color-mix(in srgb,var(--tint),#242143 86%),#171830);border:1px solid var(--rim);border-radius:12px;padding:9px 13px;margin-top:9px}
+.tiny-hero{width:54px;height:54px;image-rendering:pixelated;filter:drop-shadow(0 4px 2px #120e28)}
+.star-info b,.fragment-line span{color:var(--tint);display:block;margin-bottom:4px}
+.star-info b svg{height:20px;width:20px;vertical-align:middle}
+#odds>.atlas-btn,#odds .fragment-line .atlas-btn{width:100%}
+.fragment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
+.fragment-line{gap:9px;padding:9px;font-size:14px}
+.fragment-line>div{flex:1}
+.fragment-line span{margin:3px auto;font-weight:bold;font-size:12px}
+.fragment-line .progress{margin:5px 0 0}
+.fragment-line .tiny-hero{width:40px;height:40px}
+#odds .fragment-line .atlas-btn{padding:8px;width:auto}
+#hero-face:not(.star-face){display:none}
+#hero-face.star-face{border-radius:50%;width:94%;z-index:1;animation:reveal .6s both}
+.gacha-results .star-face{width:min(100%,120px);border-radius:9px;margin-bottom:7px}
+.gacha-results .result-fragment{color:#a5eaff;font-weight:bold}
+#wish-recap{color:var(--gold);font-size:14px;font-weight:bold;margin-bottom:10px}
+#wish-recap:empty{display:none}
+#gacha-modal:has(#wish-recap:not(:empty)) h2{margin-bottom:7px}
+#goddess-path{padding:10px;background:#231f3e;border:1px solid var(--rim);border-radius:12px;margin:10px 0}
+#hall-content #goddess-path p{margin:0;font-size:13px}
+@media(max-width:710px){
+    .fragment-grid{grid-template-columns:1fr;gap:0}
+    .steps.wish-nav{gap:4px;display:grid;grid-template-columns:1fr 1fr}
+    .target{font-size:12px}
+    .star-list{gap:5px}
+    .star-info{font-size:13px;padding:8px}
+    .path-title{font-size:14px}
+    #star-path{top:8px;left:9px;gap:5px;font-size:10px}
+    #star-path .star-face{width:30px}
+    #star-path b{font-size:11px}
+}
+@media(max-width:520px){
+    .star-list{grid-template-columns:1fr 1fr;gap:7px}
+    .target .star-face{aspect-ratio:1.45;background-size:202% 291%;margin-bottom:-10px}
+    .target{padding-bottom:6px}
+}
+.anvil{display:flex;flex-direction:column;align-items:flex-start;background:linear-gradient(90deg,#110e27 2%,#1b1132ae 34%,transparent 73%),url(assets/world/anvil.webp) 75% 47%/cover;border-radius:14px;border:1px solid #a97356;padding:15px 22px;gap:8px}
+.anvil h3{font:bold 26px Georgia,serif;color:var(--cream);margin:0}
+.anvil .atlas-btn{background:#2b213cdc;border-color:#ba8c77;color:#ffe6aa}
+.smith-slots,.smith-grid,.rune-options,.rune-summary,.projection,#shelf{display:grid;gap:8px}
+.smith-slots{margin:12px auto;grid-template-columns:repeat(5,1fr);max-width:560px}
+.smith-slots button,#shelf button,.rune-options button{position:relative;display:flex;align-items:center;justify-content:center;gap:3px;color:#e3ddff;background:#282743;border:1px solid #494866;border-radius:12px;min-width:0;padding:5px}
+.smith-slots button[aria-pressed=true],#shelf button[aria-pressed=true]{border-color:#ffce82;box-shadow:inset 0 0 12px #edae4f52,0 0 7px #ffa53a33;background-color:#46344b}
+.smith-slots button:hover,#shelf button:hover,.rune-options button:not(:disabled):hover{filter:brightness(1.22)}
+.relic-img{width:36px;height:36px;image-rendering:pixelated}
+.smith-slots .tiny-hero{width:46px;height:46px}
+.smith-grid{grid-template-columns:1.1fr 1fr;gap:14px}
+.smith-grid section{min-width:0;border:1px solid var(--rim);background:#15152e;border-radius:14px;padding:12px}
+.smith-hero{color:var(--cream);font:bold 18px Georgia,serif}
+#shelf{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));max-height:365px;overflow-y:auto;scrollbar-width:thin;align-content:start;padding:6px 3px;margin-top:7px}
+#shelf button{flex-direction:column;border-color:var(--tint);background-image:radial-gradient(ellipse at top,color-mix(in srgb,var(--tint),transparent 67%),transparent);font-size:11px}
+#shelf .tiny-hero{position:absolute;right:0;bottom:19px;width:24px;height:24px}
+#shelf .relic-img{width:48px;height:48px}
+#shelf p{grid-column:1/-1}
+#shelf b,#shelf small{position:absolute;left:2px;top:5px;color:var(--gold);text-shadow:0 1px 3px black}
+#shelf small{left:auto;right:6px}
+#shelf b svg{display:block}
+.smith-item{padding:8px}
+.smith-item .relic-img{width:52px;height:52px}
+.smith-item small{font-size:11px}
+.projection,.rune-options,.rune-summary{grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0;font-size:13px}
+.projection span,.rune-summary span{background:#22233f;padding:7px 0;border-radius:6px}
+.projection b{color:#87efc4;display:block;margin-top:3px}
+.projection .less{color:#ff927c}
+.rune-summary span{font-weight:bold;font-size:12px;color:#b3acce;display:flex;align-items:center;justify-content:center;gap:4px}
+.rune-summary svg,.rune-options svg,.rune-summary .active,.rune-options strong{color:var(--tint)}
+.rune-summary .active,.rune-options [aria-pressed=true]{background:color-mix(in srgb,var(--tint),#17152b 83%);box-shadow:inset 0 0 0 1px var(--tint)}
+.rune-options button{flex-direction:column;padding:7px 2px}
+.rune-options span{font-size:12px;min-height:29px;display:flex;align-items:center}
+.rune-options button:disabled:not([aria-pressed=true]){opacity:.65}
+.temper .atlas-btn:first-child{flex:1.75}
+.steps.temper .atlas-btn{font-size:13px;flex-wrap:wrap;gap:5px}
+#hall-content #smith-detail p{font-size:13px;margin:9px 0}
+#smith-detail>.atlas-btn{margin:auto}
+#smith-detail.tempered{animation:hammer .55s ease-out}
+@keyframes hammer{0%{box-shadow:inset 0 0 55px #ffb641,0 0 24px #f8c380;filter:brightness(1.55)}}
+@media(max-width:880px){
+    .smith-grid{grid-template-columns:1.4fr 1fr}
+    .smith-grid .steps{gap:4px}
+}
+@media(max-width:710px){
+    .smith-grid{grid-template-columns:1fr}
+    .smith-grid section{padding:8px}
+    .smith-slots{gap:4px}
+    .smith-slots .relic-img{position:absolute;width:22px;height:22px;right:-1px;bottom:0}
+    .smith-slots small{position:absolute;right:3px;bottom:0}
+    .smith-slots .tiny-hero{width:40px;height:40px}
+    .anvil{padding:10px;gap:3px}
+    .anvil h3{font-size:21px}
+    .anvil .atlas-btn,.smith-item .atlas-btn{padding:6px;font-size:12px}
+    .smith-item .relic-img{width:35px;height:35px}
+    .smith-item{font-size:12px;gap:5px}
+    .rune-summary span,.projection,.rune-options strong,.rune-options span{font-size:11px}
+    .projection,.rune-summary,.rune-options{gap:4px;margin:7px 0}
+    .steps.temper .atlas-btn{font-size:11px}
+    #shelf{grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:5px}
+    .rune-summary span{flex-wrap:wrap}
+}
+#price-tip{display:block;color:#ead2a6;font-size:11px;padding-top:3px}
+#price-tip:empty{display:none}
+#price-tip:not(:empty)+#btn-summon-max{padding-top:4px}
+#wish-recap button{margin-left:9px;padding:5px 9px;color:#fff;background:#543682;border:1px solid #9365af;border-radius:7px}
+.char-portrait-full .star-face{width:100%}
+.char-portrait-full .star-face~.portrait-img,.char-portrait-full .star-face~.portrait-fallback{display:none}
+.discovered{outline:2px solid var(--gold);outline-offset:2px}
+#star-path .star-face{image-rendering:auto}
+.smith-hint{display:block;color:#c1badb;font-size:12px;margin:8px 0 -6px}
