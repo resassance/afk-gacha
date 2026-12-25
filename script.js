@@ -1,4 +1,20 @@
-let currentLang = localStorage.getItem('waifu_idle_lang') || 'ru';
+let storageAvailable = true;
+const gameStorage = {
+    getItem(key) {
+        try { return localStorage.getItem(key); }
+        catch { storageAvailable = false; return null; }
+    },
+    setItem(key, data) {
+        try { localStorage.setItem(key, data); }
+        catch { storageAvailable = false; }
+    },
+    removeItem(key) {
+        try { localStorage.removeItem(key); }
+        catch { storageAvailable = false; }
+    }
+};
+
+let currentLang = gameStorage.getItem('waifu_idle_lang') || 'ru';
 
 const I18N = {
     ru: {
@@ -13,15 +29,23 @@ const I18N = {
         mythic_buy_atk: "🌌 Меч Бездны (1,000,000 монет)", mythic_buy_hp: "👑 Щит Этернала (1,000,000 монет)", mythic_buy_gold: "💎 Рог Изобилия (1,000,000 монет)",
         mythic_squad: "Мифический отряд",
         banner_title: "Молитва Прекрасных Воительниц",
-        banner_subtitle: "1 призыв = 100 Кредитов. Соберите сильнейший отряд для покорения подземелий.",
+        banner_subtitle: "1 призыв = 100 монет. Соберите сильнейший отряд для покорения подземелий.",
         btn_summon_x1: "Призыв x1", btn_summon_x10: "Призыв x10",
-        forge_common: "🟢 Обычная Ковка", forge_rare: "🔵 Редкая Ковка", forge_epic: "🟣 Эпическая Ковка", forge_legendary: "🟡 Легендарная Ковка",
-        forge_cost_c: "Стоимость: 10 🟢", forge_cost_r: "Стоимость: 10 🔵", forge_cost_e: "Стоимость: 10 🟣", forge_cost_l: "Стоимость: 5 🟡",
+        forge_common: "🟢 Обычная Ковка", forge_rare: "🔵 Редкая Ковка", forge_epic: "🟣 Эпическая Ковка", forge_legendary: "🟡 Легендарная Ковка", forge_mythic: "👑 Мифический крафт",
+        forge_cost_c: "Стоимость: 10 🟢", forge_cost_r: "Стоимость: 10 🔵", forge_cost_e: "Стоимость: 10 🟣", forge_cost_l: "Стоимость: 5 🟡", forge_cost_m: "Стоимость: 20 🟡 легендарных жетонов",
+        rarity_common: "🟢 Обычный", rarity_rare: "🔵 Редкий", rarity_epic: "🟣 Эпический", rarity_legendary: "🟡 Легендарный", rarity_mythic: "👑 Мифический",
+        daily_open: "Ежедневный бонус", daily_title: "Дары семи дней", daily_subtitle: "Возвращайтесь каждый день за новым даром", daily_subtitle_ready: "Нажмите на подсвеченную награду, чтобы забрать её", daily_day: "День {n}",
+        daily_prev: "Предыдущие награды", daily_next: "Следующие награды", daily_scroll_hint: "Листайте, чтобы увидеть все семь наград",
+        daily_reward_1: "1 000 монет", daily_reward_2: "Мифический артефакт", daily_reward_3: "Мифический герой", daily_reward_3_fallback: "25 000 монет", daily_reward_tokens: "20 легендарных жетонов", daily_reward_7: "Атака и здоровье ×2",
+        daily_claim: "Забрать награду", daily_claimed: "Получено сегодня", daily_hint_ready: "Награда ждёт вас!", daily_hint_wait: "Следующая награда завтра", daily_locked: "Откроется после 3-го этапа",
+        daily_toast_coins: "Ежедневный дар: +1 000 монет!", daily_toast_artifact: "Ежедневный дар: мифический артефакт {name}!", daily_toast_hero: "Ежедневный дар: мифический герой {name}!", daily_toast_tokens: "Ежедневный дар: +20 легендарных жетонов!", daily_toast_power: "Атака и здоровье удвоены!", daily_toast_duplicate: "Все мифические герои уже собраны: +25 000 монет!",
+        offline_toast: "💰 Пока вас не было ({time}), получено {coins} монет!", unique: "УНИКАЛЬНЫЙ", max_rank: "МАКС", btn_max: "МАКС ▲",
         reforge_title: "Мастерская утилизации и сортировки реликвий",
         reforge_c: "Скрестить 3x Обычный", reforge_r: "Скрестить 3x Редкий", reforge_e: "Скрестить 3x Эпический",
+        reforge_ad_btn: "🎬 Бонусная перековка (реклама)",
         warehouse_free: "Свободный склад по разрядам редкости:",
-        inv_title: "Ваш Боевой Отряд", inv_subtitle: "Прямой выкуп дубликатов доступен за Жетоны!",
-        btn_equip_all: "🎯 Экипировать всем лучшее доступное снаряжение",
+        inv_title: "Ваш Боевой Отряд", inv_subtitle: "Откройте карточку, чтобы выбрать реликвию.",
+        btn_equip_all: "Экипировать весь отряд",
         btn_accept: "Принять",
         overflow_title: "🚨 Оружейная переполнена!",
         overflow_subtitle: "Вы выбили новый предмет, но в инвентаре нет свободного места. Выберите действие:",
@@ -34,18 +58,22 @@ const I18N = {
         settings_tutorial_title: "Обучение", settings_tutorial_desc: "Показать вступительное обучение ещё раз.",
         settings_tutorial_btn: "📖 Показать обучение",
         ad_freeze_title: "Показ рекламы...", ad_freeze_sub: "Игра возобновится сразу после закрытия рекламного блока",
+        ad_warning_title: "Реклама через: {n}",
         gold_per_sec: "сек", stage_word: "ЭТАП", rest_word: "ОТДЫХ",
         gacha_result_title: "Призыв воительниц (x{n})", forge_result_title: "Кузня: Выковано реликвий (x{n})",
         no_gear_empty: "Пусто", none_gear_option: "Без реликвии",
         btn_ability_ready: "✨ Использовать способность", btn_ability_cd: "⏳ Перезарядка: {n}с",
+        btn_ability_ad_now: "🎬 Активировать сейчас (реклама)",
         btn_copy: "🧬 Копия за {cost} {emoji}", btn_equip_rec: "🎯 Экипировать рекомендуемое",
         squad_count: "В строю: {n} тян", squad_bm: "Общая БМ: {n}",
         atk_per_sec: "АТК/с", enemy_bm: "БМ Врага: {n}",
         camp_status: "Время стоянки: {n} сек", camp_info: "Зона отдыха. Здоровье отряда зафиксировано на 100%. Идет поиск вещей...",
         battle_info: "Атака отряда: {atk} АТК/сек | Сила монстра: {matk} АТК/сек | +{gold} монеты/с",
         mythic_timer: "До прихода следующей мифической сущности: {m} мин {s} сек",
+        mythic_speedup_ad_btn: "🎬 Ускорить приход на 1 минуту (реклама)",
+        gold_boost_ad_btn: "🎬 Золото/сек x2 за рекламу", gold_boost_active: "💰 Золото/сек x2: {m} мин {s} сек",
         ad_summon_btn: "📺 Призыв за рекламу ({n})",
-        toast_not_enough_gold: "Недостаточно Кредитов для призыва!",
+        toast_not_enough_gold: "Недостаточно монет для призыва!",
         toast_gear_sold: "💰 Реликвия продана за +{price} монет!",
         toast_gear_looted: "⚔️ Выбит трофей: {name} (+{bonus} {label})!",
         toast_gear_added_inv: "⚔️ Предмет добавлен в арсенал (+{bonus} {label})!",
@@ -63,7 +91,8 @@ const I18N = {
         toast_equipped: "✅ Экипировано: {name}",
         toast_equipped_all: "🎯 Рекомендованное снаряжение экипировано всему отряду!",
         toast_mythic_hero: "👑 В отряд снизошла МИФИЧЕСКАЯ богиня: {name}!",
-        toast_mythic_all_collected: "✨ Все мифические богини собраны! Выдано утешение: +500,000 монет!",
+        toast_mythic_all_collected: "✨ Все мифические богини собраны! Выдано утешение: +25,000 монет!",
+        toast_mythic_reserved: "Герой третьего дня ждёт награды: +25 000 монет вместо выдачи по таймеру!",
         toast_mythic_artifact: "✨ Абсолютный резонанс! Найден МИФИЧЕСКИЙ артефакт: {name}!",
         toast_no_camp_kill: "Нельзя истреблять костры!",
         toast_annihilate: "🌌 Пространство разорвано! Враг моментально аннигилирован!",
@@ -77,8 +106,13 @@ const I18N = {
         toast_phoenix: "💖 Феникс восстал из пепла! ХП отряда полностью восстановлено!",
         toast_ad_reward: "📺 Реклама просмотрена! Начислен бонусный призыв: x{n}!",
         toast_ad_unavailable: "Реклама сейчас недоступна, попробуйте позже.",
+        toast_ad_reforge: "📺 Реклама просмотрена! Получена бонусная реликвия: {name}",
+        toast_ad_gold_boost: "📺 Реклама просмотрена! Золото/сек x2 на {m} мин!",
+        toast_ad_mythic_speedup: "📺 Реклама просмотрена! Приход мифической сущности ускорен на {m} мин!",
+        toast_ad_mythic_cd_reset: "📺 Реклама просмотрена! Способность снова готова к использованию!",
         confirm_reset1: "Вы уверены? Это НАВСЕГДА удалит весь прогресс: героинь, снаряжение, монеты, жетоны и этаж. Отменить будет нельзя.",
         confirm_reset2: "Точно-точно? Это последнее предупреждение - прогресс будет стёрт безвозвратно.",
+        confirm_title: "⚠️ Подтверждение", confirm_yes: "Да", confirm_no: "Отмена",
         alert_warehouse_full_rarity: "Склад этой редкости всё ещё полон!",
         alert_forge_full: "Ваша оружейная для редкости {tier} забита! Максимум: {n} шт.",
         alert_not_enough_tokens_or_space: "Недостаточно жетонов {tier} или нет свободного места!",
@@ -130,15 +164,23 @@ const I18N = {
         mythic_buy_atk: "🌌 Blade of the Abyss (1,000,000 coins)", mythic_buy_hp: "👑 Aegis of the Eternal (1,000,000 coins)", mythic_buy_gold: "💎 Horn of Plenty (1,000,000 coins)",
         mythic_squad: "Mythic Squad",
         banner_title: "Prayer of the Beautiful Warriors",
-        banner_subtitle: "1 summon = 100 Credits. Gather the strongest squad to conquer the dungeons.",
+        banner_subtitle: "1 summon = 100 coins. Gather the strongest squad to conquer the dungeons.",
         btn_summon_x1: "Summon x1", btn_summon_x10: "Summon x10",
-        forge_common: "🟢 Common Forging", forge_rare: "🔵 Rare Forging", forge_epic: "🟣 Epic Forging", forge_legendary: "🟡 Legendary Forging",
-        forge_cost_c: "Cost: 10 🟢", forge_cost_r: "Cost: 10 🔵", forge_cost_e: "Cost: 10 🟣", forge_cost_l: "Cost: 5 🟡",
+        forge_common: "🟢 Common Forging", forge_rare: "🔵 Rare Forging", forge_epic: "🟣 Epic Forging", forge_legendary: "🟡 Legendary Forging", forge_mythic: "👑 Mythic crafting",
+        forge_cost_c: "Cost: 10 🟢", forge_cost_r: "Cost: 10 🔵", forge_cost_e: "Cost: 10 🟣", forge_cost_l: "Cost: 5 🟡", forge_cost_m: "Cost: 20 🟡 legendary tokens",
+        rarity_common: "🟢 Common", rarity_rare: "🔵 Rare", rarity_epic: "🟣 Epic", rarity_legendary: "🟡 Legendary", rarity_mythic: "👑 Mythic",
+        daily_open: "Daily reward", daily_title: "Seven Days of Gifts", daily_subtitle: "Come back each day for a new gift", daily_subtitle_ready: "Tap the highlighted reward to claim it", daily_day: "Day {n}",
+        daily_prev: "Previous rewards", daily_next: "Next rewards", daily_scroll_hint: "Scroll to see all seven rewards",
+        daily_reward_1: "1,000 coins", daily_reward_2: "Mythic artifact", daily_reward_3: "Mythic hero", daily_reward_3_fallback: "25,000 coins", daily_reward_tokens: "20 legendary tokens", daily_reward_7: "Attack and HP ×2",
+        daily_claim: "Claim reward", daily_claimed: "Claimed today", daily_hint_ready: "Your reward is ready!", daily_hint_wait: "Next reward tomorrow", daily_locked: "Unlocks after stage 3",
+        daily_toast_coins: "Daily gift: +1,000 coins!", daily_toast_artifact: "Daily gift: mythic artifact {name}!", daily_toast_hero: "Daily gift: mythic hero {name}!", daily_toast_tokens: "Daily gift: +20 legendary tokens!", daily_toast_power: "Attack and HP doubled!", daily_toast_duplicate: "All mythic heroes are already collected: +25,000 coins!",
+        offline_toast: "💰 While you were away ({time}), you earned {coins} coins!", unique: "UNIQUE", max_rank: "MAX", btn_max: "MAX ▲",
         reforge_title: "Relic Salvage & Sorting Workshop",
         reforge_c: "Combine 3x Common", reforge_r: "Combine 3x Rare", reforge_e: "Combine 3x Epic",
+        reforge_ad_btn: "🎬 Bonus reforge (ad)",
         warehouse_free: "Free storage by rarity tier:",
-        inv_title: "Your Heroine Squad", inv_subtitle: "Instant duplicate redemption available with Tokens!",
-        btn_equip_all: "🎯 Equip best available gear to everyone",
+        inv_title: "Your Heroine Squad", inv_subtitle: "Expand a card to equip a relic.",
+        btn_equip_all: "Equip entire party",
         btn_accept: "Accept",
         overflow_title: "🚨 Armory is full!",
         overflow_subtitle: "You found a new item, but there's no free inventory space. Choose an action:",
@@ -151,18 +193,22 @@ const I18N = {
         settings_tutorial_title: "Tutorial", settings_tutorial_desc: "Show the intro tutorial again.",
         settings_tutorial_btn: "📖 Show tutorial",
         ad_freeze_title: "Showing ad...", ad_freeze_sub: "The game will resume right after the ad closes",
+        ad_warning_title: "Ad in: {n}",
         gold_per_sec: "sec", stage_word: "STAGE", rest_word: "REST",
         gacha_result_title: "Summon results (x{n})", forge_result_title: "Forge: Relics crafted (x{n})",
         no_gear_empty: "Empty", none_gear_option: "No relic",
         btn_ability_ready: "✨ Use ability", btn_ability_cd: "⏳ Cooldown: {n}s",
+        btn_ability_ad_now: "🎬 Activate now (ad)",
         btn_copy: "🧬 Copy for {cost} {emoji}", btn_equip_rec: "🎯 Equip recommended",
         squad_count: "In formation: {n}", squad_bm: "Total power: {n}",
         atk_per_sec: "ATK/s", enemy_bm: "Enemy power: {n}",
         camp_status: "Camp time: {n} sec", camp_info: "Resting zone. Squad HP locked at 100%. Searching for loot...",
         battle_info: "Squad attack: {atk} ATK/sec | Monster power: {matk} ATK/sec | +{gold} coins/s",
         mythic_timer: "Next mythic entity arrives in: {m} min {s} sec",
+        mythic_speedup_ad_btn: "🎬 Speed up by 1 minute (ad)",
+        gold_boost_ad_btn: "🎬 Gold/sec x2 for ad", gold_boost_active: "💰 Gold/sec x2: {m} min {s} sec",
         ad_summon_btn: "📺 Ad summon ({n})",
-        toast_not_enough_gold: "Not enough Credits to summon!",
+        toast_not_enough_gold: "Not enough coins to summon!",
         toast_gear_sold: "💰 Relic sold for +{price} coins!",
         toast_gear_looted: "⚔️ Trophy dropped: {name} (+{bonus} {label})!",
         toast_gear_added_inv: "⚔️ Item added to armory (+{bonus} {label})!",
@@ -180,7 +226,8 @@ const I18N = {
         toast_equipped: "✅ Equipped: {name}",
         toast_equipped_all: "🎯 Recommended gear equipped to the whole squad!",
         toast_mythic_hero: "👑 A MYTHIC goddess has joined the squad: {name}!",
-        toast_mythic_all_collected: "✨ All mythic goddesses collected! Consolation reward: +500,000 coins!",
+        toast_mythic_all_collected: "✨ All mythic goddesses collected! Consolation reward: +25,000 coins!",
+        toast_mythic_reserved: "The day 3 hero is reserved: +25,000 coins instead of a timed hero!",
         toast_mythic_artifact: "✨ Absolute resonance! Found a MYTHIC artifact: {name}!",
         toast_no_camp_kill: "You can't destroy campfires!",
         toast_annihilate: "🌌 Space itself tears open! The enemy is instantly annihilated!",
@@ -194,8 +241,13 @@ const I18N = {
         toast_phoenix: "💖 The Phoenix rose from the ashes! Squad HP fully restored!",
         toast_ad_reward: "📺 Ad watched! Bonus summon x{n} granted!",
         toast_ad_unavailable: "Ad is unavailable right now, please try again later.",
+        toast_ad_reforge: "📺 Ad watched! Bonus relic granted: {name}",
+        toast_ad_gold_boost: "📺 Ad watched! Gold/sec x2 for {m} min!",
+        toast_ad_mythic_speedup: "📺 Ad watched! Mythic arrival sped up by {m} min!",
+        toast_ad_mythic_cd_reset: "📺 Ad watched! Ability is ready to use again!",
         confirm_reset1: "Are you sure? This will PERMANENTLY delete all progress: heroines, gear, coins, tokens and floor. This cannot be undone.",
         confirm_reset2: "Absolutely sure? This is the final warning - progress will be erased permanently.",
+        confirm_title: "⚠️ Confirmation", confirm_yes: "Yes", confirm_no: "Cancel",
         alert_warehouse_full_rarity: "This rarity's storage is still full!",
         alert_forge_full: "Your armory for rarity {tier} is full! Maximum: {n} pcs.",
         alert_not_enough_tokens_or_space: "Not enough {tier} tokens or no free space!",
@@ -249,6 +301,9 @@ function applyStaticTranslations() {
     document.querySelectorAll('[data-i18n]').forEach(el => {
         el.textContent = t(el.dataset.i18n);
     });
+    document.querySelectorAll('[data-i18n-aria-label]').forEach(el => {
+        el.setAttribute('aria-label', t(el.dataset.i18nAriaLabel));
+    });
     const langBtn = document.getElementById('btn-lang-toggle');
     if (langBtn) langBtn.textContent = currentLang === 'ru' ? 'English' : 'Русский';
     document.documentElement.lang = currentLang;
@@ -257,21 +312,24 @@ function applyStaticTranslations() {
 function setLanguage(lang, opts) {
     opts = opts || {};
     currentLang = lang;
-    localStorage.setItem('waifu_idle_lang', lang);
+    gameStorage.setItem('waifu_idle_lang', lang);
     if (opts.manual) {
-        localStorage.setItem('waifu_idle_lang_manual', '1');
+        gameStorage.setItem('waifu_idle_lang_manual', '1');
     }
     applyStaticTranslations();
+    if (!gameBooted) return;
     refreshEnemyNameLocalization();
     renderInventory();
     updateUI();
     if (document.getElementById('wiki-drawer').classList.contains('open')) {
         switchWikiTab(currentWikiTab);
     }
+    localizeAdventure();
     const onboardingModal = document.getElementById('onboarding-modal');
     if (onboardingModal && onboardingModal.style.display === 'flex') {
         renderOnboardingSlide();
     }
+    if (document.getElementById('daily-modal').style.display === 'flex') renderDailyRewards();
 }
 
 function toggleLanguage() {
@@ -279,13 +337,13 @@ function toggleLanguage() {
 }
 
 const NAME_EN = {
-    lily: "🧙‍♀️ Apprentice Mage Lily", aria: "🏹 Forest Archer Aria", mia: "🐱 Beastgirl Mia", nina: "⛪ Nun Nina", saya: "🥷 Ninja Saya",
-    rose: "⚔️ Swordswoman Rose", kira: "🗺️ Pathfinder Kira", rem: "🧹 Maid Rem", rin: "🦊 Trickster Fox Rin", noelle: "🛡️ Knight Noelle",
-    claudia: "⚜️ Paladin Claudia", elena: "📜 Inquisitor Elena", lucy: "💀 Necromancer Lucy", asuna: "⚡ Storm Swordswoman Asuna", morgana: "🔮 Shadow Witch Morgana",
-    valkyrie: "🐉 Dragon Rider Valkyrie", selina: "🔥 Fire Archmage Selina", aquella: "🌊 Ocean Priestess Aquella", yolanda: "⛓️ Iron Maiden Yolanda",
-    freya: "👑 Warrior Queen Freya", kaneka: "🗡️ Shadow Blade Kaneka", esdeath: "❄️ Ice General Esdeath", tiamat: "🌋 Chaos Dragon Tiamat",
-    mythic_oneclick: "🌌 Void Blade Shin", mythic_loot: "🎰 Goddess of Fortune Luxia", mythic_autoheal: "💖 Immortal Phoenix Rias",
-    mythic_shop_bag: "🏪 Spatial Beelzebub", mythic_cdr_buff: "⏳ Keeper of Time Chronos",
+    lily: "Apprentice Mage Lily", aria: "Forest Archer Aria", mia: "Beastgirl Mia", nina: "Nun Nina", saya: "Ninja Saya",
+    rose: "Swordswoman Rose", kira: "Pathfinder Kira", rem: "Maid Rem", rin: "Trickster Fox Rin", noelle: "Knight Noelle",
+    claudia: "Paladin Claudia", elena: "Inquisitor Elena", lucy: "Necromancer Lucy", asuna: "Storm Swordswoman Asuna", morgana: "Shadow Witch Morgana",
+    valkyrie: "Dragon Rider Valkyrie", selina: "Fire Archmage Selina", aquella: "Ocean Priestess Aquella", yolanda: "Iron Maiden Yolanda",
+    freya: "Warrior Queen Freya", kaneka: "Shadow Blade Kaneka", esdeath: "Ice General Esdeath", tiamat: "Chaos Dragon Tiamat",
+    mythic_oneclick: "Void Blade Shin", mythic_loot: "Goddess of Fortune Luxia", mythic_autoheal: "Immortal Phoenix Rias",
+    mythic_shop_bag: "Spatial Beelzebub", mythic_cdr_buff: "Keeper of Time Chronos",
     gear_c1: "Novice's Steel Sword", gear_c2: "Trainee's Sturdy Shield", gear_c3: "Old Lucky Coin",
     gear_r1: "Runic Sword of Power", gear_r2: "Amulet of the Living Soul", gear_r3: "Merchant's Purse",
     gear_e1: "Bow of the Starfall Rift", gear_e2: "Titan's Dense Mantle", gear_e3: "Midas' Golden Crown",
@@ -308,14 +366,17 @@ const MAX_UPGRADE_PASSIVES_EN = {
 
 function localizedName(obj) {
     if (!obj || !obj.id) return obj ? obj.name : '';
+    const canonical = CHARACTER_BY_ID[obj.id];
+    const name = canonical ? canonical.name : obj.name;
     if (currentLang === 'en' && NAME_EN[obj.id]) return NAME_EN[obj.id];
-    return obj.name;
+    return name;
 }
 
 function localizedPassiveDesc(char) {
     if (!char) return '';
     if (currentLang === 'en' && char.id && PASSIVE_DESC_EN[char.id]) return PASSIVE_DESC_EN[char.id];
-    return char.passiveDesc;
+    const canonical = char.id ? CHARACTER_BY_ID[char.id] : null;
+    return canonical ? canonical.passiveDesc : char.passiveDesc;
 }
 
 function localizedBreakthroughDesc(stars) {
@@ -341,47 +402,61 @@ const MONSTER_PREFIXES_EN = ["Wild", "Cursed", "Cave", "Bloodied", "Elite", "Inf
 const MONSTER_TYPES_EN = ["Slime", "Goblin", "Orc Raider", "Skeleton Warrior", "Harpy", "Stone Golem", "Chimera", "Abyss Dragon"];
 const CHARACTER_DATABASE = {
     1: [
-        { id: "lily", name: "🧙‍♀️ Маг-Ученица Лили", stars: 1, baseAtk: 0.05, baseHp: 0.20, baseGold: 0.02 },
-        { id: "aria", name: "🏹 Лучник Леса Ария", stars: 1, baseAtk: 0.06, baseHp: 0.16, baseGold: 0.02 },
-        { id: "mia", name: "🐱 Зверодевочка Мия", stars: 1, baseAtk: 0.04, baseHp: 0.24, baseGold: 0.03 },
-        { id: "nina", name: "⛪ Монахиня Нина", stars: 1, baseAtk: 0.02, baseHp: 0.30, baseGold: 0.04 },
-        { id: "saya", name: "🥷 Ниндзя Сая", stars: 1, baseAtk: 0.08, baseHp: 0.12, baseGold: 0.01 }
+        { id: "lily", name: "Маг-Ученица Лили", stars: 1, baseAtk: 0.05, baseHp: 0.20, baseGold: 0.02 },
+        { id: "aria", name: "Лучник Леса Ария", stars: 1, baseAtk: 0.06, baseHp: 0.16, baseGold: 0.02 },
+        { id: "mia", name: "Зверодевочка Мия", stars: 1, baseAtk: 0.04, baseHp: 0.24, baseGold: 0.03 },
+        { id: "nina", name: "Монахиня Нина", stars: 1, baseAtk: 0.02, baseHp: 0.30, baseGold: 0.04 },
+        { id: "saya", name: "Ниндзя Сая", stars: 1, baseAtk: 0.08, baseHp: 0.12, baseGold: 0.01 }
     ],
     2: [
-        { id: "rose", name: "⚔️ Мечница Роза", stars: 2, baseAtk: 0.12, baseHp: 0.48, baseGold: 0.10 },
-        { id: "kira", name: "🗺️ Следопыт Кира", stars: 2, baseAtk: 0.15, baseHp: 0.40, baseGold: 0.08 },
-        { id: "rem", name: "🧹 Горничная Рем", stars: 2, baseAtk: 0.16, baseHp: 0.36, baseGold: 0.05 },
-        { id: "rin", name: "🦊 Лиса-Плутовка Рин", stars: 2, baseAtk: 0.10, baseHp: 0.55, baseGold: 0.15 },
-        { id: "noelle", name: "🛡️ Рыцарь Ноэль", stars: 2, baseAtk: 0.07, baseHp: 0.70, baseGold: 0.04 }
+        { id: "rose", name: "Мечница Роза", stars: 2, baseAtk: 0.12, baseHp: 0.48, baseGold: 0.10 },
+        { id: "kira", name: "Следопыт Кира", stars: 2, baseAtk: 0.15, baseHp: 0.40, baseGold: 0.08 },
+        { id: "rem", name: "Горничная Рем", stars: 2, baseAtk: 0.16, baseHp: 0.36, baseGold: 0.05 },
+        { id: "rin", name: "Лиса-Плутовка Рин", stars: 2, baseAtk: 0.10, baseHp: 0.55, baseGold: 0.15 },
+        { id: "noelle", name: "Рыцарь Ноэль", stars: 2, baseAtk: 0.07, baseHp: 0.70, baseGold: 0.04 }
     ],
     3: [
-        { id: "claudia", name: "⚜️ Паладин Клодия", stars: 3, baseAtk: 0.45, baseHp: 1.55, baseGold: 0.40 },
-        { id: "elena", name: "📜 Инквизитор Елена", stars: 3, baseAtk: 0.55, baseHp: 1.25, baseGold: 0.30 },
-        { id: "lucy", name: "💀 Некромантка Люси", stars: 3, baseAtk: 0.35, baseHp: 1.75, baseGold: 0.55 },
-        { id: "asuna", name: "⚡ Грозовая Мечница Асуна", stars: 3, baseAtk: 0.65, baseHp: 1.05, baseGold: 0.25 },
-        { id: "morgana", name: "🔮 Ведьма Тени Моргана", stars: 3, baseAtk: 0.30, baseHp: 2.00, baseGold: 0.70 }
+        { id: "claudia", name: "Паладин Клодия", stars: 3, baseAtk: 0.45, baseHp: 1.55, baseGold: 0.40 },
+        { id: "elena", name: "Инквизитор Елена", stars: 3, baseAtk: 0.55, baseHp: 1.25, baseGold: 0.30 },
+        { id: "lucy", name: "Некромантка Люси", stars: 3, baseAtk: 0.35, baseHp: 1.75, baseGold: 0.55 },
+        { id: "asuna", name: "Грозовая Мечница Асуна", stars: 3, baseAtk: 0.65, baseHp: 1.05, baseGold: 0.25 },
+        { id: "morgana", name: "Ведьма Тени Моргана", stars: 3, baseAtk: 0.30, baseHp: 2.00, baseGold: 0.70 }
     ],
     4: [
-        { id: "valkyrie", name: "🐉 Наездница Драконов", stars: 4, baseAtk: 1.40, baseHp: 6.10, baseGold: 2.0, passive: "double_bm", passiveDesc: "×2 личная АТК" },
-        { id: "selina", name: "🔥 Архимаг Огня Селина", stars: 4, baseAtk: 2.10, baseHp: 4.40, baseGold: 1.5, passive: "gold_fever", passiveDesc: "+10% ко всему золоту мира" },
-        { id: "aquella", name: "🌊 Жрица Океана Аквелла", stars: 4, baseAtk: 0.95, baseHp: 7.50, baseGold: 3.0, passive: "ocean_wealth", passiveDesc: "+15% к пассивному золоту" },
-        { id: "yolanda", name: "⛓️ Железная Дева Иоланда", stars: 4, baseAtk: 1.10, baseHp: 8.00, baseGold: 1.0, passive: "fortress", passiveDesc: "+10% к АТК всего отряда" }
+        { id: "valkyrie", name: "Наездница Драконов", stars: 4, baseAtk: 1.40, baseHp: 6.10, baseGold: 2.0, passive: "double_bm", passiveDesc: "×2 личная АТК" },
+        { id: "selina", name: "Архимаг Огня Селина", stars: 4, baseAtk: 2.10, baseHp: 4.40, baseGold: 1.5, passive: "gold_fever", passiveDesc: "+10% ко всему золоту мира" },
+        { id: "aquella", name: "Жрица Океана Аквелла", stars: 4, baseAtk: 0.95, baseHp: 7.50, baseGold: 3.0, passive: "ocean_wealth", passiveDesc: "+15% к пассивному золоту" },
+        { id: "yolanda", name: "Железная Дева Иоланда", stars: 4, baseAtk: 1.10, baseHp: 8.00, baseGold: 1.0, passive: "fortress", passiveDesc: "+10% к АТК всего отряда" }
     ],
     5: [
-        { id: "freya", name: "👑 Королева Воинов Фрейя", stars: 5, baseAtk: 3.80, baseHp: 22.00, baseGold: 10.0, passive: "god_blessing", passiveDesc: "+12% к АТК всего отряда" },
-        { id: "kaneka", name: "🗡️ Теневой Клинок Канека", stars: 5, baseAtk: 5.20, baseHp: 18.00, baseGold: 8.0, passive: "overdrive", passiveDesc: "+18% к АТК всего отряда" },
-        { id: "esdeath", name: "❄️ Генерал Льда Эсдес", stars: 5, baseAtk: 4.10, baseHp: 26.00, baseGold: 15.0, passive: "imperial_tax", passiveDesc: "+25% к золоту из всех источников" },
-        { id: "tiamat", name: "🌋 Дракон Хаоса Тиамат", stars: 5, baseAtk: 6.50, baseHp: 31.00, baseGold: 6.0, passive: "dragon_rage", passiveDesc: "+25% к АТК всего отряда" }
+        { id: "freya", name: "Королева Воинов Фрейя", stars: 5, baseAtk: 3.80, baseHp: 22.00, baseGold: 10.0, passive: "god_blessing", passiveDesc: "+12% к АТК всего отряда" },
+        { id: "kaneka", name: "Теневой Клинок Канека", stars: 5, baseAtk: 5.20, baseHp: 18.00, baseGold: 8.0, passive: "overdrive", passiveDesc: "+18% к АТК всего отряда" },
+        { id: "esdeath", name: "Генерал Льда Эсдес", stars: 5, baseAtk: 4.10, baseHp: 26.00, baseGold: 15.0, passive: "imperial_tax", passiveDesc: "+25% к золоту из всех источников" },
+        { id: "tiamat", name: "Дракон Хаоса Тиамат", stars: 5, baseAtk: 6.50, baseHp: 31.00, baseGold: 6.0, passive: "dragon_rage", passiveDesc: "+25% к АТК всего отряда" }
     ]
 };
 
 const MYTHIC_HEROES_POOL = [
-    { id: "mythic_oneclick", name: "🌌 Пустотная Клинок Син", stars: 6, baseAtk: 15.0, baseHp: 80.0, baseGold: 50.0, passive: "m_active", passiveDesc: "Активка: Ваншот моба (КД 5 мин)" },
-    { id: "mythic_loot", name: "🎰 Богиня Фортуны Люксия", stars: 6, baseAtk: 12.0, baseHp: 90.0, baseGold: 60.0, passive: "m_active", passiveDesc: "Активка: Гарантирован гир 4★+ (КД 5 мин)" },
-    { id: "mythic_autoheal", name: "💖 Бессмертная Феникс Риас", stars: 6, baseAtk: 10.0, baseHp: 150.0, baseGold: 40.0, passive: "m_auto", passiveDesc: "Авто-хилл отряда на 100% при <10% ХП (КД 10 мин)" },
-    { id: "mythic_shop_bag", name: "🏪 Пространственная Вельзевул", stars: 6, baseAtk: 14.0, baseHp: 70.0, baseGold: 100.0, passive: "m_shop", passiveDesc: "Лавка мификов артефактов, рюкзак х5" },
-    { id: "mythic_cdr_buff", name: "⏳ Хранительница Времени Кронос", stars: 6, baseAtk: 18.0, baseHp: 100.0, baseGold: 50.0, passive: "m_buff", passiveDesc: "-10% КД мификов, +10% статы остальных рангов" }
+    { id: "mythic_oneclick", name: "Пустотная Клинок Син", stars: 6, baseAtk: 15.0, baseHp: 80.0, baseGold: 50.0, passive: "m_active", passiveDesc: "Активка: Ваншот моба (КД 5 мин)" },
+    { id: "mythic_loot", name: "Богиня Фортуны Люксия", stars: 6, baseAtk: 12.0, baseHp: 90.0, baseGold: 60.0, passive: "m_active", passiveDesc: "Активка: Гарантирован гир 4★+ (КД 5 мин)" },
+    { id: "mythic_autoheal", name: "Бессмертная Феникс Риас", stars: 6, baseAtk: 10.0, baseHp: 150.0, baseGold: 40.0, passive: "m_auto", passiveDesc: "Авто-хилл отряда на 100% при <10% ХП (КД 10 мин)" },
+    { id: "mythic_shop_bag", name: "Пространственная Вельзевул", stars: 6, baseAtk: 14.0, baseHp: 70.0, baseGold: 100.0, passive: "m_shop", passiveDesc: "Лавка мификов артефактов, рюкзак х5" },
+    { id: "mythic_cdr_buff", name: "Хранительница Времени Кронос", stars: 6, baseAtk: 18.0, baseHp: 100.0, baseGold: 50.0, passive: "m_buff", passiveDesc: "-10% КД мификов, +10% статы остальных рангов" }
 ];
+
+// Live-data lookup by character id. Saved roster entries (player.ownedCharacters)
+// store a SNAPSHOT of the character object taken at pull time (see pullCharacter /
+// the mythic pity push). If we ever edit a character's name/description later
+// (e.g. this emoji cleanup), old save data still carries the stale snapshot
+// forever unless the player fully resets. localizedName()/localizedPassiveDesc()
+// use this map to always resolve display text from the CURRENT database instead
+// of trusting whatever was frozen into the save, so a stale save can never show
+// an old removed emoji again.
+const CHARACTER_BY_ID = {};
+Object.keys(CHARACTER_DATABASE).forEach(rarity => {
+    CHARACTER_DATABASE[rarity].forEach(c => { CHARACTER_BY_ID[c.id] = c; });
+});
+MYTHIC_HEROES_POOL.forEach(c => { CHARACTER_BY_ID[c.id] = c; });
 
 const MAX_UPGRADE_PASSIVES = {
     1: { desc: "Прорыв I: +20% к статам", mult: 0.20 },
@@ -424,13 +499,13 @@ const TOTAL_CHARACTERS_COUNT = Object.values(CHARACTER_DATABASE).flat().length +
 const TOKEN_MAP = { 1: 'common', 2: 'common', 3: 'rare', 4: 'epic', 5: 'legendary' };
 const CHAR_TOKEN_COST = { 1: 15, 2: 30, 3: 15, 4: 10, 5: 5 };
 const TOKEN_EMOJIS = { common: '🟢', rare: '🔵', epic: '🟣', legendary: '🟡' };
-const GEAR_FORGE_COST = { common: 10, rare: 10, epic: 10, legendary: 5 };
+const GEAR_FORGE_COST = { common: 10, rare: 10, epic: 10, legendary: 5, mythic: 20 };
 
 const DROP_RATES = { 5: 0.6, 4: 5.4, 3: 15, 2: 39, 1: 40 };
-const GEAR_SELL_PRICES = { common: 100, rare: 400, epic: 1500, legendary: 7000, mythic: 25000 };
+const GEAR_SELL_PRICES = { common: 100, rare: 180, epic: 320, legendary: 650, mythic: 2500 };
 
 const rarityColors = { 
-    1: '#757575', 2: '#388e3c', 3: '#0288d1', 4: '#a124c7', 5: '#ff8f00', 6: '#ff3366',
+    1: '#99a3c6', 2: '#55d997', 3: '#58b3ff', 4: '#c379ff', 5: '#ffc058', 6: '#ff3366',
     'common': '#4caf50', 'rare': '#2196f3', 'epic': '#e040fb', 'legendary': '#ff8f00', 'mythic': '#ff3366'
 };
 
@@ -441,17 +516,16 @@ function getGearLabel(type) {
     return '';
 }
 
-function getEmojiFromName(name) {
-    if (!name) return '❔';
-    const idx = name.indexOf(' ');
-    return idx > -1 ? name.substring(0, idx) : name;
+function getPortraitInitial(name) {
+    if (!name) return '?';
+    return name.trim().charAt(0).toUpperCase();
 }
 
 function buildCharPortraitHTML(char, sizeClass) {
-    const emoji = getEmojiFromName(char.name);
+    const initial = getPortraitInitial(localizedName(char));
     return `
         <div class="char-portrait ${sizeClass || ''}">
-            <div class="portrait-fallback">${emoji}</div>
+            <div class="portrait-fallback">${initial}</div>
             <img class="portrait-img" src="assets/characters/${char.id}.png" alt=""
                  onload="this.previousElementSibling.style.display='none';"
                  onerror="this.style.display='none';">
@@ -460,10 +534,10 @@ function buildCharPortraitHTML(char, sizeClass) {
 }
 
 function buildCharPortraitSquareHTML(char) {
-    const emoji = getEmojiFromName(char.name);
+    const initial = getPortraitInitial(localizedName(char));
     return `
         <div class="char-portrait-square">
-            <div class="portrait-fallback">${emoji}</div>
+            <div class="portrait-fallback">${initial}</div>
             <img class="portrait-img" src="assets/characters/${char.id}.png" alt=""
                  onload="this.previousElementSibling.style.display='none';"
                  onerror="this.style.display='none';">
@@ -473,7 +547,7 @@ function buildCharPortraitSquareHTML(char) {
 
 function buildCharCardHTML(char, currentCharAtk, currentCharHp, currentCharGold, passiveHTML, isMax, countText) {
     const starsStr = char.stars === 6 ? "👑" : "★".repeat(char.stars);
-    const emoji = getEmojiFromName(char.name);
+    const portraitInitial = getPortraitInitial(localizedName(char));
     const currentlyEquipped = player.gearInventory.find(g => g.equippedTo === char.id);
 
     const tType = TOKEN_MAP[char.stars];
@@ -481,7 +555,7 @@ function buildCharCardHTML(char, currentCharAtk, currentCharHp, currentCharGold,
     const buyBtnHTML = (isMax || char.stars === 6) ? '' :
         `<button class="btn-buy-copy" onclick="buyCharacterCopy('${char.id}', ${char.stars})">${t('btn_copy', { cost: tCost, emoji: TOKEN_EMOJIS[tType] })}</button>`;
 
-    const candidates = player.gearInventory.filter(g => g.equippedTo === null || g.equippedTo === char.id);
+    const candidates = expandedCharIds.has(char.id) ? player.gearInventory.filter(g => g.equippedTo === null || g.equippedTo === char.id) : [];
     const sortedGear = sortGearForPicker(candidates);
     let pickerHTML = `
         <div class="gear-picker-label">${t('gear_picker_label')}</div>
@@ -505,9 +579,10 @@ function buildCharCardHTML(char, currentCharAtk, currentCharHp, currentCharGold,
     if (char.passive === 'm_active') {
         const cd = player.mythicCooldowns[char.id] || 0;
         mythicAbilityHTML = `
-            <button class="btn-mythic-ability-card" data-hero-id="${char.id}" ${cd > 0 ? 'disabled' : ''} onclick="useMythicAbility('${char.id}')">
+            <button class="btn-mythic-ability-card" data-hero-id="${char.id}" ${cd > 0 ? 'disabled' : ''} onclick="useMythicAbilityManual('${char.id}')">
                 ${cd > 0 ? t('btn_ability_cd', { n: cd }) : t('btn_ability_ready')}
             </button>
+            <button class="btn-mythic-ability-ad" data-hero-id-ad="${char.id}" style="display:${cd > 0 ? 'block' : 'none'}" onclick="watchAdToUseMythicAbilityNow('${char.id}')">${t('btn_ability_ad_now')}</button>
             <div class="mythic-ability-desc">${localizedPassiveDesc(char)}</div>
         `;
     }
@@ -516,7 +591,7 @@ function buildCharCardHTML(char, currentCharAtk, currentCharHp, currentCharGold,
         <div class="char-portrait-full">
             <div class="char-stars-badge" style="color:${rarityColors[char.stars]}">${starsStr}</div>
             <div class="char-count" ${isMax ? 'style="background:#ff8f00;"' : ''}>${countText}</div>
-            <div class="portrait-fallback">${emoji}</div>
+            <div class="portrait-fallback">${portraitInitial}</div>
             <img class="portrait-img" src="assets/characters/${char.id}.png" alt=""
                  onload="this.previousElementSibling.style.display='none';"
                  onerror="this.style.display='none';">
@@ -525,7 +600,9 @@ function buildCharCardHTML(char, currentCharAtk, currentCharHp, currentCharGold,
                 <button class="char-expand-btn" onclick="toggleCharExpand('${char.id}')" title="${currentLang === 'en' ? 'Details' : 'Подробнее'}">▼</button>
             </div>
         </div>
+        <button class="lead-btn" onclick="rosterAction('${char.id}')" style="color:${schoolOf(char).color}">${icon(schoolOf(char).id)} ${rosterLabel(char.id)}</button>
         <div class="char-card-details">
+            <b>${tr(schoolOf(char).skill)} · ${tr(schoolOf(char).note)}</b>
             <div class="char-stat-row">
                 <span class="char-income">${currentCharAtk.toFixed(2)} ${currentLang === 'en' ? 'ATK' : 'АТК'}</span>
                 <span class="char-hp-stat">${currentCharHp.toFixed(2)} ${currentLang === 'en' ? 'HP' : 'ХП'}</span>
@@ -541,10 +618,10 @@ function buildCharCardHTML(char, currentCharAtk, currentCharHp, currentCharGold,
 }
 
 function buildGearPortraitHTML(gearLike, sizeClass) {
-    const emoji = getEmojiFromName(gearLike.name);
+    const initial = getPortraitInitial(localizedName(gearLike));
     return `
         <div class="gear-portrait ${sizeClass || ''}">
-            <div class="portrait-fallback">${emoji}</div>
+            <div class="portrait-fallback">${initial}</div>
             <img class="portrait-img" src="assets/gears/${gearLike.id}.png" alt=""
                  onload="this.previousElementSibling.style.display='none';"
                  onerror="this.style.display='none';">
@@ -552,22 +629,19 @@ function buildGearPortraitHTML(gearLike, sizeClass) {
     `;
 }
 
-const ARENA_MAX_SPRITES = 6;
-const ARENA_ROTATE_EVERY_TICKS = 8;
+const ARENA_MAX_SPRITES = 5;
 const ARENA_LEAVE_MS = 300;
 const ARENA_WIPE_STAGGER_MS = 110;
-let arenaRotationOffset = 0;
-let arenaRotationCounter = 0;
 
 function buildArenaSpriteHTML(entity, extraClass) {
-    const emoji = entity.emoji || getEmojiFromName(entity.name || '❔');
+    const fallbackGlyph = entity.emoji || getPortraitInitial(entity.isCharacter ? localizedName(entity) : (entity.name || '?'));
     let imgSrc = null;
     if (entity.isCharacter && entity.id) imgSrc = `assets/characters/${entity.id}.png`;
     else if (entity.spriteId) imgSrc = `assets/mobs/${entity.spriteId}.png`;
 
     return `
         <div class="arena-sprite ${extraClass || ''}" data-entity-id="${entity.id || entity.spriteId || ''}">
-            <div class="portrait-fallback">${emoji}</div>
+            <div class="portrait-fallback">${fallbackGlyph}</div>
             ${imgSrc ? `<img class="portrait-img" src="${imgSrc}" alt=""
                  onload="this.previousElementSibling.style.display='none';"
                  onerror="this.style.display='none';">` : ''}
@@ -576,15 +650,7 @@ function buildArenaSpriteHTML(entity, extraClass) {
 }
 
 function pickArenaSquadSubset() {
-    const roster = player.ownedCharacters;
-    if (roster.length === 0) return [];
-    if (roster.length <= ARENA_MAX_SPRITES) return roster.slice();
-
-    const subset = [];
-    for (let i = 0; i < ARENA_MAX_SPRITES; i++) {
-        subset.push(roster[(arenaRotationOffset + i) % roster.length]);
-    }
-    return subset;
+    return combatParty();
 }
 
 let arenaSlotState = [];
@@ -679,7 +745,10 @@ function renderArenaEnemySide() {
     if (!side) return;
 
     const oldSprite = side.querySelector('.arena-sprite');
-    const newHTML = buildArenaSpriteHTML({ name: currentEnemy.name, emoji: currentEnemy.emoji, spriteId: currentEnemy.spriteId }, 'arena-enemy-sprite entering');
+    clearTimeout(side.swap);
+    const newHTML = activeRun() && runBoss()
+        ? '<div class="arena-sprite arena-enemy-sprite entering">'+guardian(activeRun().mode)+'</div>'
+        : buildArenaSpriteHTML({ name: currentEnemy.name, emoji: currentEnemy.emoji, spriteId: currentEnemy.spriteId }, 'arena-enemy-sprite entering');
 
     const stripEntering = () => {
         const el = side.querySelector('.arena-sprite');
@@ -688,16 +757,11 @@ function renderArenaEnemySide() {
 
     if (oldSprite) {
         oldSprite.classList.add('leaving');
-        setTimeout(() => { side.innerHTML = newHTML; stripEntering(); }, ARENA_LEAVE_MS);
+        side.swap = setTimeout(() => { side.innerHTML = newHTML; stripEntering(); }, ARENA_LEAVE_MS);
     } else {
         side.innerHTML = newHTML;
         stripEntering();
     }
-}
-
-function renderArena() {
-    renderArenaSquadSide();
-    renderArenaEnemySide();
 }
 
 function setArenaResting(isResting) {
@@ -715,23 +779,6 @@ function replayArenaAnimation(el, className) {
     el[`_${className}Timeout`] = setTimeout(() => {
         el.classList.remove(className);
     }, duration);
-}
-
-function triggerArenaSquadAttack() {
-    const squadSprites = document.querySelectorAll('#arena-squad-side .arena-sprite:not(.leaving)');
-    squadSprites.forEach(el => replayArenaAnimation(el, 'attacking'));
-    const enemySprite = document.querySelector('#arena-enemy-side .arena-sprite:not(.leaving)');
-    replayArenaAnimation(enemySprite, 'hit');
-}
-
-function triggerArenaEnemyAttack() {
-    const enemySprite = document.querySelector('#arena-enemy-side .arena-sprite:not(.leaving)');
-    replayArenaAnimation(enemySprite, 'attacking');
-    const squadSprites = document.querySelectorAll('#arena-squad-side .arena-sprite:not(.leaving)');
-    if (squadSprites.length > 0) {
-        const randomOne = squadSprites[Math.floor(Math.random() * squadSprites.length)];
-        replayArenaAnimation(randomOne, 'hit');
-    }
 }
 
 const MONSTER_PREFIXES = ["Дикий", "Проклятый", "Пещерный", "Кровавый", "Элитный", "Адский", "Древний"];
@@ -755,13 +802,22 @@ let player = {
     savedCampState: null,
     mythicTimer: 0,
     mythicCooldowns: { mythic_oneclick: 0, mythic_loot: 0, mythic_autoheal: 0 },
-    settings: { autoMythicAbilities: false }
+    goldBoostSec: 0,
+    settings: { autoMythicAbilities: false },
+    dailyReward: { lastClaimDay: '', streakDay: 0, powerDoubles: 0, timedExcludedHeroIds: [], featuredHeroId: '', featuredCycleKey: '' },
+    lastActiveAt: 0
 };
 
 let currentEnemy = { name: "", emoji: "👾", spriteId: "", hp: 0, maxHp: 0, atk: 0, reward: 0 };
 let gearCounter = 0;
 let pendingDroppedGear = null;
+let lastGachaModalType = null;
+let lastGachaWasRewarded = false;
 let saveTimerCounter = 0;
+let offlineReport = null;
+
+let gameBooted = false;
+let dailySweepFrame = null;
 
 let campState = {
     isActive: false,
@@ -789,10 +845,19 @@ function formatTime(seconds) {
     return result.trim();
 }
 
+let resettingProgress = false;
+
 function saveGame() {
+    if (resettingProgress || !player.journey) return;
     try {
+        if (activeRun()) activeRun().enemy = {...currentEnemy};
+        player.encounter = campState.isActive || activeRun() ? null : {
+            stage: player.battleStage, hp: currentEnemy.hp, turn: currentEnemy.turn, freeze: currentEnemy.freeze, guard: currentEnemy.guard, guardCD: currentEnemy.guardCD
+        };
+        player.pendingDrop = pendingDroppedGear;
         player.savedCampState = campState.isActive ? { timeLeft: campState.timeLeft, hasDroppedGear: campState.hasDroppedGear } : null;
-        localStorage.setItem('waifu_idle_save_v2', JSON.stringify(player));
+        player.lastActiveAt = Date.now();
+        gameStorage.setItem('waifu_idle_save_v2', JSON.stringify(player));
         scheduleCloudSave();
     } catch (e) {
         console.error(e);
@@ -800,22 +865,17 @@ function saveGame() {
 }
 
 async function loadGame() {
-    let parsed = null;
-
-    if (Bridge.hasCloudSave()) {
-        parsed = await Bridge.loadCloudData();
+    let localSave = null;
+    try {
+        const saved = gameStorage.getItem('waifu_idle_save_v2');
+        if (saved) localSave = JSON.parse(saved);
+    } catch (e) {
+        console.error(e);
     }
-
-    if (!parsed) {
-        try {
-            const saved = localStorage.getItem('waifu_idle_save_v2');
-            if (saved) {
-                parsed = JSON.parse(saved);
-            }
-        } catch (e) {
-            console.error(e);
-        }
-    }
+    const cloudSave = Bridge.hasCloudSave() ? await Bridge.loadCloudData() : null;
+    const localTime = Number(localSave && localSave.lastActiveAt) || 0;
+    const cloudTime = Number(cloudSave && cloudSave.lastActiveAt) || 0;
+    const parsed = localSave && (!cloudSave || localTime > cloudTime) ? localSave : cloudSave;
 
     if (parsed) {
         player = Object.assign({}, player, parsed);
@@ -832,15 +892,275 @@ async function loadGame() {
     if (player.timeAlive === undefined) player.timeAlive = 0;
     if (player.totalTimeAlive === undefined) player.totalTimeAlive = 0;
     if (player.mythicTimer === undefined) player.mythicTimer = 0;
+    if (player.goldBoostSec === undefined || isNaN(player.goldBoostSec)) player.goldBoostSec = 0;
     if (!player.settings) player.settings = { autoMythicAbilities: false };
     if (player.settings.autoMythicAbilities === undefined) player.settings.autoMythicAbilities = false;
+    player.dailyReward = Object.assign({ lastClaimDay: '', streakDay: 0, powerDoubles: 0, timedExcludedHeroIds: [], featuredHeroId: '', featuredCycleKey: '' }, player.dailyReward || {});
+    if (!Array.isArray(player.dailyReward.timedExcludedHeroIds)) player.dailyReward.timedExcludedHeroIds = [];
+    if (!Number.isFinite(player.dailyReward.powerDoubles) || player.dailyReward.powerDoubles < 0) player.dailyReward.powerDoubles = 0;
+    if (!Number.isFinite(player.lastActiveAt)) player.lastActiveAt = 0;
+
+    collectOfflineIncome();
 
     gearCounter = player.gearInventory.length;
 
     const maxHp = calculateTotalHp();
+    if (player.squadCurrentHp > maxHp) player.squadCurrentHp = maxHp;
     if (player.squadCurrentHp === undefined || player.squadCurrentHp <= 0 || isNaN(player.squadCurrentHp)) {
         player.squadCurrentHp = maxHp;
     }
+}
+
+function collectOfflineIncome() {
+    const now = Date.now();
+    const realElapsed = player.lastActiveAt > 0 ? Math.max(0, Math.floor((now - player.lastActiveAt) / 1000)) : 0;
+    const elapsed = Math.min(7200, realElapsed);
+    if (elapsed > 0) {
+        const baseIncome = calculateTotalGoldIncome(false);
+        const boostedSeconds = Math.min(elapsed, Math.max(0, player.goldBoostSec || 0));
+        const earned = baseIncome * (elapsed + boostedSeconds);
+        if (Number.isFinite(earned) && earned > 0) {
+            player.gold += earned;
+            offlineReport = { elapsed, earned };
+        }
+        player.goldBoostSec = Math.max(0, (player.goldBoostSec || 0) - realElapsed);
+    }
+    player.lastActiveAt = now;
+}
+
+function showOfflineReport() {
+    if (!offlineReport) return;
+    const { elapsed, earned } = offlineReport;
+    offlineReport = null;
+    showToast(t('offline_toast', {
+        time: formatTime(elapsed),
+        coins: Math.floor(earned).toLocaleString(currentLang === 'en' ? 'en-US' : 'ru-RU')
+    }), '#ffd54f');
+}
+
+function localDayKey() {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+
+function dayOrdinal(key) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(key || '')) return 0;
+    const [year, month, day] = key.split('-').map(Number);
+    return Math.floor(Date.UTC(year, month - 1, day) / 86400000);
+}
+
+function dailyRewardStatus() {
+    const today = localDayKey();
+    const last = player.dailyReward.lastClaimDay;
+    const gap = last ? dayOrdinal(today) - dayOrdinal(last) : 0;
+    const claimedToday = gap === 0 && last === today;
+    const streak = Math.min(7, Math.max(0, Math.floor(player.dailyReward.streakDay) || 0));
+    const day = claimedToday ? Math.max(1, streak) : (gap === 1 ? streak % 7 + 1 : 1);
+    return { today, day, ready: player.battleStage >= 4 && (!last || gap > 0), claimedToday };
+}
+
+function dailyRewardLabel(day) {
+    return t(day >= 4 && day <= 6 ? 'daily_reward_tokens' : `daily_reward_${day}`);
+}
+
+function ensureDailyHeroReservation(status = dailyRewardStatus()) {
+    if (player.battleStage < 4) return null;
+    const reward = player.dailyReward;
+    const newCycle = status.day === 1 && !status.claimedToday && reward.featuredCycleKey !== status.today;
+    const alreadyClaimedHero = !newCycle && reward.streakDay >= 3 && (status.claimedToday || status.day > 3);
+    let changed = false;
+
+    if (newCycle) {
+        reward.featuredHeroId = '';
+        reward.featuredCycleKey = status.today;
+        changed = true;
+    }
+
+    let hero = MYTHIC_HEROES_POOL.find(candidate => candidate.id === reward.featuredHeroId) || null;
+    if (alreadyClaimedHero && !hero) {
+        const previousId = reward.timedExcludedHeroIds[reward.timedExcludedHeroIds.length - 1];
+        hero = MYTHIC_HEROES_POOL.find(candidate => candidate.id === previousId) || null;
+        if (hero) {
+            reward.featuredHeroId = hero.id;
+            changed = true;
+        }
+    }
+
+    if (!alreadyClaimedHero && (!hero || player.ownedCharacters.some(owned => owned.id === hero.id))) {
+        const available = MYTHIC_HEROES_POOL.filter(candidate =>
+            !player.ownedCharacters.some(owned => owned.id === candidate.id) &&
+            !reward.timedExcludedHeroIds.includes(candidate.id)
+        );
+        hero = available[Math.floor(Math.random() * available.length)] || null;
+        const nextId = hero ? hero.id : '';
+        if (reward.featuredHeroId !== nextId) {
+            reward.featuredHeroId = nextId;
+            changed = true;
+        }
+    }
+
+    if (!reward.featuredCycleKey) {
+        reward.featuredCycleKey = reward.lastClaimDay || status.today;
+        changed = true;
+    }
+    if (changed) saveGame();
+    return hero;
+}
+
+function renderDailyRewards() {
+    const status = dailyRewardStatus();
+    const featuredHero = ensureDailyHeroReservation(status);
+    const grid = document.getElementById('daily-rewards-grid');
+    const previousScroll = grid.scrollLeft;
+    grid.innerHTML = '';
+    for (let day = 1; day <= 7; day++) {
+        const claimable = day === status.day && status.ready;
+        const card = document.createElement(claimable ? 'button' : 'div');
+        card.className = `daily-reward-card ${day === 2 || day === 3 ? 'daily-mythic-glow' : ''} ${day === 7 ? 'daily-rainbow-glow' : ''}`;
+        if (claimable) {
+            card.type = 'button';
+            card.classList.add('daily-claimable');
+            card.addEventListener('click', claimDailyReward);
+        }
+        if (day === status.day) card.classList.add('daily-current');
+        if (status.claimedToday ? day <= status.day : day < status.day) card.classList.add('daily-collected');
+        const title = document.createElement('strong');
+        title.textContent = t('daily_day', { n: day });
+        const icon = document.createElement('img');
+        icon.className = 'daily-reward-icon';
+        if (day === 3 && featuredHero) {
+            icon.classList.add('daily-mythic-sprite');
+            icon.src = `assets/characters/${featuredHero.id}.png`;
+        } else {
+            icon.src = `assets/daily/day-${day === 3 ? 1 : day}.svg`;
+        }
+        icon.alt = '';
+        icon.setAttribute('aria-hidden', 'true');
+        const label = document.createElement('span');
+        label.className = 'daily-reward-label';
+        label.textContent = day === 3 && !featuredHero ? t('daily_reward_3_fallback') : dailyRewardLabel(day);
+        card.append(title, icon, label);
+        if (day === 3 && featuredHero) {
+            const name = document.createElement('span');
+            name.className = 'daily-reward-hero-name';
+            name.textContent = localizedName(featuredHero);
+            card.appendChild(name);
+        }
+        if (claimable) {
+            const heroName = day === 3 && featuredHero ? `, ${localizedName(featuredHero)}` : '';
+            card.setAttribute('aria-label', `${t('daily_claim')}: ${title.textContent}, ${label.textContent}${heroName}`);
+        }
+        grid.appendChild(card);
+    }
+    grid.scrollLeft = previousScroll;
+    document.getElementById('daily-subtitle').textContent = t(status.ready ? 'daily_subtitle_ready' : 'daily_subtitle');
+}
+
+function openDailyRewards() {
+    if (player.battleStage < 4) return;
+    renderDailyRewards();
+    document.getElementById('daily-modal').style.display = 'flex';
+    requestAnimationFrame(() => {
+        if (document.getElementById('daily-modal').style.display !== 'flex' || dailySweepFrame !== null) return;
+        const grid = document.getElementById('daily-rewards-grid');
+        const card = grid.children[dailyRewardStatus().day - 1];
+        if (card) grid.scrollLeft = card.offsetLeft - (grid.clientWidth - card.clientWidth) / 2;
+    });
+}
+
+function closeDailyRewards() {
+    cancelDailySweep();
+    document.getElementById('daily-modal').style.display = 'none';
+}
+
+function cancelDailySweep() {
+    if (dailySweepFrame !== null) cancelAnimationFrame(dailySweepFrame);
+    dailySweepFrame = null;
+}
+
+function scrollDailyRewards(direction) {
+    cancelDailySweep();
+    const grid = document.getElementById('daily-rewards-grid');
+    const card = grid.firstElementChild;
+    if (!card) return;
+    const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
+    grid.scrollBy({ left: direction * (card.offsetWidth + gap), behavior: 'smooth' });
+}
+
+function sweepDailyRewards() {
+    cancelDailySweep();
+    const grid = document.getElementById('daily-rewards-grid');
+    const maxScroll = Math.max(0, grid.scrollWidth - grid.clientWidth);
+    grid.scrollLeft = 0;
+    if (maxScroll === 0) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        grid.scrollLeft = maxScroll;
+        return;
+    }
+    const duration = 3800;
+    let startedAt = null;
+    const step = time => {
+        if (document.getElementById('daily-modal').style.display !== 'flex') {
+            dailySweepFrame = null;
+            return;
+        }
+        if (startedAt === null) startedAt = time;
+        const progress = Math.min(1, (time - startedAt) / duration);
+        const eased = progress < 0.5 ? 2 * progress * progress : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+        grid.scrollLeft = maxScroll * eased;
+        dailySweepFrame = progress < 1 ? requestAnimationFrame(step) : null;
+    };
+    dailySweepFrame = requestAnimationFrame(step);
+}
+
+function maybeOpenDailyRewards() {
+    const openButton = document.getElementById('daily-open-btn');
+    if (player.battleStage < 4) { openButton.classList.remove('daily-ready'); return; }
+    const status = dailyRewardStatus();
+    ensureDailyHeroReservation(status);
+    openButton.classList.toggle('daily-ready', status.ready);
+}
+
+function claimDailyReward() {
+    const status = dailyRewardStatus();
+    if (!status.ready) return;
+    const oldMaxHp = calculateTotalHp();
+    const hpRatio = oldMaxHp > 0 ? player.squadCurrentHp / oldMaxHp : 1;
+    const day = status.day;
+    if (day === 1) {
+        player.gold += 1000;
+        showToast(t('daily_toast_coins'), '#ffd54f');
+    } else if (day === 2) {
+        const item = generateRandomGear('mythic');
+        player.gearInventory.push(item);
+        showToast(t('daily_toast_artifact', { name: localizedName(item) }), '#ff5e9b');
+    } else if (day === 3) {
+        const hero = ensureDailyHeroReservation(status);
+        if (hero && !player.ownedCharacters.some(owned => owned.id === hero.id)) {
+            player.ownedCharacters.push({ ...hero, count: 1 });
+            if (!player.dailyReward.timedExcludedHeroIds.includes(hero.id)) player.dailyReward.timedExcludedHeroIds.push(hero.id);
+            showToast(t('daily_toast_hero', { name: localizedName(hero) }), '#ff5e9b');
+        } else {
+            player.gold += 25000;
+            showToast(t('daily_toast_duplicate'), '#ffd54f');
+        }
+    } else if (day <= 6) {
+        player.tokens.legendary += GEAR_FORGE_COST.mythic;
+        showToast(t('daily_toast_tokens'), '#ffd54f');
+    } else {
+        player.dailyReward.powerDoubles++;
+        showToast(t('daily_toast_power'), '#e040fb');
+    }
+    player.dailyReward.lastClaimDay = status.today;
+    player.dailyReward.streakDay = day;
+    const newMaxHp = calculateTotalHp();
+    player.squadCurrentHp = Math.min(newMaxHp, hpRatio * newMaxHp);
+    renderInventory();
+    updateUI();
+    renderDailyRewards();
+    playEffect("chime");
+    sweepDailyRewards();
+    saveGame();
 }
 
 function showToast(message, color = '#ff8f00') {
@@ -858,12 +1178,17 @@ function getGearCountByRarity(rarity) {
     return player.gearInventory.filter(g => g.rarity === rarity).length;
 }
 
+function heroStatMultiplier() {
+    return Math.pow(2, player.dailyReward.powerDoubles);
+}
+
 function calculateTotalAtk() {
     let total = 0;
+    const party = combatParty();
     let globalMultiplier = 1;
-    const hasCdrChronos = player.ownedCharacters.some(c => c.id === "mythic_cdr_buff");
+    const hasCdrChronos = party.some(c => c.id === "mythic_cdr_buff");
 
-    player.ownedCharacters.forEach(char => {
+    party.forEach((char, slot) => {
         let charAtk = char.baseAtk * (1 + (char.count - 1) * 0.5);
         if (char.stars < 6 && hasCdrChronos) charAtk *= 1.10; 
 
@@ -883,17 +1208,18 @@ function calculateTotalAtk() {
         if (char.passive === "dragon_rage") globalMultiplier += 0.25;
         if (char.passive === "fortress") globalMultiplier += 0.10;
 
-        total += charAtk;
+        total += charAtk * heroStatMultiplier() * (slot >= 2 ? 1.3 : 1);
     });
 
-    return total * globalMultiplier;
+    return total * (formationBuff(party).assault ? 1.25 : 1) * globalMultiplier * trainingBonus('strength') * (1 + bonusFrom('blade'));
 }
 
 function calculateTotalHp() {
     let total = 0;
-    const hasCdrChronos = player.ownedCharacters.some(c => c.id === "mythic_cdr_buff");
+    const party = combatParty();
+    const hasCdrChronos = party.some(c => c.id === "mythic_cdr_buff");
 
-    player.ownedCharacters.forEach(char => {
+    party.forEach((char, slot) => {
         let charHp = char.baseHp * (1 + (char.count - 1) * 0.5);
         if (char.stars < 6 && hasCdrChronos) charHp *= 1.10;
 
@@ -906,16 +1232,16 @@ function calculateTotalHp() {
             }
         }
         if (char.count >= 10 && char.stars <= 5) charHp *= (1 + MAX_UPGRADE_PASSIVES[char.stars].mult);
-        total += charHp;
+        total += charHp * heroStatMultiplier() * (slot < 2 ? 1.45 : 1);
     });
-    return total === 0 ? 0.4 : total; 
+    return total === 0 ? 0.4 : total * (formationBuff(party).unity ? 1.3 : 1) * trainingBonus('endurance') * (1 + bonusFrom('heart'));
 }
 
 function calculateTotalBM() {
     return calculateTotalAtk() + calculateTotalHp();
 }
 
-function calculateTotalGoldIncome() {
+function calculateTotalGoldIncome(includeBoost = true) {
     let totalGold = 0;
     let globalGoldMultiplier = 1;
     const hasCdrChronos = player.ownedCharacters.some(c => c.id === "mythic_cdr_buff");
@@ -942,70 +1268,43 @@ function calculateTotalGoldIncome() {
         totalGold += charGold;
     });
 
-    return totalGold * globalGoldMultiplier;
+
+    const income = totalGold * globalGoldMultiplier;
+    const adjusted = income <= 10 ? income : 10 + 16 * Math.log1p((income - 10) / 16);
+    return adjusted * (includeBoost && player.goldBoostSec > 0 ? 2 : 1);
 }
-
-const REFERENCE_STAGE = 200;
-const PROGRESS_EXPONENT = 0.5;
-
-const MOB_ATK_SHARE = 0.22;
-const MOB_SAFETY_MARGIN = 1.3;
-const BOSS_ATK_SHARE = 0.38;
-const BOSS_SAFETY_MARGIN = 1.15;
 
 const COMBAT_SPEED_DIVISOR = 3;
 
 function getCombatSquadAtk() {
-    return calculateTotalAtk() / COMBAT_SPEED_DIVISOR;
+    return calculateTotalAtk() * expeditionAttack() * (player.blessing === 'might' ? 1.2 : 1) / COMBAT_SPEED_DIVISOR;
 }
 
-function getEnemyStats(stage, isBoss) {
-    const squadAtk = Math.max(calculateTotalAtk(), 0.01);
-    const squadHp = Math.max(calculateTotalHp(), 0.01);
-
-    const progress = Math.pow(Math.min(stage, REFERENCE_STAGE) / REFERENCE_STAGE, PROGRESS_EXPONENT);
-
-    const atkShare = isBoss ? BOSS_ATK_SHARE : MOB_ATK_SHARE;
-    const margin = isBoss ? BOSS_SAFETY_MARGIN : MOB_SAFETY_MARGIN;
-
-    const rawAtk = Math.max(squadHp * atkShare * progress, 0.001);
-
-    const powerBudget = (squadAtk * squadHp * progress) / margin;
-    const hp = Math.max(powerBudget / rawAtk, 0.01);
-
-    const atk = rawAtk / COMBAT_SPEED_DIVISOR;
-
+function getEnemyStats(stage, boss) {
+    const growth = 1 + (stage - 1) * 0.25 + Math.pow(stage / 9, 2.2);
+    const hp = (0.64 * growth + calculateTotalAtk() * 0.95) * (boss ? 2.3 : 1);
+    const atk = (0.009 * Math.sqrt(growth) + calculateTotalHp() * Math.min(.025, .006 + stage * .00015)) * (boss ? 1.65 : 1);
     return { hp, atk };
 }
 
-const REWARD_BASE = 15;
-const REWARD_MAX_MULT = 800;
-const REWARD_PROGRESS_EXPONENT = 2;
-
 function getGoldReward(stage, hpMod) {
-    const progress = Math.pow(Math.min(stage, REFERENCE_STAGE) / REFERENCE_STAGE, REWARD_PROGRESS_EXPONENT);
-    let reward = REWARD_BASE * (1 + progress * (REWARD_MAX_MULT - 1)) * hpMod;
-
-    if (stage > REFERENCE_STAGE) {
-        reward += calculateTotalGoldIncome() * 5 * hpMod;
-    }
-
-    return Math.floor(reward) + 2;
+    return Math.floor((17 + 145 * Math.log1p((stage - 1) / 65)) * hpMod);
 }
 
 function buildEnemyName() {
+    if (activeRun()) return runEnemyName();
     if (campState.isActive) {
         return currentLang === 'en' ? "⛺ Campfire Rest (Resting Zone)" : "⛺ Привал у костра (Зона отдыха)";
     }
     const pIndex = (player.battleStage - 1) % MONSTER_PREFIXES.length;
     const tIndex = (player.battleStage - 1) % MONSTER_TYPES.length;
-    const isBoss = (player.battleStage >= 34 && player.battleStage % 5 === 4);
+    const isBoss = isBossStage();
     const prefixes = currentLang === 'en' ? MONSTER_PREFIXES_EN : MONSTER_PREFIXES;
     const types = currentLang === 'en' ? MONSTER_TYPES_EN : MONSTER_TYPES;
-    const bossTag = currentLang === 'en' ? "👹 [BOSS]" : "👹 [БОСС]";
-    const levelTag = currentLang === 'en' ? "Lvl" : "Ур.";
-    const prefix = isBoss ? bossTag : prefixes[pIndex];
-    return `${prefix} ${types[tIndex]} [${levelTag}. ${player.battleStage}]`;
+    if (isBoss) return word('boss') + ' · ' + types[tIndex];
+    const prefix = currentLang === 'ru' && [4,6].includes(tIndex)
+        ? ['Дикая','Проклятая','Пещерная','Кровавая','Элитная','Адская','Древняя'][pIndex] : prefixes[pIndex];
+    return prefix + ' ' + types[tIndex];
 }
 
 function refreshEnemyNameLocalization() {
@@ -1015,19 +1314,23 @@ function refreshEnemyNameLocalization() {
 }
 
 function spawnEnemy() {
+    currentEnemy.guard = currentEnemy.guardCD = 0;
+    currentEnemy.turn = 0;
+    currentEnemy.freeze = 0;
     const bZone = document.getElementById('battle-zone-container');
     
     if (player.battleStage % 5 === 0) {
         campState.isActive = true;
-        campState.timeLeft = 30;
+        player.blessing = null;
+        campState.timeLeft = CAMP_SECONDS;
         campState.hasDroppedGear = false;
         
         bZone.classList.add('camp-mode');
         currentEnemy.name = buildEnemyName();
         currentEnemy.emoji = "⛺";
         currentEnemy.spriteId = "camp";
-        currentEnemy.maxHp = 30;
-        currentEnemy.hp = 30;
+        currentEnemy.maxHp = CAMP_SECONDS;
+        currentEnemy.hp = CAMP_SECONDS;
         currentEnemy.atk = 0;
         currentEnemy.reward = 0;
 
@@ -1040,9 +1343,8 @@ function spawnEnemy() {
     campState.isActive = false;
     bZone.classList.remove('camp-mode');
 
-    const pIndex = (player.battleStage - 1) % MONSTER_PREFIXES.length;
     const tIndex = (player.battleStage - 1) % MONSTER_TYPES.length;
-    const isBoss = (player.battleStage >= 34 && player.battleStage % 5 === 4);
+    const isBoss = isBossStage();
 
     currentEnemy.name = buildEnemyName();
     currentEnemy.emoji = isBoss ? BOSS_EMOJI : MONSTER_TYPE_EMOJIS[tIndex];
@@ -1055,13 +1357,13 @@ function spawnEnemy() {
     currentEnemy.hp = stats.hp;
     currentEnemy.atk = stats.atk;
 
-    currentEnemy.reward = getGoldReward(player.battleStage, hpMod);
+    currentEnemy.reward = getGoldReward(player.battleStage, hpMod) * (player.blessing === 'wealth' ? 2 : 1);
     setArenaResting(false);
     renderArenaEnemySide();
 }
 
-function generateRandomGear(tier) {
-    const pool = GEAR_POOLS[tier];
+function generateRandomGear(tier, focus) {
+    const pool = focus ? GEAR_POOLS[tier].filter(item => item.type === focus) : GEAR_POOLS[tier];
     const template = pool[Math.floor(Math.random() * pool.length)];
     const randomBonus = Math.random() * (template.maxBonus - template.minBonus) + template.minBonus;
     
@@ -1093,20 +1395,24 @@ function getDynamicDropTier(stage) {
     return 'common';
 }
 
-function executeMonsterDrop() {
-    const tier = getDynamicDropTier(player.battleStage);
+function executeMonsterDrop(tier, reward) {
     const newGear = generateRandomGear(tier);
     
     if (getGearCountByRarity(tier) >= getMaxGearLimit()) {
+        if (player.settings.sellExtra) {
+            const price = GEAR_SELL_PRICES[tier];
+            player.gold += price;
+            showSpoils(null, reward + price);
+            return;
+        }
         pendingDroppedGear = newGear;
         openOverflowModal();
         return;
     }
 
     player.gearInventory.push(newGear);
-    showToast(t('toast_gear_looted', { name: localizedName(newGear), bonus: newGear.bonus.toFixed(2), label: getGearLabel(newGear.type) }), rarityColors[tier]);
+    showSpoils(newGear, reward);
     renderInventory();
-    saveGame();
 }
 
 function openOverflowModal() {
@@ -1280,6 +1586,9 @@ function pullCharacter() {
     else if (roll <= DROP_RATES[5] + DROP_RATES[4] + DROP_RATES[3] + DROP_RATES[2]) selectedRarity = 2;
     else selectedRarity = 1;
 
+    if (++player.pity >= PITY_LIMIT) selectedRarity = 5;
+    if (selectedRarity === 5) { player.pity = 0; atlas().stars5++; }
+    player.journey.pulls++;
     const pool = CHARACTER_DATABASE[selectedRarity];
     return pool[Math.floor(Math.random() * pool.length)];
 }
@@ -1291,7 +1600,7 @@ function handlePulls(amount) {
     if (amount === 'max') pullsToPerform = Math.min(Math.floor(player.gold / 100), MAX_PULLS_PER_ACTION);
 
     if (typeof amount === 'number' && player.gold < amount * 100) {
-        pullsToPerform = Math.floor(player.gold / 100);
+        pullsToPerform = 0;
     }
 
     if (pullsToPerform <= 0) {
@@ -1299,19 +1608,21 @@ function handlePulls(amount) {
         return;
     }
 
-    clearSummonHighlight();
+    if (!spendGold(pullsToPerform * 100)) return;
+    grantPulls(pullsToPerform, false);
+}
 
+function grantPulls(pullsToPerform, rewarded) {
+    clearSummonHighlight();
     const oldMaxHp = calculateTotalHp();
     const hpRatio = oldMaxHp > 0 ? (player.squadCurrentHp / oldMaxHp) : 1;
 
-    player.gold -= (pullsToPerform * 100);
     let results = [];
 
     for (let i = 0; i < pullsToPerform; i++) {
         let char = pullCharacter();
-        results.push(char);
-
         let existing = player.ownedCharacters.find(c => c.id === char.id);
+        results.push({...char, result: !existing ? 'new' : existing.count >= 10 ? 'token' : 'copy'});
         if (existing) {
             if (existing.count < 10) {
                 existing.count++;
@@ -1326,10 +1637,13 @@ function handlePulls(amount) {
         }
     }
 
+    player.ownedCharacters.sort((a,b)=>b.stars-a.stars);
+    fillParty();
     const newMaxHp = calculateTotalHp();
     player.squadCurrentHp = Math.min(hpRatio * newMaxHp, newMaxHp);
 
     document.getElementById('modal-title').innerText = t('gacha_result_title', { n: pullsToPerform });
+    lastGachaWasRewarded = rewarded;
     showGachaModal(results, "char");
     renderInventory();
     updateUI();
@@ -1342,23 +1656,24 @@ function rollGear(tier, mode) {
         return;
     }
 
+    const tokenTier = tier === 'mythic' ? 'legendary' : tier;
     let singleCost = GEAR_FORGE_COST[tier];
     let rollsToPerform = 1;
 
     if (mode === 'max') {
-        const maxAffordable = Math.floor(player.tokens[tier] / singleCost);
+        const maxAffordable = Math.floor(player.tokens[tokenTier] / singleCost);
         const remainingSpace = getMaxGearLimit() - getGearCountByRarity(tier);
         rollsToPerform = Math.min(maxAffordable, remainingSpace);
     }
 
     let totalCost = rollsToPerform * singleCost;
 
-    if (rollsToPerform <= 0 || player.tokens[tier] < totalCost) {
-        showToast(t('alert_not_enough_tokens_or_space', { tier: tierLabel(tier) }), '#ff5252');
+    if (rollsToPerform <= 0 || player.tokens[tokenTier] < totalCost) {
+        showToast(t('alert_not_enough_tokens_or_space', { tier: tierLabel(tokenTier) }), '#ff5252');
         return;
     }
 
-    player.tokens[tier] -= totalCost;
+    player.tokens[tokenTier] -= totalCost;
     let rolledItems = [];
 
     for (let i = 0; i < rollsToPerform; i++) {
@@ -1368,6 +1683,7 @@ function rollGear(tier, mode) {
     }
 
     document.getElementById('modal-title').innerText = t('forge_result_title', { n: rollsToPerform });
+    atlas().forgeCount += rollsToPerform;
     showGachaModal(rolledItems, "gear");
     
     renderInventory();
@@ -1504,6 +1820,7 @@ let currentWikiTab = 'heroes';
 let expandedCharIds = new Set();
 
 function toggleCharExpand(charId) {
+    if (currentHall === 'heroes') byId('positions').innerHTML = squadEditor();
     const grid = document.getElementById('inventory-grid');
     const mythicGrid = document.getElementById('mythic-squad-grid');
     const allCardsBefore = [
@@ -1568,7 +1885,7 @@ function toggleAutoMythic(checked) {
 function autoUseMythicAbilities() {
     if (!player.settings.autoMythicAbilities) return;
     ['mythic_oneclick', 'mythic_loot'].forEach(heroId => {
-        if (!player.ownedCharacters.some(c => c.id === heroId)) return;
+        if (pendingDroppedGear || !player.ownedCharacters.some(c => c.id === heroId)) return;
         if ((player.mythicCooldowns[heroId] || 0) > 0) return;
         if (heroId === 'mythic_oneclick' && campState.isActive) return;
         useMythicAbility(heroId);
@@ -1588,13 +1905,39 @@ async function resetProgress() {
     const secondConfirm = await customConfirm(t('confirm_reset2'));
     if (!secondConfirm) return;
 
-    localStorage.removeItem('waifu_idle_save_v2');
-    localStorage.removeItem('waifu_idle_onboarding_seen');
+    // From this exact moment nothing else may schedule or send a save.
+    // Without this, the game's own "save on tab-hide/unload" safety net
+    // (flushCloudSaveNow, wired to beforeunload) would fire on the very
+    // reload() below and re-upload the still-in-memory OLD player object
+    // with flush:true right after our empty write, silently undoing the
+    // reset. Same risk from the periodic autosave in the game loop.
+    resettingProgress = true;
     clearTimeout(cloudSaveTimer);
-    if (Bridge.hasCloudSave()) {
-        Bridge.saveCloudData({}, true).finally(() => location.reload());
-    } else {
+
+    gameStorage.removeItem('waifu_idle_save_v2');
+    gameStorage.removeItem('waifu_idle_onboarding_seen');
+
+    let reloaded = false;
+    const doReload = () => {
+        if (reloaded) return;
+        reloaded = true;
         location.reload();
+    };
+
+    if (Bridge.hasCloudSave()) {
+        // clearCloudProgress() clears via both setData and setStats (per the
+        // SDK's own documented reset procedure) and verifies/retries against
+        // a stale queued autosave landing late. Still guarded by a hard
+        // timeout in case the SDK call hangs in some environment.
+        setTimeout(doReload, 5000);
+        try {
+            await Bridge.clearCloudProgress();
+        } catch (err) {
+            console.warn('Bridge(yandex): reset cloud save failed:', err);
+        }
+        doReload();
+    } else {
+        doReload();
     }
 }
 
@@ -1610,11 +1953,11 @@ function customConfirm(text) {
         modal.style.cssText = 'max-width: 380px; padding: 24px; text-align: center;';
 
         modal.innerHTML = `
-            <h3 class="modal-results-title" style="font-size: 18px; margin-bottom: 12px; color: #ff3366;">⚠️ Подтверждение</h3>
+            <h3 class="modal-results-title" style="font-size: 18px; margin-bottom: 12px; color: #ff3366;">${t('confirm_title')}</h3>
             <p style="font-size: 13px; color: var(--text-main); margin-bottom: 20px; line-height: 1.5;">${text}</p>
             <div style="display: flex; gap: 10px; justify-content: center;">
-                <button id="confirm-btn-yes" class="btn-settings-reset" style="flex: 1; padding: 10px;">Да</button>
-                <button id="confirm-btn-no" class="btn-close-modal" style="flex: 1; padding: 10px; width: auto; align-self: auto; margin: 0; background: #252535; color: #fff; border: 1px solid rgba(255,255,255,0.1);">Отмена</button>
+                <button id="confirm-btn-yes" class="btn-settings-reset" style="flex: 1; padding: 10px;">${t('confirm_yes')}</button>
+                <button id="confirm-btn-no" class="btn-close-modal" style="flex: 1; padding: 10px; width: auto; align-self: auto; margin: 0; background: #252535; color: #fff; border: 1px solid rgba(255,255,255,0.1);">${t('confirm_no')}</button>
             </div>
         `;
 
@@ -1646,6 +1989,7 @@ function toggleWiki() {
         switchWikiTab(currentWikiTab);
         drawer.classList.add('open');
         overlay.classList.add('open');
+        showInstantInterstitialAd();
     }
 }
 
@@ -1823,15 +2167,17 @@ function renderWikiGearList() {
 }
 
 function grantMythicHeroChance() {
-    const unowned = MYTHIC_HEROES_POOL.filter(mh => !player.ownedCharacters.some(c => c.id === mh.id));
+    ensureDailyHeroReservation();
+    const unowned = MYTHIC_HEROES_POOL.filter(mh => !player.ownedCharacters.some(c => c.id === mh.id) && !player.dailyReward.timedExcludedHeroIds.includes(mh.id) && mh.id !== player.dailyReward.featuredHeroId);
     if (unowned.length > 0) {
         const selected = unowned[Math.floor(Math.random() * unowned.length)];
         player.ownedCharacters.push({ ...selected, count: 1 });
         showToast(t('toast_mythic_hero', { name: localizedName(selected) }), '#ff3366');
         renderInventory();
     } else {
-        showToast(t('toast_mythic_all_collected'), '#ffd700');
-        player.gold += 500000;
+        const reserved = MYTHIC_HEROES_POOL.some(hero => hero.id === player.dailyReward.featuredHeroId && !player.ownedCharacters.some(owned => owned.id === hero.id));
+        showToast(t(reserved ? 'toast_mythic_reserved' : 'toast_mythic_all_collected'), '#ffd700');
+        player.gold += 25000;
     }
     updateUI();
 }
@@ -1851,7 +2197,8 @@ function rollMythicArtifactChance() {
 }
 
 function useMythicAbility(heroId) {
-    if (player.mythicCooldowns[heroId] > 0) return;
+    if (activeRun()) return;
+    if (pendingDroppedGear || player.mythicCooldowns[heroId] > 0) return;
     const hasCdrChronos = player.ownedCharacters.some(c => c.id === "mythic_cdr_buff");
     const cdrMult = hasCdrChronos ? 0.9 : 1.0;
 
@@ -1886,6 +2233,22 @@ function useMythicAbility(heroId) {
     saveGame();
 }
 
+/**
+ * Обёртка над useMythicAbility только для РУЧНОГО клика игрока по кнопке
+ * способности (не используется в autoUseMythicAbilities!). Показывает
+ * рекламу сразу после осознанного неигрового действия — согласно п.4.4
+ * ("Вне игрового процесса"). Кулдаун способности (~5 мин) сам по себе
+ * гарантирует, что реклама не сможет показываться повторно от быстрых
+ * повторных кликов: пока способность на кулдауне, кнопка задизейблена
+ * и onclick вообще не вызывается.
+ */
+function useMythicAbilityManual(heroId) {
+    if (activeRun()) return showToast(say('Способности богинь доступны в кампании','Goddess skills are for campaign battles'));
+    if (pendingDroppedGear || player.mythicCooldowns[heroId] > 0) return;
+    useMythicAbility(heroId);
+    showInstantInterstitialAd();
+}
+
 function buyMythicArtifact(type) {
     if (player.gold < 1000000) {
         showToast(t('toast_not_enough_gold_shop'), "#ff3333");
@@ -1895,7 +2258,7 @@ function buyMythicArtifact(type) {
         showToast(t('alert_mythic_full'), '#ff5252');
         return;
     }
-    player.gold -= 1000000;
+    if (!spendGold(1000000)) return;
     const pool = GEAR_POOLS.mythic.filter(g => g.type === type);
     const item = generateRandomGear('mythic');
     item.type = type;
@@ -1982,13 +2345,14 @@ function equipRecommendedGear(charId) {
 
 function equipRecommendedGearAll() {
     if (player.ownedCharacters.length === 0) return;
+    if (!player.gearInventory.length) return showToast(t('toast_no_gear_available'));
 
     const oldMaxHp = calculateTotalHp();
     const hpRatio = oldMaxHp > 0 ? (player.squadCurrentHp / oldMaxHp) : 1;
 
-    const sortedChars = [...player.ownedCharacters].sort((a, b) => b.stars - a.stars);
+    const sortedChars = [...player.ownedCharacters].sort((a,b) => Number(player.lineup.includes(b.id)) - Number(player.lineup.includes(a.id)) || b.stars-a.stars);
+    player.gearInventory.forEach(g => { g.equippedTo = null; });
     sortedChars.forEach(char => {
-        player.gearInventory.forEach(g => { if (g.equippedTo === char.id) g.equippedTo = null; });
         const best = getBestAvailableGearForChar(char);
         if (best) best.equippedTo = char.id;
     });
@@ -2003,10 +2367,22 @@ function equipRecommendedGearAll() {
 }
 
 function updateUI() {
-    document.getElementById('gold-display').innerText = Math.floor(player.gold).toLocaleString(currentLang === 'en' ? 'en-US' : 'ru-RU');
+    if (!player.journey) return;
     const pGold = calculateTotalGoldIncome();
     document.getElementById('gold-speed-display').innerText = `+${pGold.toFixed(2)}/${t('gold_per_sec')}`;
-    document.getElementById('income-display').innerText = calculateTotalBM().toFixed(2);
+
+    const boostBadge = document.getElementById('gold-boost-badge');
+    const boostBtn = document.getElementById('btn-gold-boost-ad');
+    if (boostBadge && boostBtn) {
+        if (player.goldBoostSec > 0) {
+            boostBadge.style.display = 'block';
+            boostBadge.innerText = t('gold_boost_active', { m: Math.floor(player.goldBoostSec / 60), s: player.goldBoostSec % 60 });
+            boostBtn.style.display = 'none';
+        } else {
+            boostBadge.style.display = 'none';
+            boostBtn.style.display = 'block';
+        }
+    }
     
     const maxPullsCount = Math.min(Math.floor(player.gold / 100), MAX_PULLS_PER_ACTION);
     document.getElementById('btn-summon-max').innerText = currentLang === 'en' ? `Summon MAX (${maxPullsCount})` : `Призыв МАКС (${maxPullsCount})`;
@@ -2029,24 +2405,15 @@ function updateUI() {
         `${forgeTitle} (🟢: ${getGearCountByRarity('common')}/${limit} | 🔵: ${getGearCountByRarity('rare')}/${limit} | 🟣: ${getGearCountByRarity('epic')}/${limit} | 🟡: ${getGearCountByRarity('legendary')}/${limit} | 🔴: ${getGearCountByRarity('mythic')}/${limit})`;
 
     const maxSquadHp = calculateTotalHp();
-    const totalAtk = calculateTotalAtk();
-    const squadHpPercent = maxSquadHp > 0 ? Math.max(0, (player.squadCurrentHp / maxSquadHp) * 100) : 0;
-
-    const squadTextEl = document.getElementById('squad-hp-text');
-    if (squadTextEl) {
-        squadTextEl.innerText = `${player.squadCurrentHp.toFixed(2)} / ${maxSquadHp.toFixed(2)} ${currentLang === 'en' ? 'HP' : 'ХП'}`;
-        document.getElementById('squad-hp-bar').style.width = `${squadHpPercent}%`;
-        document.getElementById('squad-info-atk').innerText = `${getCombatSquadAtk().toFixed(2)} ${t('atk_per_sec')}`;
-        document.getElementById('squad-info-count').innerText = t('squad_count', { n: player.ownedCharacters.length });
-        document.getElementById('squad-info-bm').innerText = t('squad_bm', { n: calculateTotalBM().toFixed(2) });
-        document.getElementById('boss-streak-display').innerText = player.bossWinStreak;
-        document.getElementById('max-boss-streak-display').innerText = player.maxBossWinStreak;
-        document.getElementById('time-alive-display').innerText = formatTime(player.timeAlive);
-        document.getElementById('total-time-display').innerText = formatTime(player.totalTimeAlive);
-    }
+    const squadHpPercent = Math.min(100, Math.max(0, player.squadCurrentHp / maxSquadHp * 100));
+    document.getElementById('squad-hp-bar').style.width = `${squadHpPercent}%`;
+    document.getElementById('boss-streak-display').innerText = player.bossWinStreak;
+    document.getElementById('max-boss-streak-display').innerText = player.maxBossWinStreak;
+    document.getElementById('time-alive-display').innerText = formatTime(player.timeAlive);
+    document.getElementById('total-time-display').innerText = formatTime(player.totalTimeAlive);
 
     const mythicPanel = document.getElementById('mythic-panel');
-    if (mythicPanel) {
+    if (mythicPanel && currentHall === 'goddess') {
         if (player.ownedCharacters.length > 0) {
             mythicPanel.style.display = 'block';
             const diff = 1800 - player.mythicTimer;
@@ -2060,6 +2427,12 @@ function updateUI() {
                 const cd = player.mythicCooldowns[heroId] || 0;
                 btn.disabled = cd > 0;
                 btn.innerText = cd > 0 ? t('btn_ability_cd', { n: cd }) : t('btn_ability_ready');
+            });
+            document.querySelectorAll('.btn-mythic-ability-ad').forEach(btn => {
+                const heroId = btn.dataset.heroIdAd;
+                const cd = player.mythicCooldowns[heroId] || 0;
+                btn.style.display = cd > 0 ? 'block' : 'none';
+                btn.innerText = t('btn_ability_ad_now');
             });
 
             const skillsContainer = document.getElementById('mythic-skills-container');
@@ -2081,13 +2454,21 @@ function updateUI() {
                         btn.innerText = `${fullLabel} (${cd}${currentLang === 'en' ? 's' : 'с'})`;
                         btn.style.background = '#4a5568';
                         btn.disabled = true;
+                        skillsContainer.appendChild(btn);
+
+                        const adBtn = document.createElement('button');
+                        adBtn.className = 'btn-wiki-toggle btn-mythic-ability-ad';
+                        adBtn.style.background = 'linear-gradient(135deg, #1565c0 0%, #00acc1 100%)';
+                        adBtn.innerText = t('btn_ability_ad_now');
+                        adBtn.onclick = () => watchAdToUseMythicAbilityNow(act.id);
+                        skillsContainer.appendChild(adBtn);
                     } else {
                         btn.innerText = fullLabel;
                         btn.style.background = 'linear-gradient(135deg, #ff3366 0%, #ff5e62 100%)';
                         btn.disabled = false;
-                        btn.onclick = () => useMythicAbility(act.id);
+                        btn.onclick = () => useMythicAbilityManual(act.id);
+                        skillsContainer.appendChild(btn);
                     }
-                    skillsContainer.appendChild(btn);
                 }
             });
             
@@ -2098,45 +2479,20 @@ function updateUI() {
         }
     }
 
-    const enemyAtkEl = document.getElementById('enemy-info-atk');
-    const enemyBmEl = document.getElementById('enemy-info-bm');
-
-    if (campState.isActive) {
-        document.getElementById('stage-display').innerText = t('rest_word');
-        document.getElementById('enemy-name').innerText = currentEnemy.name;
-        document.getElementById('hp-text').innerText = t('camp_status', { n: campState.timeLeft });
-        const percent = (campState.timeLeft / 30) * 100;
-        document.getElementById('hp-bar').style.width = `${percent}%`;
-        document.getElementById('battle-info').innerText = t('camp_info');
-        
-        if (enemyAtkEl) enemyAtkEl.innerText = `0.00 ${t('atk_per_sec')}`;
-        if (enemyBmEl) enemyBmEl.innerText = t('enemy_bm', { n: '0.00' });
-    } else {
-        document.getElementById('stage-display').innerText = `${t('stage_word')} ${player.battleStage}`;
-        document.getElementById('enemy-name').innerText = currentEnemy.name;
-        document.getElementById('hp-text').innerText = `${currentEnemy.hp.toFixed(2)} / ${currentEnemy.maxHp.toFixed(2)} ${currentLang === 'en' ? 'HP' : 'ХП'}`;
-        const hpPercent = Math.max(0, (currentEnemy.hp / currentEnemy.maxHp) * 100);
-        document.getElementById('hp-bar').style.width = `${hpPercent}%`;
-        
-        document.getElementById('battle-info').innerText = 
-            t('battle_info', { atk: getCombatSquadAtk().toFixed(2), matk: currentEnemy.atk.toFixed(2), gold: pGold.toFixed(2) });
-
-        if (enemyAtkEl) enemyAtkEl.innerText = `${currentEnemy.atk.toFixed(2)} ${t('atk_per_sec')}`;
-        if (enemyBmEl) {
-            const enemyBM = currentEnemy.atk + currentEnemy.maxHp;
-            enemyBmEl.innerText = t('enemy_bm', { n: enemyBM.toFixed(2) });
-        }
-    }
+    renderAdventure();
 }
 
 function renderInventory() {
+    player.ownedCharacters.sort((a, b) => b.stars - a.stars);
+    fillParty();
+    renderArenaSquadSide();
+    if (!['heroes', 'forge', 'goddess'].includes(currentHall)) return;
+    if (currentHall === 'heroes') byId('positions').innerHTML = squadEditor();
     const grid = document.getElementById('inventory-grid');
     const mythicGrid = document.getElementById('mythic-squad-grid');
     if (!grid) return;
     grid.innerHTML = '';
     if (mythicGrid) mythicGrid.innerHTML = '';
-
-    player.ownedCharacters.sort((a, b) => b.stars - a.stars);
 
     const hasCdrChronos = player.ownedCharacters.some(c => c.id === "mythic_cdr_buff");
 
@@ -2180,7 +2536,10 @@ function renderInventory() {
         if (char.passive === "double_bm") currentCharAtk *= 2;
 
         let isMax = char.count >= 10 || char.stars === 6;
-        let countText = char.stars === 6 ? "UNIQUE" : (isMax ? "M+" : `x${char.count}`);
+        currentCharAtk *= heroStatMultiplier();
+        currentCharHp *= heroStatMultiplier();
+
+        let countText = char.stars === 6 ? t('unique') : (isMax ? t('max_rank') : `x${char.count}`);
 
         const isExpanded = expandedCharIds.has(char.id);
         const card = document.createElement('div');
@@ -2189,13 +2548,14 @@ function renderInventory() {
         card.style.setProperty('--rarity-color', rarityColors[char.stars]);
         card.innerHTML = buildCharCardHTML(char, currentCharAtk, currentCharHp, currentCharGold, passiveHTML, isMax, countText);
 
-        if (char.stars === 6 && mythicGrid) {
+        if (char.stars === 6 && mythicGrid && currentHall === 'goddess') {
             mythicGrid.appendChild(card);
         } else {
             grid.appendChild(card);
         }
     });
 
+    if (currentHall !== 'forge') return;
     const warehouseRarities = ['common', 'rare', 'epic', 'legendary', 'mythic'];
     warehouseRarities.forEach(rarity => {
         const rGrid = document.getElementById(`gear-grid-${rarity}`);
@@ -2226,18 +2586,19 @@ function renderInventory() {
         });
     });
 
-    renderArenaSquadSide();
 }
 
 function showGachaModal(items, type) {
+    items.sort((a,b) => (b.stars || RARITY_RANK[b.rarity]) - (a.stars || RARITY_RANK[a.rarity]));
     const modal = document.getElementById('gacha-modal');
     const grid = document.getElementById('modal-results-grid');
     if (!modal || !grid) return;
 
+    lastGachaModalType = type;
     grid.innerHTML = '';
     modal.style.display = 'flex';
 
-    items.forEach(item => {
+    items.forEach((item, index) => {
         const el = document.createElement('div');
         if (type === "char") {
             el.className = 'char-card';
@@ -2257,21 +2618,40 @@ function showGachaModal(items, type) {
                 <div class="gear-bonus-anim">+${item.bonus.toFixed(2)} ${getGearLabel(item.type)}</div>
             `;
         }
+        if (item.result) {
+            const tag = document.createElement('small');
+            tag.className = 'result-' + item.result;
+            tag.textContent = word(item.result);
+            el.appendChild(tag);
+        }
+        el.style.animationDelay = Math.min(index, 12) * 65 + 'ms';
+        if (item.stars >= 4 || ['legendary','mythic'].includes(item.rarity)) el.classList.add('radiant');
         grid.appendChild(el);
     });
+    grid.scrollTop = 0;
+    revealSummons(items);
 }
 
 function closeModal() {
+    endReveal();
     const modal = document.getElementById('gacha-modal');
     if (modal) modal.style.display = 'none';
+
+    if (lastGachaModalType === 'char' && !lastGachaWasRewarded) {
+        showInstantInterstitialAd();
+    }
+    lastGachaModalType = null;
+    lastGachaWasRewarded = false;
 }
 
 setInterval(() => {
-    if (isAdFreeze || isSdkPaused) return;
+    if (!gameBooted || paused || currentHall === 'expeditions' || document.visibilityState === 'hidden' || isAdFreeze || isSdkPaused) return;
     if (pendingDroppedGear !== null || document.getElementById('overflow-modal').style.display === 'flex') {
         return; 
     }
 
+    if (activeRun() && (currentHall || document.querySelector('.modal-overlay[style*="flex"],.wiki-drawer.open'))) return;
+    newDay();
     const goldSec = calculateTotalGoldIncome();
     player.gold += goldSec;
 
@@ -2292,11 +2672,14 @@ setInterval(() => {
         }
     }
 
-    autoUseMythicAbilities();
+    if (player.goldBoostSec > 0) player.goldBoostSec--;
+
+    if (!activeRun()) autoUseMythicAbilities();
+    if (pendingDroppedGear) return;
 
     const maxSquadHp = calculateTotalHp();
 
-    if (player.ownedCharacters.some(c => c.id === "mythic_autoheal")) {
+    if (!activeRun() && combatParty().some(c => c.id === "mythic_autoheal")) {
         if (!player.mythicCooldowns.mythic_autoheal) player.mythicCooldowns.mythic_autoheal = 0;
         if (player.squadCurrentHp > 0 && player.squadCurrentHp <= maxSquadHp * 0.10 && player.mythicCooldowns.mythic_autoheal <= 0) {
             player.squadCurrentHp = maxSquadHp;
@@ -2307,6 +2690,7 @@ setInterval(() => {
         }
     }
 
+    if (pendingDroppedGear) return;
     if (player.squadCurrentHp > maxSquadHp) {
         player.squadCurrentHp = maxSquadHp;
     }
@@ -2338,39 +2722,34 @@ setInterval(() => {
                 renderInventory(); 
                 saveGame();
             }
+            player.journey.best = Math.max(player.battleStage, player.journey.best);
             player.battleStage++;
             spawnEnemy();
+            saveGame();
         }
     } else {
 
-        arenaRotationCounter++;
-        if (arenaRotationCounter >= ARENA_ROTATE_EVERY_TICKS) {
-            arenaRotationCounter = 0;
-            arenaRotationOffset++;
-            renderArenaSquadSide();
-        }
-
-        let squadAtk = getCombatSquadAtk();
-        if (squadAtk > 0) {
-            currentEnemy.hp -= squadAtk;
-            triggerArenaSquadAttack();
-        }
-
-        if (currentEnemy.hp > 0 && player.ownedCharacters.length > 0) {
-            player.squadCurrentHp -= currentEnemy.atk;
-            triggerArenaEnemyAttack();
-
-            if (player.squadCurrentHp <= 0) {
-                showToast(t('toast_defeat'), "#ff3333");
-                playArenaSquadWipe();
-                player.bossWinStreak = 0;
-                player.timeAlive = 0;
-                player.battleStage = Math.max(1, player.battleStage - 1);
-                player.squadCurrentHp = calculateTotalHp(); 
-                spawnEnemy();
-                updateUI();
-                return; 
+        fightTurn();
+        if (activeRun()) {
+            resolveRunTurn();
+            updateUI();
+            if (++saveTimerCounter >= 5) {
+                saveTimerCounter = 0;
+                saveGame();
             }
+            return;
+        }
+        if (currentEnemy.hp > 0 && player.squadCurrentHp <= 0) {
+            showToast(t('toast_defeat'), "#ff3333");
+            playArenaSquadWipe();
+            player.bossWinStreak = 0;
+            player.timeAlive = 0;
+            player.battleStage = Math.max(1, player.battleStage - 1);
+            player.squadCurrentHp = calculateTotalHp();
+            spawnEnemy();
+            saveGame();
+            updateUI();
+            return;
         }
 
         if (currentEnemy.hp <= 0) {
@@ -2379,17 +2758,19 @@ setInterval(() => {
             player.bossWinStreak++;
             if (player.bossWinStreak > player.maxBossWinStreak) player.maxBossWinStreak = player.bossWinStreak;
             
-            if (player.battleStage >= 34 && player.battleStage % 5 === 4) {
-                showToast(t('toast_boss_win', { n: player.bossWinStreak }), '#ffd700');
-            } else {
-                showToast(t('toast_win', { n: player.bossWinStreak }), '#4caf50');
-            }
-            executeMonsterDrop(); 
+            player.journey.kills++;
+            if (isBossStage()) player.journey.bosses++;
+            player.journey.best = Math.max(player.battleStage, player.journey.best);
+            const reward = currentEnemy.reward;
+            winEffect();
+            const tier = getDynamicDropTier(player.battleStage);
             player.battleStage++;
             spawnEnemy();
+            executeMonsterDrop(tier, reward);
+            saveGame();
         }
     }
-    
+
     saveTimerCounter++;
     if (saveTimerCounter >= 30) {
         saveTimerCounter = 0;
@@ -2397,13 +2778,14 @@ setInterval(() => {
     }
 
     updateUI();
+    maybeOpenDailyRewards();
 }, 1000);
 
 function resumeCampFromSave() {
-    if (!player.savedCampState) return false;
+    if (!player.savedCampState || player.battleStage % 5 !== 0) return false;
 
     campState.isActive = true;
-    campState.timeLeft = player.savedCampState.timeLeft;
+    campState.timeLeft = Math.min(CAMP_SECONDS, player.savedCampState.timeLeft);
     campState.hasDroppedGear = player.savedCampState.hasDroppedGear;
     player.savedCampState = null;
 
@@ -2412,7 +2794,7 @@ function resumeCampFromSave() {
     currentEnemy.name = buildEnemyName();
     currentEnemy.emoji = "⛺";
     currentEnemy.spriteId = "camp";
-    currentEnemy.maxHp = 30;
+    currentEnemy.maxHp = CAMP_SECONDS;
     currentEnemy.hp = campState.timeLeft;
     currentEnemy.atk = 0;
     currentEnemy.reward = 0;
@@ -2431,6 +2813,7 @@ async function initPlatformSDK() {
     await Bridge.init({
         onPause: () => {
             isSdkPaused = true;
+            stopSounds();
             document.body.classList.add('sdk-paused');
             flushCloudSaveNow();
         },
@@ -2442,10 +2825,15 @@ async function initPlatformSDK() {
 
     const envLang = Bridge.getEnvLanguage();
     if (envLang) {
-        const isManualOverride = localStorage.getItem('waifu_idle_lang_manual') === '1';
-        if (!isManualOverride) {
+        const lastSeenEnvLang = gameStorage.getItem('waifu_idle_env_lang');
+        const isManualOverride = gameStorage.getItem('waifu_idle_lang_manual') === '1';
+        const envChanged = lastSeenEnvLang !== null && lastSeenEnvLang !== envLang;
+
+        if (!isManualOverride || envChanged) {
             setLanguage(envLang);
+            gameStorage.removeItem('waifu_idle_lang_manual');
         }
+        gameStorage.setItem('waifu_idle_env_lang', envLang);
     }
 }
 
@@ -2454,7 +2842,7 @@ function toggleFullscreen() {
         return;
     }
     if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
+        document.documentElement.requestFullscreen?.().catch(() => {});
     } else {
         document.exitFullscreen().catch(() => {});
     }
@@ -2462,21 +2850,81 @@ function toggleFullscreen() {
 
 function freezeGameForAd(freeze) {
     isAdFreeze = freeze;
+    if (freeze) stopSounds();
     const overlay = document.getElementById('ad-freeze-overlay');
     if (overlay) overlay.style.display = freeze ? 'flex' : 'none';
     document.body.classList.toggle('game-frozen', freeze);
 }
 
-function showFullscreenAdWithFreeze() {
-    freezeGameForAd(true);
-    const started = Bridge.showInterstitial({
-        onClose: () => { freezeGameForAd(false); },
+function runInterstitialAd() {
+    Bridge.showInterstitial({
+        // фризим игру только когда реклама РЕАЛЬНО открылась на экране —
+        // если SDK пропустит показ (например, из-за своего внутреннего
+        // кулдауна "слишком частые вызовы"), onOpen просто не вызовется
+        // и фриз-оверлей вообще не появится (никакой вспышки)
+        onOpen: () => { freezeGameForAd(true); adTimerSec = 0; },
+        onClose: (wasShown) => { freezeGameForAd(false); },
         onError: () => { freezeGameForAd(false); },
         onOffline: () => { freezeGameForAd(false); }
     });
-    if (!started) {
-        setTimeout(() => freezeGameForAd(false), 1500);
+}
+
+/**
+ * Реклама ВНЕ игрового процесса (п.4.4): показывается сразу после
+ * осознанного неигрового действия игрока (открытие Справочника, закрытие
+ * окна результатов призыва, активация мифической способности и т.п.).
+ * Без предупреждения — по документации такая реклама должна появляться
+ * почти мгновенно, задержка ≤0.33с.
+ *
+ * Экран фриза здесь НЕ показывается заранее: runInterstitialAd() сам
+ * фризит игру только когда реклама реально открылась (колбэк onOpen).
+ * Если SDK пропустит показ (слишком частый вызов), игрок просто не
+ * увидит вообще ничего — ни фриза, ни рекламы, без "вспышки" экрана.
+ */
+function showInstantInterstitialAd() {
+    if (!activeRun() && Bridge.getPlatform() !== 'none' && adTimerSec >= 120) runInterstitialAd();
+}
+
+/**
+ * Реклама В ПРОЦЕССЕ игры (п.4.4, real-time игра): показывается по
+ * таймеру во время активного геймплея, поэтому ОБЯЗАТЕЛЬНО заметное
+ * 3-секундное предупреждение с паузой перед стартом ролика. Это
+ * единственный случай, когда предупреждение вообще показывается —
+ * реклама по действиям игрока (см. showInstantInterstitialAd) идёт
+ * без предупреждения.
+ */
+function showTimedInterstitialAd() {
+    freezeGameForAd(true);
+
+    const overlay = document.getElementById('ad-freeze-overlay');
+    const numberEl = document.getElementById('ad-warning-number');
+    const titleEl = document.getElementById('ad-freeze-title');
+    const subEl = document.getElementById('ad-freeze-sub');
+    if (!overlay || !numberEl || !titleEl) {
+        runInterstitialAd();
+        return;
     }
+
+    overlay.classList.add('ad-warning-mode');
+    if (subEl) subEl.style.display = 'none';
+
+    let count = 3;
+    numberEl.textContent = count;
+    titleEl.textContent = t('ad_warning_title', { n: count });
+
+    const timer = setInterval(() => {
+        count--;
+        if (count > 0) {
+            numberEl.textContent = count;
+            titleEl.textContent = t('ad_warning_title', { n: count });
+        } else {
+            clearInterval(timer);
+            overlay.classList.remove('ad-warning-mode');
+            if (subEl) subEl.style.display = '';
+            titleEl.textContent = t('ad_freeze_title');
+            runInterstitialAd();
+        }
+    }, 1000);
 }
 
 function getAdSummonAmount() {
@@ -2486,41 +2934,7 @@ function getAdSummonAmount() {
 function handleRewardedSummon() {
     freezeGameForAd(true);
     const started = Bridge.showRewarded({
-            onRewarded: () => {
-                clearSummonHighlight();
-                const n = getAdSummonAmount();
-                const oldMaxHp = calculateTotalHp();
-                const hpRatio = oldMaxHp > 0 ? (player.squadCurrentHp / oldMaxHp) : 1;
-
-                let results = [];
-                for (let i = 0; i < n; i++) {
-                    let char = pullCharacter();
-                    results.push(char);
-                    let existing = player.ownedCharacters.find(c => c.id === char.id);
-                    if (existing) {
-                        if (existing.count < 10) {
-                            existing.count++;
-                        } else {
-                            if (char.stars === 1 || char.stars === 2) player.tokens.common += char.stars;
-                            else if (char.stars === 3) player.tokens.rare += 1;
-                            else if (char.stars === 4) player.tokens.epic += 1;
-                            else if (char.stars === 5) player.tokens.legendary += 1;
-                        }
-                    } else {
-                        player.ownedCharacters.push({ ...char, count: 1 });
-                    }
-                }
-
-                const newMaxHp = calculateTotalHp();
-                player.squadCurrentHp = Math.min(hpRatio * newMaxHp, newMaxHp);
-
-                document.getElementById('modal-title').innerText = t('gacha_result_title', { n: n });
-                showGachaModal(results, "char");
-                showToast(t('toast_ad_reward', { n: n }), '#4caf50');
-                renderInventory();
-                updateUI();
-                saveGame();
-            },
+        onRewarded: () => grantPulls(getAdSummonAmount(), true),
         onClose: () => { freezeGameForAd(false); },
         onError: () => { freezeGameForAd(false); showToast(t('toast_ad_unavailable'), '#ff9800'); }
     });
@@ -2531,13 +2945,117 @@ function handleRewardedSummon() {
 }
 
 setInterval(() => {
-    if (isAdFreeze || isSdkPaused) return;
+    if (!gameBooted || paused || currentHall === 'expeditions' || activeRun() || document.hidden || Bridge.getPlatform() === 'none' || isAdFreeze || isSdkPaused) return;
     adTimerSec++;
     if (adTimerSec >= AD_INTERVAL_SEC) {
         adTimerSec = 0;
-        showFullscreenAdWithFreeze();
+        showTimedInterstitialAd();
     }
 }, 1000);
+
+/**
+ * Rewarded-видео: бесплатная перековка без затрат 3х реликвий.
+ * Тир фиксирован на 'common' с тем же шансом эволюции (25%), что и у
+ * обычной перековки — чтобы не давать award слишком мощный предмет
+ * бесплатно за рекламу.
+ */
+function watchAdForBonusReforge() {
+    freezeGameForAd(true);
+    const started = Bridge.showRewarded({
+        onRewarded: () => {
+            const tier = 'common';
+            const tiersOrder = ['common', 'rare', 'epic', 'legendary'];
+            const currentIndex = tiersOrder.indexOf(tier);
+            let finalTier = tier;
+            if (currentIndex < tiersOrder.length - 1 && Math.random() <= 0.25) {
+                finalTier = tiersOrder[currentIndex + 1];
+            }
+            const item = generateRandomGear(finalTier);
+            player.gearInventory.push(item);
+            showToast(t('toast_ad_reforge', { name: localizedName(item) }), rarityColors[finalTier] || '#4caf50');
+            renderInventory();
+            updateUI();
+            saveGame();
+        },
+        onClose: () => { freezeGameForAd(false); },
+        onError: () => { freezeGameForAd(false); showToast(t('toast_ad_unavailable'), '#ff9800'); }
+    });
+    if (!started) {
+        freezeGameForAd(false);
+        showToast(t('toast_ad_unavailable'), '#ff9800');
+    }
+}
+
+/**
+ * Rewarded-видео: временный буст золота x2 на 5 минут.
+ * Если буст уже активен — досмотренная реклама просто продлевает его.
+ */
+function watchAdForGoldBoost() {
+    freezeGameForAd(true);
+    const started = Bridge.showRewarded({
+        onRewarded: () => {
+            player.goldBoostSec = (player.goldBoostSec || 0) + 300;
+            showToast(t('toast_ad_gold_boost', { m: Math.floor(player.goldBoostSec / 60) }), '#ffd700');
+            updateUI();
+            saveGame();
+        },
+        onClose: () => { freezeGameForAd(false); },
+        onError: () => { freezeGameForAd(false); showToast(t('toast_ad_unavailable'), '#ff9800'); }
+    });
+    if (!started) {
+        freezeGameForAd(false);
+        showToast(t('toast_ad_unavailable'), '#ff9800');
+    }
+}
+
+/**
+ * Rewarded-видео: ускорить приход мифической сущности на 1 минуту.
+ */
+function watchAdForMythicSpeedup() {
+    freezeGameForAd(true);
+    const started = Bridge.showRewarded({
+        onRewarded: () => {
+            player.mythicTimer += 60;
+            if (player.mythicTimer >= 1800) {
+                player.mythicTimer = 0;
+                grantMythicHeroChance();
+            }
+            showToast(t('toast_ad_mythic_speedup', { m: 1 }), '#ffd700');
+            updateUI();
+            saveGame();
+        },
+        onClose: () => { freezeGameForAd(false); },
+        onError: () => { freezeGameForAd(false); showToast(t('toast_ad_unavailable'), '#ff9800'); }
+    });
+    if (!started) {
+        freezeGameForAd(false);
+        showToast(t('toast_ad_unavailable'), '#ff9800');
+    }
+}
+
+/**
+ * Rewarded-видео: сбросить кулдаун конкретной мифической способности и
+ * сразу же её применить. Реклама тут САМА является наградным действием,
+ * поэтому дополнительный interstitial поверх не показываем.
+ */
+function watchAdToUseMythicAbilityNow(heroId) {
+    if (activeRun()) return showToast(say('Только в кампании','Campaign only'));
+    if ((player.mythicCooldowns[heroId] || 0) <= 0) return;
+    freezeGameForAd(true);
+    const started = Bridge.showRewarded({
+        onRewarded: () => {
+            player.mythicCooldowns[heroId] = 0;
+            showToast(t('toast_ad_mythic_cd_reset'), '#ffd700');
+            useMythicAbility(heroId);
+        },
+        onClose: () => { freezeGameForAd(false); },
+        onError: () => { freezeGameForAd(false); showToast(t('toast_ad_unavailable'), '#ff9800'); }
+    });
+    if (!started) {
+        freezeGameForAd(false);
+        showToast(t('toast_ad_unavailable'), '#ff9800');
+    }
+}
 
 document.addEventListener('contextmenu', (e) => {
     e.preventDefault();
@@ -2555,6 +3073,7 @@ let cloudSaveTimer = null;
 const CLOUD_SAVE_DEBOUNCE_MS = 4000;
 
 function scheduleCloudSave() {
+    if (resettingProgress) return;
     if (!Bridge.hasCloudSave()) return;
     clearTimeout(cloudSaveTimer);
     cloudSaveTimer = setTimeout(() => {
@@ -2568,6 +3087,12 @@ function scheduleCloudSave() {
 }
 
 function flushCloudSaveNow() {
+    // Never let the "save on tab-hide / page-unload" safety net resurrect old
+    // progress: this fires on beforeunload, which also fires for the reload()
+    // we trigger right after a confirmed reset. Without this guard it would
+    // re-upload the (still in-memory) pre-reset player object with flush:true
+    // *after* the reset's own empty write, silently undoing the reset.
+    if (resettingProgress) return;
     if (!Bridge.hasCloudSave()) return;
     clearTimeout(cloudSaveTimer);
     try {
@@ -2576,41 +3101,91 @@ function flushCloudSaveNow() {
     } catch (e) {  }
 }
 
-window.addEventListener('beforeunload', flushCloudSaveNow);
+window.addEventListener('beforeunload', () => { if (gameBooted) { saveGame(); flushCloudSaveNow(); } });
 document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') flushCloudSaveNow();
+    if (!gameBooted) return;
+    if (document.visibilityState === 'hidden') {
+        stopSounds();
+        saveGame();
+        flushCloudSaveNow();
+    } else {
+        collectOfflineIncome();
+        updateUI();
+        showOfflineReport();
+        saveGame();
+        maybeOpenDailyRewards();
+    }
 });
+
+/**
+ * Ждёт, пока браузер реально отрисует текущее состояние DOM на экране.
+ * Один rAF гарантирует только то, что мы попали в очередь СЛЕДУЮЩЕГО кадра,
+ * но не то, что он уже отрисован — поэтому ждём callback ВТОРОГО rAF,
+ * который браузер вызывает уже после того, как первый кадр отрисован.
+ * Это нужно, чтобы notifyGameReady() не срабатывал на кадр, который
+ * ещё физически не попал на экран (иначе SDK-индикатор "игра готова"
+ * загорается раньше, чем игра реально видна).
+ */
+function waitForNextPaint() {
+    return new Promise(resolve => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve));
+    });
+}
 
 async function bootGame() {
     await initPlatformSDK();
     applyStaticTranslations();
-    document.body.style.visibility = 'visible';
     Bridge.notifyLoadingStart();
 
     await loadGame();
-    if (!resumeCampFromSave()) {
+    prepareAdventure();
+    if (player.pendingDrop) {
+        pendingDroppedGear = player.pendingDrop;
+        openOverflowModal();
+    }
+    if (activeRun()) {
+        currentEnemy = activeRun().enemy;
+        refreshEnemyNameLocalization();
+        renderArenaEnemySide();
+    } else if (!resumeCampFromSave()) {
         spawnEnemy();
+        const saved = player.encounter;
+        if (saved?.stage === player.battleStage && !campState.isActive && Number.isFinite(saved.hp) && saved.hp >= 0) {
+            currentEnemy.hp = Math.min(saved.hp, currentEnemy.maxHp);
+            currentEnemy.turn = saved.turn || 0;
+            currentEnemy.freeze = saved.freeze || 0;
+            currentEnemy.guard = saved.guard || 0;
+            currentEnemy.guardCD = saved.guardCD || 0;
+        }
     }
     renderInventory();
-    updateUI();
-    renderArena();
     applyStaticTranslations();
+    updateUI();
+    saveGame();
+    gameBooted = true;
+
+    // Показываем игру только когда она уже полностью готова к показу —
+    // никакого "пустого" кадра между hidden и заполненным состоянием.
+    document.body.style.visibility = 'visible';
 
     Bridge.notifyLoadingStop();
     Bridge.notifyGameplayStart();
+
+    // Дожидаемся подтверждённой отрисовки кадра и только ПОСЛЕ этого
+    // сигналим платформе, что игра готова и интерактивна.
+    await waitForNextPaint();
     Bridge.notifyGameReady();
 
-    if (localStorage.getItem('waifu_idle_onboarding_seen') !== '1') {
-        showOnboarding();
-    }
+
+    showOfflineReport();
+    maybeOpenDailyRewards();
 }
 
 const ONBOARDING_SLIDES = [
-    { img: 'assets/tutorial/step1.png', titleKey: 'onb_1_title', bullets: [] },
-    { img: 'assets/tutorial/step2.png', titleKey: 'onb_2_title', bullets: [] },
-    { img: 'assets/tutorial/step3.png', titleKey: 'onb_3_title', bullets: ['onb_3_b1', 'onb_3_b2'] },
-    { img: 'assets/tutorial/step4.png', titleKey: 'onb_4_title', bullets: ['onb_4_b1', 'onb_4_b2'] },
-    { img: 'assets/tutorial/step5.png', titleKey: 'onb_5_title', bullets: ['onb_5_b1', 'onb_5_b2'] }
+    { img: 'assets/world/vale.webp', title: ['Бой за долину','Battle for the valley'], text: ['Отряд атакует сам. Каждый четвёртый бой — босс, затем привал с полным лечением. На каждом десятом этапе меняется локация.','Your party fights automatically. Every fourth fight is a boss, then camp restores all HP. The scenery changes every ten stages.'] },
+    { img: 'assets/world/shrine.webp', title: ['Магия капитана','Captain magic'], text: words.guide },
+    { img: 'assets/world/wish.webp', title: words.wish, text: words.oddsNote },
+    { img: 'assets/world/vale.webp', title: words.forge, text: ['За победы вы получаете реликвии. Откройте «Героини» и экипируйте отряд. В кузне можно объединить три свободные реликвии или потратить жетоны на новые.','Victories grant relics. Open Heroes and equip your party. In the Forge, combine three spare relics or spend tokens on new ones.'] }
 ];
 let onboardingIndex = 0;
 
@@ -2621,11 +3196,8 @@ function renderOnboardingSlide() {
     img.style.display = 'block';
     img.src = slide.img;
 
-    document.getElementById('onboarding-slide-title').textContent = t(slide.titleKey);
-
-    const bulletsEl = document.getElementById('onboarding-slide-bullets');
-    bulletsEl.innerHTML = slide.bullets.map(key => `<li>${t(key)}</li>`).join('');
-    bulletsEl.style.display = slide.bullets.length ? 'block' : 'none';
+    byId('onboarding-slide-title').textContent = tr(slide.title);
+    byId('onboarding-slide-bullets').textContent = tr(slide.text);
 
     const dotsEl = document.getElementById('onboarding-dots');
     dotsEl.innerHTML = ONBOARDING_SLIDES.map((_, i) =>
@@ -2645,7 +3217,7 @@ function showOnboarding() {
 }
 
 function closeOnboarding(highlightSummonAfter) {
-    localStorage.setItem('waifu_idle_onboarding_seen', '1');
+    gameStorage.setItem('waifu_idle_onboarding_seen', '1');
     document.getElementById('onboarding-modal').style.display = 'none';
     if (highlightSummonAfter) {
         highlightSummonSection();

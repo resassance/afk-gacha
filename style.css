@@ -27,6 +27,8 @@
     touch-action: manipulation;
 }
 
+[hidden] { display: none !important; }
+
 img {
     -webkit-user-drag: none;
     user-drag: none;
@@ -94,6 +96,22 @@ body.game-frozen {
     animation: ad-spin 0.9s linear infinite;
 }
 
+.ad-warning-number {
+    display: none;
+    font-size: 56px;
+    font-weight: 900;
+    color: #ffd700;
+    text-shadow: 0 0 25px rgba(255, 215, 0, 0.6);
+    line-height: 1;
+    animation: ad-warning-pulse 1s ease-in-out infinite;
+}
+@keyframes ad-warning-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+}
+.ad-freeze-overlay.ad-warning-mode .ad-warning-number { display: block; }
+.ad-freeze-overlay.ad-warning-mode .ad-freeze-spinner { display: none; }
+
 @keyframes ad-spin {
     to { transform: rotate(360deg); }
 }
@@ -157,24 +175,23 @@ body.game-frozen {
     to { opacity: 0; transform: scale(0.9); }
 }
 
-.header-panel {
-    background: var(--container-bg);
-    border-radius: 16px;
-    padding: 15px 20px;
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
-    border: 1px solid #222232;
-    position: relative;
+.gold-boost-badge {
+    font-size: 10px; font-weight: bold; color: #ffd700;
+    margin-top: 4px; animation: ad-warning-pulse 1.2s ease-in-out infinite;
 }
-
-.stat-box { text-align: center; }
-.stat-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
-.stat-value { font-size: 18px; font-weight: bold; color: #fff; }
-.stat-value.gold { color: #ffd700; text-shadow: 0 0 10px rgba(255, 215, 0, 0.3); }
-.bm-value { color: #ffaa00; }
-.gold-speed-display { font-size: 11px; color: #4caf50; font-weight: bold; margin-top: 2px; }
+.btn-gold-boost-ad {
+    display: block; margin: 6px auto 0; background: linear-gradient(135deg, #1565c0 0%, #00acc1 100%);
+    color: #fff; border: none; padding: 5px 10px; border-radius: 6px;
+    font-size: 10px; font-weight: bold; cursor: pointer; transition: filter 0.2s;
+    max-width: 100%; white-space: normal; line-height: 1.3;
+}
+.btn-gold-boost-ad:hover { filter: brightness(1.2); }
+.btn-mythic-speedup-ad {
+    display: block; width: 100%; background: linear-gradient(135deg, #1565c0 0%, #00acc1 100%);
+    color: #fff; border: none; padding: 8px; border-radius: 6px; margin-bottom: 10px;
+    font-size: 12px; font-weight: bold; cursor: pointer; transition: filter 0.2s;
+}
+.btn-mythic-speedup-ad:hover { filter: brightness(1.2); }
 
 .btn-wiki-toggle {
     background: linear-gradient(135deg, #1565c0 0%, #0d47a1 100%);
@@ -189,116 +206,7 @@ body.game-frozen {
     transition: transform 0.2s;
 }
 .btn-wiki-toggle:hover { transform: translateY(-1px); filter: brightness(1.1); }
-.btn-header-nav { width: 150px; text-align: center; }
-
-.battle-section {
-    background: linear-gradient(180deg, #1c1313 0%, #13131a 100%);
-    border: 1px solid #4a1515;
-    border-radius: 16px;
-    padding: 20px;
-    box-shadow: 0 6px 25px rgba(0,0,0,0.5);
-    text-align: center;
-    transition: background 0.5s ease, border-color 0.5s ease;
-}
-.battle-section.camp-mode {
-    background: linear-gradient(180deg, #112513 0%, #131a14 100%);
-    border-color: #1b5e20;
-}
-
-.battle-header {
-    margin-top: 0;
-    margin-bottom: 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 16px;
-}
-.stage-title { font-weight: 900; color: #ff4444; font-size: 18px; letter-spacing: 1px; }
-.battle-section.camp-mode .stage-title { color: #4caf50; }
-.enemy-name { font-weight: bold; font-size: 16px; color: #fff; }
-
-.battle-subinfo {
-    display: flex;
-    justify-content: flex-start;
-    gap: 15px;
-    font-size: 13px;
-    margin-bottom: 10px;
-    color: var(--text-main);
-}
-
-.hp-bar-container {
-    position: relative;
-    width: 100%;
-    height: 24px;
-    background: #221111;
-    border-radius: 6px;
-    overflow: hidden;
-    margin-bottom: 8px;
-    box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
-}
-.hp-bar-container.enemy-hp { border: 1px solid #ff3333; }
-.battle-section.camp-mode .hp-bar-container.enemy-hp {
-    background: #112211;
-    border-color: #4caf50;
-}
-
-.hp-bar-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #cc1111 0%, #ff4444 100%);
-    box-shadow: 0 0 8px #ff3333;
-    transition: width 0.25s ease-out;
-}
-.battle-section.camp-mode .hp-bar-fill {
-    background: linear-gradient(90deg, #2e7d32 0%, #4caf50 100%);
-    box-shadow: 0 0 8px #4caf50;
-}
-
-.hp-text {
-    position: absolute;
-    width: 100%;
-    top: 0;
-    left: 0;
-    line-height: 22px;
-    font-size: 12px;
-    font-weight: bold;
-    color: #fff;
-    text-shadow: 1px 1px 2px #000;
-}
-
-.arena-container {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    background: linear-gradient(180deg, #14141c 0%, #0f0f15 100%);
-    border: 1px solid #2a2a3a;
-    border-radius: 12px;
-    padding: 20px 24px;
-    margin-bottom: 20px;
-    min-height: 170px;
-    overflow: hidden;
-    transition: opacity 0.4s ease;
-}
-.arena-container.resting { opacity: 0.35; }
-.arena-side { display: flex; align-items: center; min-width: 0; }
-.arena-vs { justify-self: center; font-size: 26px; opacity: 0.5; flex-shrink: 0; }
-
-.arena-squad-side {
-    display: grid;
-    grid-template-columns: repeat(3, 64px);
-    grid-template-rows: repeat(2, 64px);
-    gap: 10px;
-    flex: 0 0 auto;
-    justify-content: flex-start;
-}
-.arena-enemy-side { flex: 0 0 auto; justify-content: flex-end; }
-
-.arena-slot {
-    position: relative;
-    width: 64px;
-    height: 64px;
-}
+.btn-header-nav { text-align: center; }
 
 .arena-sprite {
     position: absolute;
@@ -416,37 +324,6 @@ body.game-frozen {
     color: #ffd700;
     margin-bottom: 10px;
 }
-.squad-subinfo {
-    display: flex;
-    gap: 15px;
-    font-size: 13px;
-    margin-bottom: 10px;
-    flex-wrap: wrap;
-}
-.squad-hp-container {
-    background: #222;
-    border-radius: 4px;
-    height: 16px;
-    overflow: hidden;
-    position: relative;
-    margin-bottom: 10px;
-}
-.squad-hp-bar-fill {
-    background: linear-gradient(90deg, #4caf50, #81c784);
-    height: 100%;
-    transition: width 0.2s;
-}
-.squad-hp-text-display {
-    position: absolute;
-    width: 100%;
-    text-align: center;
-    top: 0;
-    left: 0;
-    font-size: 11px;
-    font-weight: bold;
-    line-height: 16px;
-    color: #fff;
-}
 .squad-timers-block {
     display: flex;
     justify-content: space-between;
@@ -461,7 +338,7 @@ body.game-frozen {
     color: #fff;
 }
 
-.tokens-display { display: flex; gap: 12px; font-size: 14px; font-weight: bold; }
+.tokens-display { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; font-size: 14px; font-weight: bold; }
 .tok-t.common { color: #4caf50; }
 .tok-t.rare { color: #2196f3; }
 .tok-t.epic { color: #e040fb; }
@@ -483,25 +360,6 @@ body.game-frozen {
     0%, 100% { border-color: #2d224a; box-shadow: 0 8px 32px rgba(0,0,0,0.6), 0 0 0 rgba(255,215,0,0); }
     50% { border-color: #ffd700; box-shadow: 0 8px 32px rgba(0,0,0,0.6), 0 0 35px rgba(255,215,0,0.65); }
 }
-.banner-title {
-    font-size: 26px;
-    margin-bottom: 8px;
-    background: linear-gradient(90deg, #ffaa00, #ffd700);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-}
-.banner-subtitle { color: var(--text-muted); font-size: 13px; margin-bottom: 20px; }
-
-.btn-group { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-.btn-summon { color: white; border: none; padding: 12px 26px; font-size: 14px; font-weight: bold; border-radius: 50px; cursor: pointer; transition: all 0.2s ease; }
-.btn-x1 { background: #4a5568; }
-.btn-x10 { background: linear-gradient(135deg, #6200ea 0%, #4a00e0 100%); }
-.btn-xmax { background: linear-gradient(135deg, #ea7100 0%, #e0ca00 100%); }
-.btn-summon:hover { transform: translateY(-2px); filter: brightness(1.2); }
-
 .shop-section, .reforge-section, .inventory-section {
     background: var(--container-bg);
     border-radius: 16px;
@@ -518,6 +376,7 @@ body.game-frozen {
 .btn-action-reforge.reforge-c { background: #2e7d32; }
 .btn-action-reforge.reforge-r { background: #1565c0; }
 .btn-action-reforge.reforge-e { background: #6a1b9a; }
+.btn-action-reforge.reforge-ad { background: linear-gradient(135deg, #1565c0 0%, #00acc1 100%); flex: 0 0 100%; }
 .btn-action-reforge.btn-reforge-max { flex: 0 0 52px; filter: brightness(0.75); }
 .btn-action-reforge:hover { filter: brightness(1.2); }
 
@@ -598,6 +457,7 @@ body.game-frozen {
 .gear-box.style-rare { border-color: #2196f3; }
 .gear-box.style-epic { border-color: #e040fb; }
 .gear-box.style-legendary { border-color: var(--rarity-legendary); }
+.gear-box.style-mythic { border-color: #ff3366; box-shadow: inset 0 0 18px rgba(255, 51, 102, 0.12); }
 
 .gear-box-title { font-weight: bold; font-size: 14px; margin-bottom: 5px; }
 .gear-box-desc { font-size: 12px; color: #ffaa00; font-weight: 600; margin-bottom: 12px; }
@@ -618,6 +478,7 @@ body.game-frozen {
 .style-rare .btn-forge:not(.btn-max) { background: #2196f3; }
 .style-epic .btn-forge:not(.btn-max) { background: #e040fb; }
 .style-legendary .btn-forge:not(.btn-max) { background: var(--rarity-legendary); }
+.style-mythic .btn-forge:not(.btn-max) { background: linear-gradient(135deg, #ff3366, #8e24aa); }
 .btn-forge:hover { filter: brightness(1.2); }
 
 .grid-container {
@@ -854,6 +715,20 @@ body.game-frozen {
 }
 .btn-mythic-ability-card:hover { filter: brightness(1.15); }
 .btn-mythic-ability-card:disabled { background: #4a5568; cursor: not-allowed; opacity: 0.7; }
+.btn-mythic-ability-ad {
+    width: 100%;
+    background: linear-gradient(135deg, #1565c0 0%, #00acc1 100%);
+    color: #fff;
+    border: none;
+    padding: 7px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 4px;
+    transition: filter 0.2s;
+}
+.btn-mythic-ability-ad:hover { filter: brightness(1.15); }
 .mythic-ability-desc { font-size: 10px; color: #ffaa88; margin-top: 4px; line-height: 1.4; }
 
 .mythic-squad-grid { max-height: none; margin-top: 10px; }
@@ -1005,7 +880,7 @@ body.game-frozen {
     padding: 4px 8px;
 }
 .btn-settings-close:hover { color: #fff; }
-.settings-body { display: flex; flex-direction: column; gap: 14px; margin: 15px 0 20px; text-align: left; }
+.settings-body { display: flex; flex-direction: column; gap: 14px; margin: 15px 0 20px; text-align: left; flex-grow: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 5px; }
 .settings-row { background: #181822; border: 1px solid #252538; border-radius: 8px; padding: 14px; }
 .settings-row-title { font-weight: bold; color: #fff; margin-bottom: 6px; font-size: 14px; }
 .settings-row-desc { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; line-height: 1.4; }
@@ -1187,7 +1062,7 @@ body.game-frozen {
     width: 100%;
 }
 
-/* Выравниваем карточки экипировки по вертикали */
+
 .gacha-results .gear-card-anim {
     display: flex !important;
     flex-direction: column !important;
@@ -1197,11 +1072,11 @@ body.game-frozen {
     min-height: 125px !important;
     height: 100% !important;
     box-sizing: border-box !important;
-    white-space: normal !important; /* Возвращаем нормальный перенос элементов */
+    white-space: normal !important;
     overflow: hidden !important;
 }
 
-/* Фиксируем иконку снаряжения по центру */
+
 .gacha-results .gear-card-anim .gear-portrait,
 .gacha-results .gear-card-anim .gear-portrait-lg {
     width: 44px !important;
@@ -1210,7 +1085,7 @@ body.game-frozen {
     margin: 0 auto 6px auto !important;
 }
 
-/* Название предмета */
+
 .gacha-results .gear-card-anim .gear-title-anim {
     font-size: 11px !important;
     line-height: 1.2em !important;
@@ -1221,7 +1096,7 @@ body.game-frozen {
     word-break: break-word !important;
 }
 
-/* Характеристика / бонус предмета */
+
 .gacha-results .gear-card-anim .gear-bonus-anim {
     font-size: 10px !important;
     color: #00e5ff !important;
@@ -1354,41 +1229,12 @@ body.game-frozen {
     body { padding: 8px; }
     .game-container { gap: 12px; }
 
-    .arena-container { padding: 12px 14px; min-height: 118px; gap: 10px; }
-    .arena-squad-side { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 44px); gap: 6px; }
-    .arena-slot { width: 44px; height: 44px; }
-    .arena-sprite { border-radius: 8px; }
-    .arena-sprite .portrait-fallback { font-size: 24px; }
-    .arena-enemy-side .arena-sprite.arena-enemy-sprite { width: 90px; height: 90px; }
-    .arena-sprite.arena-enemy-sprite .portrait-fallback { font-size: 48px; }
-    .arena-vs { font-size: 18px; }
-
-    .header-panel {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
-        padding: 12px;
-    }
-    .stat-box {
-        text-align: left;
-        background: rgba(255, 255, 255, 0.03);
-        padding: 8px;
-        border-radius: 8px;
-    }
-    .stat-box:nth-child(3) { grid-column: span 2; }
-    .stat-box:nth-child(4) { grid-column: span 1; }
     .btn-wiki-toggle { grid-column: span 1; width: 100%; text-align: center; height: fit-content; align-self: center; padding: 8px; }
+    .header-actions > .btn-header-nav { align-self: stretch; }
+    .btn-gold-boost-ad { width: 100%; box-sizing: border-box; font-size: 9px; }
 
     .stat-value { font-size: 15px; }
-    .tokens-display { justify-content: space-between; font-size: 12px; gap: 4px; }
-
-    .battle-header { flex-direction: column; align-items: flex-start; gap: 5px; }
-    .battle-subinfo, .squad-subinfo { flex-wrap: wrap; gap: 4px 8px; font-size: 11px; }
-
-    .banner-section { padding: 20px 12px; }
-    .banner-title { font-size: 18px; letter-spacing: 1px; }
-    .btn-group { flex-direction: column; width: 100%; gap: 8px; }
-    .btn-summon { width: 100%; padding: 10px; font-size: 13px; border-radius: 8px; }
+    .tokens-display { font-size: 12px; gap: 4px; }
 
     .gear-gacha-grid { grid-template-columns: 1fr; gap: 10px; }
     .gear-box { padding: 12px; }
@@ -1425,19 +1271,125 @@ body.game-frozen {
     .gear-bonus-anim { font-size: 10px; }
 }
 
-body {
-    background-color: #0d0e15;
-    background-image: 
-        linear-gradient(
-            to right, 
-            rgba(13, 14, 21, 0.2) 0%,
-            rgba(13, 14, 21, 0.98) 25%,
-            rgba(13, 14, 21, 0.98) 75%,
-            rgba(13, 14, 21, 0.2) 100% 
-        ),
-        url('promo/Fantasy Waifu Arena Banner.png');
-    background-position: center;
-    background-size: cover;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
+.daily-overlay { z-index: 500; background: rgba(5, 4, 14, 0.88); backdrop-filter: blur(8px); }
+.daily-modal-content {
+    position: relative;
+    max-width: 900px;
+    max-height: min(92vh, 820px);
+    max-height: min(92dvh, 820px);
+    overflow-y: auto;
+    padding: 30px;
+    border: 1px solid #b55aca;
+    background: radial-gradient(circle at 50% 0%, #332046, #181220 42%, #101018 100%);
+    box-shadow: 0 0 65px rgba(160, 55, 219, 0.35), inset 0 0 32px rgba(198, 83, 226, 0.08);
+}
+.daily-emblem {
+    display: flex; justify-content: center; align-items: center;
+    width: 72px; height: 72px; margin: 0 auto 4px;
+    border-radius: 20px;
+    background: radial-gradient(circle, rgba(233, 126, 255, 0.23), transparent 72%);
+}
+.daily-emblem img { width: 58px; height: 58px; filter: drop-shadow(0 0 13px rgba(251, 182, 57, 0.65)); }
+#daily-title { color: #fff1b0; font-size: clamp(24px, 4vw, 34px); margin: 6px 0; text-shadow: 0 0 16px rgba(255, 200, 40, 0.45); }
+.daily-subtitle { color: #d9c6e6; font-size: 13px; margin-bottom: 16px; }
+.daily-carousel { display: grid; grid-template-columns: 32px minmax(0, 1fr) 32px; align-items: center; gap: 6px; width: 100%; }
+.daily-rewards-grid {
+    position: relative;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 13px;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 16px 5px 20px;
+    scrollbar-width: thin;
+    scrollbar-color: #a955c8 #23192e;
+    touch-action: pan-x;
+}
+.daily-rewards-grid::-webkit-scrollbar { height: 8px; }
+.daily-rewards-grid::-webkit-scrollbar-track { background: #23192e; border-radius: 6px; }
+.daily-rewards-grid::-webkit-scrollbar-thumb { background: #a955c8; border-radius: 6px; }
+.daily-scroll-button {
+    width: 32px; height: 48px; padding: 0; border: 1px solid #714184; border-radius: 9px;
+    background: linear-gradient(145deg, #392446, #241a32); color: #ffe6a0;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.daily-scroll-button:hover { border-color: #ffd978; box-shadow: 0 0 12px rgba(255, 215, 120, 0.3); }
+.daily-scroll-button::before { content: ''; display: block; width: 8px; height: 8px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; }
+.daily-scroll-prev::before { transform: rotate(-135deg); margin-left: 4px; }
+.daily-scroll-next::before { transform: rotate(45deg); margin-right: 4px; }
+.daily-reward-card {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    flex: 0 0 172px;
+    min-height: 190px; padding: 12px 8px; gap: 8px; border-radius: 14px;
+    border: 1px solid #4c3b64;
+    background: linear-gradient(145deg, #27203a, #15121d);
+    color: #e8d8f0; font: inherit; text-align: center;
+    box-shadow: inset 0 1px rgba(255,255,255,0.08), 0 6px 16px rgba(0,0,0,0.25);
+}
+.daily-reward-card.daily-claimable { appearance: none; cursor: pointer; touch-action: pan-x; }
+.daily-reward-card.daily-claimable:hover { filter: brightness(1.12); transform: translateY(-4px); }
+.daily-reward-card.daily-claimable:active { transform: translateY(0) scale(0.98); }
+.daily-reward-card.daily-claimable:focus-visible { outline: 3px solid #fff1ba; outline-offset: 3px; }
+.daily-reward-card strong { color: #ffd978; font-size: 12px; }
+.daily-reward-icon { display: block; width: 76px; height: 76px; object-fit: contain; filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.3)); }
+.daily-reward-label { font-size: 12px; font-weight: 700; line-height: 1.25; }
+.daily-reward-hero-name { max-width: 100%; color: #e7bcf3; font-size: 10.5px; line-height: 1.2; text-align: center; }
+.daily-reward-card.daily-current { border-color: #ffe28a; box-shadow: 0 0 12px rgba(255, 203, 77, 0.2); transform: translateY(-2px); }
+.daily-reward-card.daily-collected::after {
+    content: '✓'; position: absolute; top: 8px; right: 10px;
+    color: #b9ffcf; font-weight: 900; font-size: 16px;
+}
+.daily-mythic-glow {
+    border-color: #c86aaf;
+    background: radial-gradient(circle at 50% 48%, rgba(255, 77, 153, 0.17), transparent 68%), linear-gradient(145deg, #37203f, #1a1029);
+    box-shadow: 0 0 8px rgba(230, 95, 190, 0.17), inset 0 0 9px rgba(237, 91, 175, 0.06);
+    animation: daily-mythic-pulse 4.8s ease-in-out infinite;
+}
+.daily-mythic-glow .daily-reward-icon { filter: drop-shadow(0 0 8px rgba(255, 94, 155, 0.58)) drop-shadow(0 0 13px rgba(180, 63, 255, 0.34)); }
+.daily-mythic-sprite { width: 74px; height: 74px; padding: 4px; border: 1px solid rgba(255, 190, 236, 0.28); border-radius: 12px; background: radial-gradient(circle, rgba(143, 63, 170, 0.38), rgba(44, 23, 60, 0.65)); image-rendering: pixelated; }
+@keyframes daily-mythic-pulse {
+    0%, 100% { box-shadow: 0 0 8px rgba(230, 95, 190, 0.17), inset 0 0 9px rgba(237, 91, 175, 0.06); }
+    50% { box-shadow: 0 0 18px rgba(255, 96, 181, 0.38), 0 0 27px rgba(166, 85, 255, 0.12), inset 0 0 13px rgba(237, 91, 175, 0.11); }
+}
+.daily-rainbow-glow {
+    isolation: isolate;
+    border: 2px solid transparent;
+    background: linear-gradient(#241627, #241627) padding-box, conic-gradient(from 0deg, #ff5c75, #ffd754, #69f59e, #5ddcff, #b686ff, #ff5c75) border-box;
+    box-shadow: 0 0 9px rgba(255, 107, 157, 0.18), 0 0 17px rgba(125, 119, 255, 0.12);
+    animation: daily-rainbow-pulse 5.4s ease-in-out infinite;
+}
+.daily-rainbow-glow .daily-reward-icon { filter: drop-shadow(0 0 8px rgba(255, 222, 89, 0.55)) drop-shadow(0 0 13px rgba(194, 98, 255, 0.36)); }
+@keyframes daily-rainbow-pulse {
+    0%, 100% { box-shadow: 0 0 9px rgba(255, 107, 157, 0.18), 0 0 17px rgba(125, 119, 255, 0.12); }
+    50% { box-shadow: 0 0 17px rgba(255, 107, 157, 0.4), 0 0 27px rgba(125, 119, 255, 0.25), 0 0 36px rgba(72, 232, 197, 0.13); }
+}
+.daily-scroll-hint { margin-top: 4px; color: #ad92be; font-size: 11px; }
+@media (max-width: 650px) {
+    .daily-modal-content { padding: 16px 10px 12px; width: 96%; max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px); }
+    .daily-emblem { width: 56px; height: 56px; margin-bottom: 0; }
+    .daily-emblem img { width: 46px; height: 46px; }
+    #daily-title { font-size: clamp(20px, 5.5vw, 27px); margin: 2px 0; }
+    .daily-subtitle { font-size: 12px; margin-bottom: 8px; }
+    .daily-carousel { grid-template-columns: 26px minmax(0, 1fr) 26px; gap: 3px; }
+    .daily-scroll-button { width: 26px; height: 42px; }
+    .daily-rewards-grid { gap: 10px; padding: 10px 4px 14px; }
+    .daily-reward-card { flex-basis: min(56vw, 166px); min-height: 166px; padding: 8px 6px; gap: 5px; }
+    .daily-reward-icon { width: 64px; height: 64px; }
+    .daily-mythic-sprite { width: 74px; height: 74px; }
+    .daily-reward-label { font-size: 11px; }
+}
+@media (max-height: 500px) {
+    .daily-modal-content { padding-top: 10px; padding-bottom: 8px; }
+    .daily-emblem { width: 42px; height: 42px; }
+    .daily-emblem img { width: 36px; height: 36px; }
+    .daily-subtitle { margin-bottom: 5px; }
+    .daily-rewards-grid { padding-top: 7px; padding-bottom: 10px; }
+    .daily-reward-card { min-height: 148px; padding: 6px; gap: 4px; }
+    .daily-reward-icon { width: 56px; height: 56px; }
+    .daily-mythic-sprite { width: 66px; height: 66px; padding: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .daily-open-btn.daily-ready, .daily-mythic-glow, .daily-rainbow-glow { animation: none; }
 }

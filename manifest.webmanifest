@@ -1,0 +1,13 @@
+{
+  "name": "Fantasy Waifu Arena",
+  "short_name": "Waifu Arena",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#15162e",
+  "background_color": "#0c0e20",
+  "icons": [
+    {"src":"assets/world/icon-192.png","type":"image/png","sizes":"192x192"},
+    {"src":"assets/world/icon-512.png","type":"image/png","sizes":"512x512","purpose":"any maskable"}
+  ]
+}

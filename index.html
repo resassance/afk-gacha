@@ -5,9 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#15162e">
     <title>Fantasy Waifu Arena</title>
     <link rel="stylesheet" href="style.css">
-    <!--<script src="https://telegram.org/js/telegram-web-app.js"></script>-->
+    <link rel="icon" href="assets/world/crest.svg">
+    <link rel="stylesheet" href="arena.css">
+    <link rel="stylesheet" href="expeditions.css">
 </head>
 <body style="visibility:hidden;">
 
@@ -15,9 +18,10 @@
 
 <div id="ad-freeze-overlay" class="ad-freeze-overlay">
     <div class="ad-freeze-box">
-        <div class="ad-freeze-spinner"></div>
-        <div data-i18n="ad_freeze_title">Показ рекламы...</div>
-        <div class="ad-freeze-sub" data-i18n="ad_freeze_sub">Игра возобновится сразу после закрытия рекламного блока</div>
+        <div class="ad-warning-number" id="ad-warning-number"></div>
+        <div class="ad-freeze-spinner" id="ad-freeze-spinner"></div>
+        <div id="ad-freeze-title" data-i18n="ad_freeze_title">Показ рекламы...</div>
+        <div class="ad-freeze-sub" id="ad-freeze-sub" data-i18n="ad_freeze_sub">Игра возобновится сразу после закрытия рекламного блока</div>
     </div>
 </div>
 
@@ -36,81 +40,205 @@
     </div>
 </div>
 
-<div class="game-container">
-    <div class="header-panel">
-        <div class="stat-box">
-            <div class="stat-label" data-i18n="stat_gold">Золотые Кредиты</div>
-            <div class="stat-value gold" id="gold-display">1 000</div>
-            <div id="gold-speed-display" class="gold-speed-display">+0/сек</div>
-        </div>
-        <div class="stat-box">
-            <div class="stat-label" data-i18n="stat_bm">Общая БМ Отряда (АТК + ХП)</div>
-            <div class="stat-value bm-value" id="income-display">0 БМ</div>
-        </div>
-        <div class="stat-box">
-            <div class="stat-label" data-i18n="stat_tokens">Жетоны</div>
+<main class="game-container">
+    <header class="topbar">
+        <h1><img src="assets/world/crest.svg" alt=""><span>Fantasy <b>Waifu Arena</b></span></h1>
+        <button class="resource" onclick="openHall('stats')"><i data-icon="power"></i><b id="income-display"></b></button>
+        <button class="resource money" onclick="openHall('stats')"><i data-icon="coin"></i><b id="gold-display"></b><small id="gold-speed-display"></small></button>
+        <button class="square full" onclick="toggleFullscreen()" data-label="full"><i data-icon="full"></i></button>
+        <button class="square" onclick="toggleSettings()" data-label="settings"><i data-icon="gear"></i></button>
+    </header>
+    <div class="dashboard">
+        <section class="adventure">
+            <div id="arena-container">
+                <div id="arena-squad-side" class="arena-side arena-squad-side"></div>
+                <div id="arena-enemy-side" class="arena-side arena-enemy-side"></div>
+                <canvas id="particles"></canvas>
+                <div class="location">
+                    <div><span id="stage-display"></span><h2 id="realm"></h2></div>
+                    <div id="route"></div>
+                    <button class="square" id="pause" onclick="pauseBattle()" data-label="pause"><i data-icon="pause"></i></button>
+                </div>
+                <div id="warning" hidden></div>
+                <div id="spoils" hidden></div>
+                <div id="camp-choices" hidden>
+                    <b data-word="blessing"></b>
+                    <div>
+                        <button onclick="bless('might')"><i data-icon="power"></i><span data-word="might"></span></button>
+                        <button onclick="bless('ward')"><i data-icon="star"></i><span data-word="ward"></span></button>
+                        <button onclick="bless('wealth')"><i data-icon="coin"></i><span data-word="wealth"></span></button>
+                    </div>
+                </div>
+                <div class="vitals">
+                    <div>
+                        <strong><span data-word="team"></span><small id="bonus" hidden>+30%</small><i id="blessing-icon" hidden></i></strong>
+                        <div class="life"><div id="squad-hp-bar"></div><span id="squad-hp-text"></span></div>
+                    </div>
+                    <div id="battle-zone-container">
+                        <strong id="enemy-name"></strong>
+                        <div class="life"><div id="hp-bar"></div><span id="hp-text"></span></div>
+                    </div>
+                </div>
+                <button id="resume" onclick="pauseBattle()" hidden><i data-icon="play"></i><span data-word="resume"></span></button>
+            </div>
+            <div id="run-info" hidden><span id="run-label"></span><button onclick="showAtlas()" data-word="leave"></button></div>
+            <div class="formation">
+                <div class="party">
+                    <div class="caption"><b data-word="captain"></b><small id="captain-name"></small></div>
+                    <div id="lineup"></div>
+                </div>
+                <button id="guard" onclick="defend()" hidden><i data-icon="shield"></i><small id="guard-label"></small></button>
+                <button id="burst" onclick="castSpell()">
+                    <i id="spell-icon"></i><span><b id="spell-name"></b><small id="charge"></small></span>
+                    <em></em>
+                </button>
+            </div>
+        </section>
+        <aside>
+            <section class="banner-section">
+                <div class="art">
+                    <button class="square" data-label="odds" onclick="openHall('odds')"><i data-icon="info"></i></button>
+                    <h2 data-word="wish"></h2>
+                </div>
+                <div class="summons">
+                    <div class="caption"><span data-word="guarantee"></span><b id="pity"></b></div>
+                    <div class="track"><div id="pity-bar"></div></div>
+                    <div class="choices">
+                        <button onclick="handlePulls(1)" id="single"><b data-word="pull1"></b><span><i data-icon="coin"></i>100</span></button>
+                        <button onclick="handlePulls(10)" id="ten"><b data-word="pull10"></b><span><i data-icon="coin"></i>1 000</span></button>
+                    </div>
+                    <button onclick="handlePulls('max')" id="btn-summon-max"></button>
+                    <button class="ad" onclick="handleRewardedSummon()" id="btn-summon-ad"></button>
+                </div>
+            </section>
+            <button class="quest" onclick="questAction()">
+                <i data-icon="chest"></i><span><small id="quest-label"></small><b id="quest-task"></b></span>
+                <strong id="quest-loot"></strong>
+            </button>
+        </aside>
+    </div>
+    <nav class="dock">
+        <button onclick="openHall('heroes')"><i data-icon="heroes"></i><span data-word="heroes"></span><small id="unique-display"></small></button>
+        <button id="journeys-btn" onclick="showAtlas()"><i data-icon="map"></i><span data-word="expeditions"></span></button>
+        <button onclick="openHall('forge')"><i data-icon="forge"></i><span data-word="forge"></span></button>
+        <button onclick="openHall('goddess')"><i data-icon="star"></i><span data-word="goddess"></span></button>
+        <button onclick="toggleWiki()"><i data-icon="book"></i><span data-word="book"></span></button>
+        <button id="daily-open-btn" onclick="dailyAction()"><i data-icon="gift"></i><span data-word="daily"></span></button>
+    </nav>
+</main>
+<div id="hall" class="modal-overlay">
+    <div class="modal-content">
+        <div class="hall-top"><h2 id="hall-name"></h2><button class="square" onclick="closeHall()" data-label="close">×</button></div>
+        <div id="hall-content">
             <div class="tokens-display">
-                <span class="tok-t common" id="tok-c">🟢 0</span>
-                <span class="tok-t rare" id="tok-r">🔵 0</span>
-                <span class="tok-t epic" id="tok-e">🟣 0</span>
-                <span class="tok-t legendary" id="tok-l">🟡 0</span>
+                    <span class="tok-t common" id="tok-c">🟢 0</span>
+                    <span class="tok-t rare" id="tok-r">🔵 0</span>
+                    <span class="tok-t epic" id="tok-e">🟣 0</span>
+                    <span class="tok-t legendary" id="tok-l">🟡 0</span>
+                </div>
+            <div id="heroes" hidden><div id="positions"></div><p data-word="guide"></p>
+    <div class="inventory-section">
+        <div class="section-title flex-title">
+            <span data-i18n="inv_title">Ваш Боевой Отряд Тян</span>
+            <span class="subtitle-notice" data-i18n="inv_subtitle">Прямой выкуп дубликатов доступен за Жетоны!</span>
+        </div>
+        <button class="btn-equip-recommended-all" onclick="equipRecommendedGearAll()" data-i18n="btn_equip_all">🎯 Экипировать всем лучшее доступное снаряжение</button>
+        <div class="grid-container" id="inventory-grid"></div>
+    </div></div>
+            <div id="forge" hidden>
+    <div class="shop-section">
+        <div class="section-title" id="warehouse-summary">Древняя Кузня Реликвий (Лимит: 50 мест на ранг)</div>
+        <div class="gear-gacha-grid">
+            <div class="gear-box style-common">
+                <div class="gear-box-title" data-i18n="forge_common">🟢 Обычная Ковка</div>
+                <div class="gear-box-desc" data-i18n="forge_cost_c">Стоимость: 10 🟢</div>
+                <div class="btn-forge-group">
+                    <button class="btn-forge" onclick="rollGear('common', 'one')">x1</button>
+                    <button class="btn-forge btn-max" onclick="rollGear('common', 'max')" data-i18n="btn_max">МАКС ▲</button>
+                </div>
+            </div>
+            <div class="gear-box style-rare">
+                <div class="gear-box-title" data-i18n="forge_rare">🔵 Редкая Ковка</div>
+                <div class="gear-box-desc" data-i18n="forge_cost_r">Стоимость: 10 🔵</div>
+                <div class="btn-forge-group">
+                    <button class="btn-forge" onclick="rollGear('rare', 'one')">x1</button>
+                    <button class="btn-forge btn-max" onclick="rollGear('rare', 'max')" data-i18n="btn_max">МАКС ▲</button>
+                </div>
+            </div>
+            <div class="gear-box style-epic">
+                <div class="gear-box-title" data-i18n="forge_epic">🟣 Эпическая Ковка</div>
+                <div class="gear-box-desc" data-i18n="forge_cost_e">Стоимость: 10 🟣</div>
+                <div class="btn-forge-group">
+                    <button class="btn-forge" onclick="rollGear('epic', 'one')">x1</button>
+                    <button class="btn-forge btn-max" onclick="rollGear('epic', 'max')" data-i18n="btn_max">МАКС ▲</button>
+                </div>
+            </div>
+            <div class="gear-box style-legendary">
+                <div class="gear-box-title" data-i18n="forge_legendary">🟡 Легендарная Ковка</div>
+                <div class="gear-box-desc" data-i18n="forge_cost_l">Стоимость: 5 🟡</div>
+                <div class="btn-forge-group">
+                    <button class="btn-forge" onclick="rollGear('legendary', 'one')">x1</button>
+                    <button class="btn-forge btn-max" onclick="rollGear('legendary', 'max')" data-i18n="btn_max">МАКС ▲</button>
+                </div>
+            </div>
+            <div class="gear-box style-mythic">
+                <div class="gear-box-title" data-i18n="forge_mythic">👑 Мифический крафт</div>
+                <div class="gear-box-desc" data-i18n="forge_cost_m">Стоимость: 20 🟡 легендарных жетонов</div>
+                <div class="btn-forge-group">
+                    <button class="btn-forge" onclick="rollGear('mythic', 'one')">x1</button>
+                    <button class="btn-forge btn-max" onclick="rollGear('mythic', 'max')" data-i18n="btn_max">МАКС ▲</button>
+                </div>
             </div>
         </div>
-        <div class="stat-box">
-            <div class="stat-label" data-i18n="stat_unique">Собрано Тян</div>
-            <div class="stat-value" id="unique-display">0 / 23</div>
-        </div>
-        
-        <button class="btn-wiki-toggle btn-header-nav" onclick="toggleWiki()" data-i18n="btn_wiki">📖 Справочник</button>
-        <button class="btn-wiki-toggle btn-header-nav" onclick="toggleFullscreen()" data-i18n="btn_fullscreen">⛶ Полный экран</button>
-        <button class="btn-wiki-toggle btn-header-nav" onclick="toggleSettings()" data-i18n="btn_settings">⚙️ Настройки</button>
     </div>
 
-    <div class="battle-section" id="battle-zone-container">
-        <h3 class="battle-header">
-            <span class="stage-title" id="stage-display" data-i18n="stage_prefix">ЭТАП 1</span>
-            <span class="enemy-name" id="enemy-name">Дикий Слайм</span>
-        </h3>
-        
-        <div class="battle-subinfo">
-            <span id="enemy-info-atk">0.00 АТК/с</span> | 
-            <span id="enemy-info-bm">БМ Врага: 0.00</span>
+    <div class="reforge-section">
+        <div class="section-title" data-i18n="reforge_title">Мастерская утилизации и Сортировки реликвий</div>
+        <div class="reforge-controls">
+            <div class="reforge-group">
+                <button class="btn-action-reforge reforge-c" onclick="bulkReforge('common')" data-i18n="reforge_c">Скрестить 3x Обычный</button>
+                <button class="btn-action-reforge reforge-c btn-reforge-max" onclick="bulkReforgeAll('common')" data-i18n="btn_max">МАКС ▲</button>
+            </div>
+            <div class="reforge-group">
+                <button class="btn-action-reforge reforge-r" onclick="bulkReforge('rare')" data-i18n="reforge_r">Скрестить 3x Редкий</button>
+                <button class="btn-action-reforge reforge-r btn-reforge-max" onclick="bulkReforgeAll('rare')" data-i18n="btn_max">МАКС ▲</button>
+            </div>
+            <div class="reforge-group">
+                <button class="btn-action-reforge reforge-e" onclick="bulkReforge('epic')" data-i18n="reforge_e">Скрестить 3x Эпический</button>
+                <button class="btn-action-reforge reforge-e btn-reforge-max" onclick="bulkReforgeAll('epic')" data-i18n="btn_max">МАКС ▲</button>
+            </div>
+            <div class="reforge-group">
+                <button class="btn-action-reforge reforge-ad" onclick="watchAdForBonusReforge()" data-i18n="reforge_ad_btn">🎬 Бонусная перековка (реклама)</button>
+            </div>
         </div>
         
-        <div class="hp-bar-container enemy-hp">
-            <div class="hp-bar-fill" id="hp-bar" style="width: 100%;"></div>
-            <div class="hp-text" id="hp-text">100 / 100 HP</div>
-        </div>
-
-        <div id="battle-info" style="display: none;"></div>
-    </div>
-
-    <div id="arena-container" class="arena-container">
-        <div id="arena-squad-side" class="arena-side arena-squad-side"></div>
-        <div class="arena-vs">⚔️</div>
-        <div id="arena-enemy-side" class="arena-side arena-enemy-side"></div>
-    </div>
-
-    <div id="squad-container" class="squad-panel">
-        <h3 class="squad-title" data-i18n="squad_title">⚔️ Тактический статус отряда</h3>
-        <div class="squad-subinfo">
-            <span id="squad-info-count">В строю: 0 тян</span> | 
-            <span id="squad-info-atk">0.00 АТК/с</span> | 
-            <span id="squad-info-bm">Общая БМ: 0.00</span>
-        </div>
-        <div class="squad-hp-container">
-            <div id="squad-hp-bar" class="squad-hp-bar-fill" style="width: 0%;"></div>
-            <div id="squad-hp-text" class="squad-hp-text-display">0 / 0 HP</div>
-        </div>
-        
-        <div class="squad-timers-block">
-            <span><span data-i18n="lbl_win_streak">Побед подряд:</span> <strong id="boss-streak-display">0</strong></span> | 
-            <span><span data-i18n="lbl_max_streak">Рекорд серии:</span> <strong id="max-boss-streak-display">0</strong></span>
-            <span><span data-i18n="lbl_time_alive">Живут без смертей:</span> <strong id="time-alive-display">0 сек</strong></span>
-            <span><span data-i18n="lbl_total_time">Общее время жизни:</span> <strong id="total-time-display">0 сек</strong></span>
+        <div class="unassigned-gear-title" data-i18n="warehouse_free">Свободный склад по разрядам редкости:</div>
+        <div class="unassigned-split-container">
+            <div class="rarity-warehouse-block">
+                <div class="r-block-head common" data-i18n="rarity_common">🟢 Обычный</div>
+                <div class="unassigned-gear-grid" id="gear-grid-common"></div>
+            </div>
+            <div class="rarity-warehouse-block">
+                <div class="r-block-head rare" data-i18n="rarity_rare">🔵 Редкий</div>
+                <div class="unassigned-gear-grid" id="gear-grid-rare"></div>
+            </div>
+            <div class="rarity-warehouse-block">
+                <div class="r-block-head epic" data-i18n="rarity_epic">🟣 Эпический</div>
+                <div class="unassigned-gear-grid" id="gear-grid-epic"></div>
+            </div>
+            <div class="rarity-warehouse-block">
+                <div class="r-block-head legendary" data-i18n="rarity_legendary">🟡 Легендарный</div>
+                <div class="unassigned-gear-grid" id="gear-grid-legendary"></div>
+            </div>
+            <div class="rarity-warehouse-block">
+                <div class="r-block-head mythic" data-i18n="rarity_mythic">👑 Мифический</div>
+                <div class="unassigned-gear-grid" id="gear-grid-mythic"></div>
+            </div>
         </div>
     </div>
 
+</div>
+            <div id="goddess" hidden>
     <div id="mythic-panel" class="squad-panel" style="display: none; border-color: #ff3366; background: linear-gradient(180deg, #1a0f13 0%, #13131a 100%);">
         <h3 class="squad-title" style="color: #ff3366;" data-i18n="mythic_title">👑 Обитель Мифических Богинь</h3>
 
@@ -132,116 +260,40 @@
             </div>
         </div>
         <div style="font-size: 11px; color: var(--text-muted); margin: 8px 0;" id="mythic-timer-display">До прихода мифической сущности: 30 мин 0 сек</div>
+        <button class="btn-mythic-speedup-ad" onclick="watchAdForMythicSpeedup()" data-i18n="mythic_speedup_ad_btn">🎬 Ускорить приход на 1 минуту (реклама)</button>
 
         <div class="section-title" style="font-size:13px; margin-top:10px;" data-i18n="mythic_squad">Мифический отряд</div>
         <div id="mythic-squad-grid" class="grid-container mythic-squad-grid"></div>
     </div>
 
-    <div class="banner-section">
-        <h1 class="banner-title" data-i18n="banner_title">Молитва Прекрасных Воительниц</h1>
-        <p class="banner-subtitle" data-i18n="banner_subtitle">1 призыв = 100 Кредитов. Соберите сильнейший отряд для покорения подземелий.</p>
-        <div class="btn-group">
-            <button class="btn-summon btn-x1" onclick="handlePulls(1)" data-i18n="btn_summon_x1">Призыв x1</button>
-            <button class="btn-summon btn-x10" onclick="handlePulls(10)" data-i18n="btn_summon_x10">Призыв x10</button>
-            <button class="btn-summon btn-xmax" onclick="handlePulls('max')" id="btn-summon-max">Призыв МАКС (0)</button>
-            <button class="btn-summon btn-ad-summon" onclick="handleRewardedSummon()" id="btn-summon-ad">📺 Призыв за рекламу (1)</button>
+</div>
+            <div id="odds" hidden></div>
+            <div id="stats" hidden>
+                <div id="stats-summary"></div>
+        <div class="squad-timers-block">
+            <span><span data-i18n="lbl_win_streak">Побед подряд:</span> <strong id="boss-streak-display">0</strong></span>
+            <span><span data-i18n="lbl_max_streak">Рекорд серии:</span> <strong id="max-boss-streak-display">0</strong></span>
+            <span><span data-i18n="lbl_time_alive">Живут без смертей:</span> <strong id="time-alive-display">0 сек</strong></span>
+            <span><span data-i18n="lbl_total_time">Общее время жизни:</span> <strong id="total-time-display">0 сек</strong></span>
         </div>
-    </div>
-
-    <div class="shop-section">
-        <div class="section-title" id="warehouse-summary">Древняя Кузня Реликвий (Лимит: 50 мест на ранг)</div>
-        <div class="gear-gacha-grid">
-            <div class="gear-box style-common">
-                <div class="gear-box-title" data-i18n="forge_common">🟢 Обычная Ковка</div>
-                <div class="gear-box-desc" data-i18n="forge_cost_c">Стоимость: 10 🟢</div>
-                <div class="btn-forge-group">
-                    <button class="btn-forge" onclick="rollGear('common', 'one')">x1</button>
-                    <button class="btn-forge btn-max" onclick="rollGear('common', 'max')">M ▲</button>
-                </div>
+                <div class="gold-boost-badge" id="gold-boost-badge"></div>
+                <button class="ad btn-gold-boost-ad" id="btn-gold-boost-ad" onclick="watchAdForGoldBoost()" data-i18n="gold_boost_ad_btn"></button>
             </div>
-            <div class="gear-box style-rare">
-                <div class="gear-box-title" data-i18n="forge_rare">🔵 Редкая Ковка</div>
-                <div class="gear-box-desc" data-i18n="forge_cost_r">Стоимость: 10 🔵</div>
-                <div class="btn-forge-group">
-                    <button class="btn-forge" onclick="rollGear('rare', 'one')">x1</button>
-                    <button class="btn-forge btn-max" onclick="rollGear('rare', 'max')">M ▲</button>
-                </div>
-            </div>
-            <div class="gear-box style-epic">
-                <div class="gear-box-title" data-i18n="forge_epic">🟣 Эпическая Ковка</div>
-                <div class="gear-box-desc" data-i18n="forge_cost_e">Стоимость: 10 🟣</div>
-                <div class="btn-forge-group">
-                    <button class="btn-forge" onclick="rollGear('epic', 'one')">x1</button>
-                    <button class="btn-forge btn-max" onclick="rollGear('epic', 'max')">M ▲</button>
-                </div>
-            </div>
-            <div class="gear-box style-legendary">
-                <div class="gear-box-title" data-i18n="forge_legendary">🟡 Легендарная Ковка</div>
-                <div class="gear-box-desc" data-i18n="forge_cost_l">Стоимость: 5 🟡</div>
-                <div class="btn-forge-group">
-                    <button class="btn-forge" onclick="rollGear('legendary', 'one')">x1</button>
-                    <button class="btn-forge btn-max" onclick="rollGear('legendary', 'max')">M ▲</button>
-                </div>
-            </div>
+            <div id="expeditions" hidden></div>
         </div>
-    </div>
-
-    <div class="reforge-section">
-        <div class="section-title" data-i18n="reforge_title">Мастерская утилизации и Сортировки реликвий</div>
-        <div class="reforge-controls">
-            <div class="reforge-group">
-                <button class="btn-action-reforge reforge-c" onclick="bulkReforge('common')" data-i18n="reforge_c">Скрестить 3x Common</button>
-                <button class="btn-action-reforge reforge-c btn-reforge-max" onclick="bulkReforgeAll('common')">M ▲</button>
-            </div>
-            <div class="reforge-group">
-                <button class="btn-action-reforge reforge-r" onclick="bulkReforge('rare')" data-i18n="reforge_r">Скрестить 3x Rare</button>
-                <button class="btn-action-reforge reforge-r btn-reforge-max" onclick="bulkReforgeAll('rare')">M ▲</button>
-            </div>
-            <div class="reforge-group">
-                <button class="btn-action-reforge reforge-e" onclick="bulkReforge('epic')" data-i18n="reforge_e">Скрестить 3x Epic</button>
-                <button class="btn-action-reforge reforge-e btn-reforge-max" onclick="bulkReforgeAll('epic')">M ▲</button>
-            </div>
-        </div>
-        
-        <div class="unassigned-gear-title" data-i18n="warehouse_free">Свободный склад по разрядам редкости:</div>
-        <div class="unassigned-split-container">
-            <div class="rarity-warehouse-block">
-                <div class="r-block-head common">🟢 Common</div>
-                <div class="unassigned-gear-grid" id="gear-grid-common"></div>
-            </div>
-            <div class="rarity-warehouse-block">
-                <div class="r-block-head rare">🔵 Rare</div>
-                <div class="unassigned-gear-grid" id="gear-grid-rare"></div>
-            </div>
-            <div class="rarity-warehouse-block">
-                <div class="r-block-head epic">🟣 Epic</div>
-                <div class="unassigned-gear-grid" id="gear-grid-epic"></div>
-            </div>
-            <div class="rarity-warehouse-block">
-                <div class="r-block-head legendary">🟡 Legendary</div>
-                <div class="unassigned-gear-grid" id="gear-grid-legendary"></div>
-            </div>
-            <div class="rarity-warehouse-block">
-                <div class="r-block-head mythic" style="color: #ff3366;">👑 Mythic</div>
-                <div class="unassigned-gear-grid" id="gear-grid-mythic"></div>
-            </div>
-        </div>
-    </div>
-
-    <div class="inventory-section">
-        <div class="section-title flex-title">
-            <span data-i18n="inv_title">Ваш Боевой Отряд Тян</span>
-            <span class="subtitle-notice" data-i18n="inv_subtitle">Прямой выкуп дубликатов доступен за Жетоны!</span>
-        </div>
-        <button class="btn-equip-recommended-all" onclick="equipRecommendedGearAll()" data-i18n="btn_equip_all">🎯 Экипировать всем лучшее доступное снаряжение</button>
-        <div class="grid-container" id="inventory-grid"></div>
     </div>
 </div>
-
 <div class="modal-overlay" id="gacha-modal">
     <div class="modal-content">
         <h2 class="modal-results-title" id="modal-title">Результаты Призыва</h2>
-        <div class="gacha-results" id="modal-results-grid"></div>
+        <button id="spotlight" onclick="endReveal()" hidden>
+            <span id="summon-rank"></span>
+            <span class="halo"><img id="summon-image" alt=""></span>
+            <strong id="summon-name"></strong>
+            <span id="summon-detail"></span>
+            <small data-word="continue"></small>
+        </button>
+        <canvas id="summon-fx"></canvas><div class="gacha-results" id="modal-results-grid"></div>
         <button class="btn-close-modal" onclick="closeModal()" data-i18n="btn_accept">Принять</button>
     </div>
 </div>
@@ -267,9 +319,13 @@
 
 <div id="settings-modal" class="modal-overlay">
     <div class="modal-content settings-modal-content">
-        <button class="btn-settings-close" onclick="toggleSettings()" aria-label="Close">×</button>
+        <button class="btn-settings-close" onclick="toggleSettings()" data-i18n-aria-label="btn_close" aria-label="Закрыть">×</button>
         <h2 class="modal-results-title" data-i18n="settings_title">⚙️ Настройки</h2>
         <div class="settings-body">
+            <label class="option"><span data-word="sound"></span><input type="checkbox" id="sound" onchange="setOption(this)"></label>
+            <label class="option"><span data-word="sellExtra"></span><input type="checkbox" id="sellExtra" onchange="setOption(this)"></label>
+            <label class="option"><span data-word="low"></span><input type="checkbox" id="low" onchange="setOption(this)"></label>
+            <label class="option"><span data-word="auto"></span><input type="checkbox" id="auto" onchange="setOption(this)"></label>
             <div class="settings-row">
                 <div class="settings-row-title" data-i18n="settings_lang_title">Язык / Language</div>
                 <div class="settings-row-desc" data-i18n="settings_lang_desc">Переключить язык интерфейса игры.</div>
@@ -286,6 +342,21 @@
                 <button class="btn-settings-tutorial" onclick="toggleSettings(); showOnboarding();" data-i18n="settings_tutorial_btn">📖 Показать обучение</button>
             </div>
         </div>
+    </div>
+</div>
+
+<div id="daily-modal" class="modal-overlay daily-overlay" role="dialog" aria-modal="true" aria-labelledby="daily-title">
+    <div class="modal-content daily-modal-content">
+        <button class="btn-settings-close" onclick="closeDailyRewards()" data-i18n-aria-label="btn_close" aria-label="Закрыть">×</button>
+        <div class="daily-emblem"><img src="assets/daily/gift.svg" alt="" aria-hidden="true"></div>
+        <h2 id="daily-title" data-i18n="daily_title">Дары семи дней</h2>
+        <p class="daily-subtitle" id="daily-subtitle"></p>
+        <div class="daily-carousel">
+            <button class="daily-scroll-button daily-scroll-prev" onclick="scrollDailyRewards(-1)" data-i18n-aria-label="daily_prev" aria-label="Назад"></button>
+            <div class="daily-rewards-grid" id="daily-rewards-grid" tabindex="0" onpointerdown="cancelDailySweep()" onwheel="cancelDailySweep()"></div>
+            <button class="daily-scroll-button daily-scroll-next" onclick="scrollDailyRewards(1)" data-i18n-aria-label="daily_next" aria-label="Вперёд"></button>
+        </div>
+        <p class="daily-scroll-hint" data-i18n="daily_scroll_hint">Листайте, чтобы увидеть все семь наград</p>
     </div>
 </div>
 
@@ -311,6 +382,11 @@
 </div>
 
 <script src="platform-bridge.js"></script>
+<script src="effects.js"></script>
+<script src="arena.js"></script>
+<script src="expeditions.js"></script>
+<script src="journal.js"></script>
+<script src="tactics.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
