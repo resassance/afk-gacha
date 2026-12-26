@@ -5,8 +5,8 @@ const gameStorage = {
         catch { storageAvailable = false; return null; }
     },
     setItem(key, data) {
-        try { localStorage.setItem(key, data); }
-        catch { storageAvailable = false; }
+        try { localStorage.setItem(key, data); return true; }
+        catch { storageAvailable = false; return false; }
     },
     removeItem(key) {
         try { localStorage.removeItem(key); }
@@ -42,7 +42,7 @@ const I18N = {
         reforge_c: "3 обычные", reforge_r: "3 редкие", reforge_e: "3 эпические",
         reforge_ad_btn: "Бонусная перековка (реклама)",
         warehouse_free: "Свободные реликвии",
-        inv_title: "Ваш Боевой Отряд", inv_subtitle: "Откройте карточку, чтобы выбрать реликвию.",
+        inv_title: "Все героини", inv_subtitle: "Откройте карточку, чтобы выбрать реликвию.",
         btn_equip_all: "Экипировать весь отряд",
         btn_accept: "Принять",
         overflow_title: "Склад заполнен",
@@ -58,7 +58,7 @@ const I18N = {
         ad_freeze_title: "Показ рекламы...", ad_freeze_sub: "Игра возобновится сразу после закрытия рекламного блока",
         ad_warning_title: "Реклама через: {n}",
         gold_per_sec: "сек", stage_word: "ЭТАП", rest_word: "ОТДЫХ",
-        gacha_result_title: "Призыв воительниц (x{n})", forge_result_title: "Кузня: Выковано реликвий (x{n})",
+        gacha_result_title: "Призыв · ×{n}", forge_result_title: "Кузня · ×{n}",
         no_gear_empty: "Пусто", none_gear_option: "Без реликвии",
         btn_ability_ready: "Использовать способность", btn_ability_cd: "Перезарядка: {n}с",
         btn_ability_ad_now: "Активировать сейчас (реклама)",
@@ -173,7 +173,7 @@ const I18N = {
         reforge_c: "Combine 3x Common", reforge_r: "Combine 3x Rare", reforge_e: "Combine 3x Epic",
         reforge_ad_btn: "Bonus reforge (ad)",
         warehouse_free: "Stored relics",
-        inv_title: "Your Heroine Squad", inv_subtitle: "Expand a card to equip a relic.",
+        inv_title: "All heroes", inv_subtitle: "Expand a card to equip a relic.",
         btn_equip_all: "Equip entire party",
         btn_accept: "Accept",
         overflow_title: "Armory is full!",
@@ -189,7 +189,7 @@ const I18N = {
         ad_freeze_title: "Showing ad...", ad_freeze_sub: "The game will resume right after the ad closes",
         ad_warning_title: "Ad in: {n}",
         gold_per_sec: "sec", stage_word: "STAGE", rest_word: "REST",
-        gacha_result_title: "Summon results (x{n})", forge_result_title: "Forge: Relics crafted (x{n})",
+        gacha_result_title: "Summons · ×{n}", forge_result_title: "Forge · ×{n}",
         no_gear_empty: "Empty", none_gear_option: "No relic",
         btn_ability_ready: "Use ability", btn_ability_cd: "Cooldown: {n}s",
         btn_ability_ad_now: "Activate now (ad)",
@@ -523,18 +523,6 @@ function buildCharPortraitHTML(char, sizeClass) {
     `;
 }
 
-function buildCharPortraitSquareHTML(char) {
-    const initial = getPortraitInitial(localizedName(char));
-    return `
-        <div class="char-portrait-square">
-            <div class="portrait-fallback">${initial}</div>
-            <img class="portrait-img" src="assets/characters/${char.id}.png" alt=""
-                 onload="this.previousElementSibling.style.display='none';"
-                 onerror="this.style.display='none';">
-        </div>
-    `;
-}
-
 function buildCharCardHTML(char, currentCharAtk, currentCharHp, currentCharGold, passiveHTML, isMax, countText) {
     const starsStr = char.stars === 6 ? icon("crown") : "★".repeat(char.stars);
     const portraitInitial = getPortraitInitial(localizedName(char));
@@ -584,7 +572,7 @@ function buildCharCardHTML(char, currentCharAtk, currentCharHp, currentCharGold,
                  onload="this.previousElementSibling.style.display='none';"
                  onerror="this.style.display='none';">
             <div class="char-portrait-namebar">
-                <div class="char-portrait-name">${localizedName(char)}</div>
+                <div class="char-portrait-name"><span class="hero-element" style="color:${schoolOf(char).color}">${icon(schoolOf(char).id)} ${tr(schoolOf(char).name)}</span>${localizedName(char)}</div>
                 <button class="char-expand-btn" onclick="toggleCharExpand('${char.id}')" title="${currentLang === 'en' ? 'Details' : 'Подробнее'}">▼</button>
             </div>
         </div>
@@ -831,6 +819,10 @@ function formatTime(seconds) {
 }
 
 let resettingProgress = false;
+const SAVE_KEY = 'waifu_idle_save_v2';
+const BACKUP_KEY = SAVE_KEY + '_backup';
+let lastLocalSave = null;
+let recoveredProgress = false;
 
 function saveGame() {
     if (resettingProgress || !player.journey) return;
@@ -842,25 +834,42 @@ function saveGame() {
         player.pendingDrop = pendingDroppedGear;
         player.savedCampState = campState.isActive ? { timeLeft: campState.timeLeft, hasDroppedGear: campState.hasDroppedGear } : null;
         player.lastActiveAt = Date.now();
-        gameStorage.setItem('waifu_idle_save_v2', JSON.stringify(player));
+        const data = JSON.stringify(player);
+        if (gameStorage.setItem(SAVE_KEY, data)) {
+            gameStorage.setItem(BACKUP_KEY, lastLocalSave || data);
+            lastLocalSave = data;
+        }
         scheduleCloudSave();
     } catch (e) {
         console.error(e);
     }
 }
 
-async function loadGame() {
-    let localSave = null;
+function readLocalSave(data) {
     try {
-        const saved = gameStorage.getItem('waifu_idle_save_v2');
-        if (saved) localSave = JSON.parse(saved);
-    } catch (e) {
-        console.error(e);
+        const save = JSON.parse(data);
+        if (!save || typeof save !== 'object' || Array.isArray(save)) return null;
+        if (!('battleStage' in save || 'ownedCharacters' in save || 'gold' in save)) return null;
+        if (save.ownedCharacters != null && !Array.isArray(save.ownedCharacters)) return null;
+        if (save.gearInventory != null && !Array.isArray(save.gearInventory)) return null;
+        return save;
+    } catch {
+        return null;
     }
+}
+
+async function loadGame() {
+    const saved = gameStorage.getItem(SAVE_KEY);
+    const primary = readLocalSave(saved);
+    const backup = primary ? null : gameStorage.getItem(BACKUP_KEY);
+    const localSave = primary || readLocalSave(backup);
     const cloudSave = Bridge.hasCloudSave() ? await Bridge.loadCloudData() : null;
     const localTime = Number(localSave && localSave.lastActiveAt) || 0;
     const cloudTime = Number(cloudSave && cloudSave.lastActiveAt) || 0;
     const parsed = localSave && (!cloudSave || localTime > cloudTime) ? localSave : cloudSave;
+    if (!parsed && (saved !== null || backup !== null)) return false;
+    lastLocalSave = localSave && (primary ? saved : backup);
+    recoveredProgress = !primary && !!localSave && parsed === localSave;
 
     if (parsed) {
         player = Object.assign({}, player, parsed);
@@ -894,6 +903,7 @@ async function loadGame() {
     if (player.squadCurrentHp === undefined || player.squadCurrentHp <= 0 || isNaN(player.squadCurrentHp)) {
         player.squadCurrentHp = maxHp;
     }
+    return true;
 }
 
 function collectOfflineIncome() {
@@ -1749,7 +1759,8 @@ async function resetProgress() {
     resettingProgress = true;
     clearTimeout(cloudSaveTimer);
 
-    gameStorage.removeItem('waifu_idle_save_v2');
+    gameStorage.removeItem(SAVE_KEY);
+    gameStorage.removeItem(BACKUP_KEY);
     gameStorage.removeItem('waifu_idle_onboarding_seen');
 
     let reloaded = false;
@@ -2413,35 +2424,27 @@ function showGachaModal(items, type) {
 
     items.forEach((item, index) => {
         const el = document.createElement('div');
-        if (type === "char") {
-            el.className = 'char-card';
-            el.style.setProperty('--rarity-color', rarityColors[item.stars]);
-            let starsStr = item.stars === 6 ? (currentLang === 'en' ? "MYTHIC" : "МИФИК") : "★".repeat(item.stars);
-            el.innerHTML = `
-                ${item.stars===5 ? face(item) : buildCharPortraitSquareHTML(item)}
-                <div class="char-stars" style="color:${rarityColors[item.stars]}">${starsStr}</div>
-                <div class="char-name" style="white-space:normal;">${localizedName(item)}</div>
-            `;
-        } else {
-            el.className = 'gear-card-anim';
-            el.style.setProperty('--rarity-color', rarityColors[item.rarity]);
-            el.innerHTML = `
-                ${buildGearPortraitHTML(item, 'gear-portrait-lg')}
-                <div class="gear-title-anim">${localizedName(item)}</div>
-                <div class="gear-bonus-anim">+${item.bonus.toFixed(2)} ${getGearLabel(item.type)}</div>
-            `;
-        }
-        if (item.result) {
-            const tag = document.createElement('small');
-            tag.className = 'result-' + item.result;
-            tag.textContent = resultLabel(item);
-            el.appendChild(tag);
-        }
+        const hero=type==='char';
+        const color=rarityColors[hero?item.stars:item.rarity];
+        const name=localizedName(item);
+        const school=hero?schoolOf(item):null;
+        const badge=hero?'★'.repeat(item.stars):tierLabel(item.rarity);
+        const prize=hero?item.stars===5?face(item):miniHero(item):buildGearPortraitHTML(item,'gear-portrait-lg');
+        const status=hero?resultLabel(item):'+'+item.bonus.toFixed(2)+' '+getGearLabel(item.type);
+        el.className=hero?'char-card':'gear-card-anim';
+        el.style.setProperty('--rarity-color',color);
+        el.title=name+' · '+status;
+        el.innerHTML=`
+            <div class="loot-art">${prize}${hero?icon(school.id):''}</div>
+            <div class="char-stars">${badge}</div>
+            <div class="char-name">${name}</div>
+            <small class="result-${item.result||'relic'}">${status}</small>`;
         el.style.animationDelay = Math.min(index, 12) * 65 + 'ms';
         if (item.stars >= 4 || ['legendary','mythic'].includes(item.rarity)) el.classList.add('radiant');
         grid.appendChild(el);
     });
     modal.classList.toggle('solitary',items.length===1);
+    grid.classList.toggle('troupe',type==='char' && items.length>1);
     grid.scrollTop = 0;
     revealSummons(items);
 }
@@ -2459,7 +2462,7 @@ function closeModal() {
 }
 
 setInterval(() => {
-    if (!gameBooted || paused || byId('onboarding-modal').style.display==='flex' || ['expeditions','armory','forge','odds','guild'].includes(currentHall) || document.visibilityState === 'hidden' || isAdFreeze || isSdkPaused) return;
+    if (!gameBooted || paused || byId('onboarding-modal').style.display==='flex' || ['expeditions','armory','forge','odds','guild','heroes'].includes(currentHall) || document.visibilityState === 'hidden' || isAdFreeze || isSdkPaused) return;
     if (pendingDroppedGear !== null || document.getElementById('overflow-modal').style.display === 'flex') {
         return; 
     }
@@ -2945,12 +2948,74 @@ function waitForNextPaint() {
     });
 }
 
+const assetCache=new Map();
+
+async function preloadAssets(){
+    const world=[
+        'aegis.png','buckler.png','crest.png','gilded.png','sigils.png','icon-192.png','icon-512.png',
+        'anvil.webp','artifacts.webp','buildings.webp','cavern.webp','expeditions.webp','guardians.webp',
+        'guild.webp','shrine.webp','stars.webp','vale.webp','wish.webp'
+    ];
+    const paths=[
+        ...world.map(name=>'world/'+name),
+        ...Object.keys(CHARACTER_BY_ID).map(id=>'characters/'+id+'.png'),
+        ...Object.values(GEAR_POOLS).flat().map(g=>'gears/'+g.id+'.png'),
+        ...MONSTER_TYPE_IDS.flatMap(id=>['mobs/'+id+'.png','mobs/'+id+BOSS_SPRITE_SUFFIX+'.png']),
+        'mobs/camp.png'
+    ];
+    const jobs=paths.map(path=>{
+        const img=new Image();
+        assetCache.set(path,img);
+        img.src='assets/'+path;
+        return img.decode();
+    });
+    jobs.push(document.fonts.load('700 16px ArenaPixel','Арена 123'));
+    for(const sound of Object.values(sounds)){
+        sound.preload='auto';
+        jobs.push(new Promise((resolve,reject)=>{
+            if(sound.readyState>=2)return resolve();
+            if(sound.error)return reject(sound.error);
+            sound.addEventListener('loadeddata',resolve,{once:true});
+            sound.addEventListener('error',reject,{once:true});
+        }));
+    }
+    const label=byId('arrival-label'), count=byId('arrival-count'), fill=byId('arrival-fill');
+    let done=0,failed=0;
+    label.textContent=say('Собираем отряд','Gathering the party');
+    const loading=Promise.all(jobs.map(async job=>{
+        try{await job}catch{failed++}
+        const pct=Math.floor(++done/jobs.length*100);
+        count.textContent=pct+'%';
+        fill.style.width=pct+'%';
+    }));
+    let timer;
+    await Promise.race([loading,new Promise(resolve=>timer=setTimeout(resolve,12000))]);
+    clearTimeout(timer);
+    if(failed || done<jobs.length)console.warn('Assets unavailable:',failed+jobs.length-done);
+    label.textContent=say('Входим на арену','Entering the arena');
+}
+
 async function bootGame() {
+    const assets=preloadAssets();
     await initPlatformSDK();
     applyStaticTranslations();
     Bridge.notifyLoadingStart();
 
-    await loadGame();
+    const [loaded] = await Promise.all([loadGame(),assets]);
+    if (!loaded) {
+        byId('arrival-count').hidden = true;
+        byId('arrival-label').textContent = say('Сохранение повреждено. Нет исправной копии.', 'Save damaged. No usable backup found.');
+        const reset = byId('arrival').querySelector('button');
+        reset.textContent = say('Стереть прогресс и начать заново', 'Erase progress and start over');
+        reset.onclick = () => {
+            if (!window.confirm(t('confirm_reset2'))) return;
+            gameStorage.removeItem(SAVE_KEY);
+            gameStorage.removeItem(BACKUP_KEY);
+            location.reload();
+        };
+        reset.hidden = false;
+        return;
+    }
     prepareAdventure();
     if (player.pendingDrop) {
         pendingDroppedGear = player.pendingDrop;
@@ -2975,11 +3040,12 @@ async function bootGame() {
     applyStaticTranslations();
     updateUI();
     saveGame();
-    gameBooted = true;
-
-    // Показываем игру только когда она уже полностью готова к показу —
-    // никакого "пустого" кадра между hidden и заполненным состоянием.
     document.body.style.visibility = 'visible';
+    if(!player.settings.low){
+        await byId('arrival').animate([{opacity:1},{opacity:1,offset:.56},{opacity:0}],{duration:660}).finished;
+    }
+    byId('arrival').remove();
+    gameBooted = true;
 
     Bridge.notifyLoadingStop();
     Bridge.notifyGameplayStart();
@@ -2990,6 +3056,7 @@ async function bootGame() {
     Bridge.notifyGameReady();
 
 
+    if (recoveredProgress) showToast(say('Прогресс восстановлен из резервной копии', 'Progress restored from backup'));
     showOfflineReport();
     maybeOpenDailyRewards();
 }
@@ -3001,9 +3068,9 @@ const ONBOARDING_SLIDES = [
         ['Если проиграли, отряд отступит на этап. Попробуйте сменить капитана или переставить героинь.','Defeat costs one stage. Try switching captains or moving heroes between slots.']
     ]],
     ['heroes','heroes','vale',['Расстановка героинь','Party formation'],[
-        ['В меню «Героини» выберите место и замену. Ячейки 1–2 дают героине +45% HP, ячейки 3–5 дают +30% атаки.','In Heroes, select a slot and a replacement. Slots 1–2 give that hero +45% HP. Slots 3–5 give +30% ATK.'],
+        ['В «Героинях» выберите номер, затем героиню из резерва или «Поменять с». Ячейки 1–2 дают героине +45% HP, ячейки 3–5 дают +30% атаки.','In Heroes, select a slot and a replacement. Slots 1–2 give that hero +45% HP. Slots 3–5 give +30% ATK.'],
         ['Три героини одной стихии дают отряду +25% атаки. Четыре разные стихии дают +30% HP.','Three heroes of one element grant +25% party ATK. Four different elements grant +30% party HP.'],
-        ['В бой выходят до пяти героинь. Остальные продолжают добывать монеты в резерве.','Up to five heroes fight. Reserves keep earning coins.']
+        ['Выберите место и нажмите «Назначить капитаном». У каждой богини особое умение капитана. В резерве героини добывают монеты.','Select a slot and tap Set as captain. Each goddess has a unique captain skill. Reserves earn coins.']
     ]],
     ['battle','shield','shrine',['Капитан и щит','Captain and Guard'],[
         ['Нажмите на портрет под ареной. Если стихия капитана совпадает со значком у имени врага, отряд наносит на 30% больше урона.','Tap a portrait below the arena. Match the captain’s element to the icon beside the enemy name for 30% more party damage.'],
@@ -3011,7 +3078,7 @@ const ONBOARDING_SLIDES = [
         ['Нажмите «Щит» при предупреждении. Следующие два удара слабее на 90%. Блок мощного удара считается парированием.','Use Guard when the warning appears. The next two hits deal 90% less damage. Blocking a heavy hit counts as a parry.']
     ]],
     ['odds','star','wish',['Призыв и гарант','Summons and guarantees'],[
-        ['Первые 10 платных призывов стоят по 100 монет, дальше по 2 000. Нажмите на портрет на баннере и выберите цель.','The first 10 paid summons cost 100 coins each, then 2,000 each. Tap the banner portrait to choose a target.'],
+        ['Стартовые 10 призывов стоят по 100 монет. Затем каждый день 10 по 2 000, ещё 10 по 3 000, остальные по 5 000. Нажмите на портрет баннера, чтобы выбрать цель.','After 10 starter summons at 100 coins each, daily prices are 2,000 for each of the first 10, 3,000 for each of the next 10, then 5,000. Tap the banner portrait to choose a target.'],
         ['За 60 призывов гарантирована хотя бы одна героиня 5★. Получение любой 5★ обнуляет счётчик.','You get at least one 5★ in 60 summons. Any 5★ resets the counter.'],
         ['Шанс получить выбранную героиню при выпадении 5★ равен 50%. Если выпала другая, следующая 5★ точно будет целью.','A 5★ has a 50% chance to be your target. If you miss, the next 5★ is guaranteed to be your target.']
     ]],
@@ -3026,7 +3093,7 @@ const ONBOARDING_SLIDES = [
         ['Соберите 2 или 4 одинаковые руны на героинях в бою. Пламя усиливает умения, Иней лечит при парировании, Искра ускоряет заряд.','Equip 2 or 4 matching runes on active heroes. Blaze boosts skills, Rime heals on parries and Spark adds energy.']
     ]],
     ['treasures','gem','cavern',['Артефакты и тренировки','Artifacts and training'],[
-        ['В Гробнице солнца победите на трёх волнах. Вы получите случайный новый артефакт с доступной глубины. Если все найдены, получите осколки.','Clear three waves in the Solar Tomb for a random new artifact from that depth’s pool. Once you own them all, you earn extra shards.'],
+        ['Пройдите три волны в Гробнице солнца. Вы получите случайный новый артефакт с доступной глубины. Если все найдены, получите осколки.','Clear three waves in the Solar Tomb for a random new artifact from that depth’s pool. Once you own them all, you earn extra shards.'],
         ['Наденьте до двух артефактов на отряд. В запасе они не дают бонусов. Смена бесплатна.','Equip up to two party artifacts. Stored artifacts grant no bonus. Swapping is free.'],
         ['Монеты и осколки повышают уровень артефакта до 10. Тренировки за монеты усиливают весь отряд навсегда.','Spend coins and shards to upgrade artifacts up to level 10. Training costs coins and permanently boosts the whole party.']
     ]],
@@ -3047,7 +3114,7 @@ const ONBOARDING_SLIDES = [
     ]],
     ['quests','chest','guild',['Задания и достижения','Quests and achievements'],[
         ['Во вкладке «Задания» нажмите на узел главы, чтобы посмотреть цель и награду. Заберите награду текущей цели для перехода дальше.','Tap a chapter node in Quests to preview its goal and reward. Claim the current reward to advance.'],
-        ['Заберите три ежедневные награды до полуночи, чтобы открыть общий сундук.','Claim all three daily rewards before midnight to unlock the bonus chest.'],
+        ['Три награды дня открывают сундук. В «Летописи» копите дни с заданиями и победами. Награда — билеты на выбор 4★. Пропуски ничего не отнимают.','Three daily rewards unlock the chest. Chronicle counts separate days of quests and victories. Earn 4★ choice tickets, even if you skip days.'],
         ['Готовые достижения идут первыми. Нажмите на ступень, чтобы посмотреть требования, или заберите все доступные награды сразу.','Ready achievements appear first. Tap a tier for requirements or claim all available rewards together.']
     ]],
     ['goddess','crown','wish',['Встреча с богиней','Meeting a goddess'],[
@@ -3124,6 +3191,11 @@ function clearSummonHighlight() {
     if (section) section.classList.remove('summon-highlight');
 }
 
-setTimeout(() => { document.body.style.visibility = 'visible'; }, 4000);
-
-bootGame();
+bootGame().catch(error=>{
+    console.error(error);
+    if(!byId('arrival'))return;
+    byId('arrival-label').textContent=say('Не удалось открыть игру','Game failed to load');
+    const retry=byId('arrival').querySelector('button');
+    retry.textContent=say('Повторить','Retry');
+    retry.hidden=false;
+});

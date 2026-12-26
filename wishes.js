@@ -1,4 +1,4 @@
-const WISH_PRICE = 2000;
+const WISH_PRICES = [2000,3000,5000];
 const MAX_PULLS_PER_ACTION = 30;
 const fragmentGoals = {3:3, 4:5};
 const sky = () => player.wishes;
@@ -10,7 +10,7 @@ const miniHero = hero => '<img class="tiny-hero" src="assets/characters/'+hero.i
 let wishTab='focus';
 
 Object.assign(words,{
-    focus:['Путь звезды','Star path'], pieces:['Фрагменты','Fragments'], history:['История','History'],
+    tickets:['Билеты','Tickets'], focus:['Путь звезды','Star path'], pieces:['Фрагменты','Fragments'], history:['История','History'],
     fragment:['Фрагмент','Fragment'], fused:['Собрана','Assembled'], comet:['Комета','Comet'],
     focused:['Цель призыва','Summon target'], secured:['Следующая 5★ — цель','Next 5★ on target'],
     chooseStar:['Выбрать цель','Select target']
@@ -18,21 +18,47 @@ Object.assign(words,{
 
 function initWishes(){
     player.wishes={
-        target:'freya', secured:false, rare:0, pieces:{}, log:[], comets:0,
+        target:'freya', secured:false, rare:0, pieces:{}, log:[], comets:0, tickets:0,
+        priceDay:dayOrdinal(localDayKey()), todayPaid:0,
         starter:player.journey.pulls>=10, paid:player.journey.pulls,
         ...player.wishes
     };
     if(featuredHero()?.stars!==5)sky().target='freya';
 }
 
-function wishCost(n){
-    const cheap=Math.min(n,Math.max(0,10-sky().paid));
-    return cheap*100+(n-cheap)*WISH_PRICE;
+function wishPrices(){
+    const state=sky(), today=dayOrdinal(localDayKey());
+    if(state.priceDay<today){
+        state.priceDay=today;
+        state.todayPaid=0;
+    }
+    return [
+        [Math.max(0,10-state.paid),100],
+        [Math.max(0,10-state.todayPaid),WISH_PRICES[0]],
+        [Math.max(0,20-Math.max(10,state.todayPaid)),WISH_PRICES[1]],
+        [Infinity,WISH_PRICES[2]]
+    ];
+}
+function wishCost(n,prices=wishPrices()){
+    let total=0;
+    for(const [left,price] of prices){
+        const count=Math.min(left,n);
+        total+=price*count;
+        n-=count;
+        if(!n)break;
+    }
+    return total;
 }
 
-function maxWishes(){
-    const cheap=Math.min(Math.floor(player.gold/100),Math.max(0,10-sky().paid));
-    return Math.min(MAX_PULLS_PER_ACTION,cheap+Math.floor((player.gold-cheap*100)/WISH_PRICE));
+function maxWishes(prices=wishPrices()){
+    let budget=player.gold, quantity=0;
+    for(const [left,price] of prices){
+        const n=Math.min(left,Math.floor(budget/price));
+        quantity+=n;
+        budget-=price*n;
+        if(n<left || quantity>=MAX_PULLS_PER_ACTION)break;
+    }
+    return Math.min(MAX_PULLS_PER_ACTION,quantity);
 }
 
 function nextRates(){
@@ -107,6 +133,7 @@ function handlePulls(amount){
         showToast(t('toast_not_enough_gold'),'#ff858b');
         return;
     }
+    sky().todayPaid+=Math.max(0,n-Math.max(0,10-sky().paid));
     sky().paid+=n;
     grantPulls(n,false);
 }
@@ -126,11 +153,9 @@ function finishRecruit(items,ratio,rewarded,title,gained=0){
     byId('modal-title').textContent=title;
     lastGachaWasRewarded=rewarded;
     showGachaModal(items,'char');
-    byId('wish-recap').textContent=[
-        gained?'✦ +'+gained+' · '+word('comet'):'',
-        word('guarantee')+'  '+player.pity+'/'+PITY_LIMIT,
-        sky().secured?word('secured'):''
-    ].filter(Boolean).join('   ·   ');
+    byId('wish-recap').innerHTML=`<div class="recap-line">
+        ${gained?comets('+'+gained):''}<span>${icon('star')} ${word('guarantee')} · ${player.pity}/${PITY_LIMIT}</span>
+        ${sky().secured?'<b>'+word('secured')+'</b>':''}</div>${progressBar(player.pity,PITY_LIMIT)}`;
     const fresh=items.find(h=>h.result==='new');
     if(fresh){
         const link=document.createElement('button');
@@ -177,19 +202,21 @@ function changeTarget(id){
 }
 
 function wishHud(){
+    const prices=wishPrices();
     for(const [key,n] of [['ten',10],['single',1]]){
-        const cost=wishCost(n);
+        const cost=wishCost(n,prices);
         byId(key).disabled=player.gold<cost;
         byId(key+'-cost').textContent=cost.toLocaleString(currentLang);
     }
-    byId('price-tip').textContent=sky().paid<10
-        ? say('По 100 монет осталось ','100 coins each · remaining ')+(10-sky().paid)+say(' · затем 2 000',' · then 2,000')
-        : '';
-    const max=maxWishes();
+    const [left,cost]=prices.find(([n])=>n>0);
+    byId('price-tip').textContent=Number.isFinite(left)
+        ? say('По ','At ')+cost.toLocaleString(currentLang)+say(' монет осталось ',' coins · remaining ')+left
+        : say('Завтра снова по 2 000','Back to 2,000 tomorrow');
+    const max=maxWishes(prices);
     byId('btn-summon-max').disabled=!max;
     byId('btn-summon-max').textContent=max
-        ? say('МАКС ×','MAX ×')+max+' · '+wishCost(max).toLocaleString(currentLang)
-        : say('До призыва ещё ','Next summon in ')+Math.ceil(wishCost(1)-player.gold).toLocaleString(currentLang)+say(' монет',' coins');
+        ? say('МАКС ×','MAX ×')+max+' · '+wishCost(max,prices).toLocaleString(currentLang)
+        : say('До призыва ещё ','Next summon in ')+Math.ceil(wishCost(1,prices)-player.gold).toLocaleString(currentLang)+say(' монет',' coins');
     const target=featuredHero(), chip=byId('star-path');
     const key=[currentLang,target.id,sky().secured,sky().comets].join();
     if(chip.dataset.key!==key){
@@ -206,10 +233,10 @@ function openWishes(tab='focus'){
 }
 
 function drawWishes(){
-    const tabs=['focus','pieces','odds','history'];
+    const tabs=['focus','pieces','odds','history','tickets'];
     byId('hall-name').textContent=word('wish');
-    byId('odds').innerHTML='<div class="steps wish-nav">'+tabs.map(k=>button(word(k),"openWishes('"+k+"')",false,k===wishTab?'selected':'')).join('')+'</div>'+
-        ({focus:targetView,pieces:fragmentView,odds:rateView,history:historyView})[wishTab]();
+    byId('odds').innerHTML='<div class="steps wish-nav">'+tabs.map(k=>button(word(k)+(k==='tickets'?' · '+sky().tickets:''),"openWishes('"+k+"')",false,k===wishTab?'selected':'')).join('')+'</div>'+
+        ({focus:targetView,pieces:fragmentView,odds:rateView,history:historyView,tickets:ticketView})[wishTab]();
 }
 
 function targetView(){
@@ -244,7 +271,32 @@ function rateView(){
         <p>${word('oddsNote')}</p>
         <p>${say('Базовый шанс 5★ — 0,6%. С 46-й попытки он растёт на 2 процентных пункта за призыв. Раз в 12 попыток гарантирована награда 4★ или выше.','Base 5★ chance is 0.6%. Starting at pull 46 it increases by 2 percentage points per pull. A 4★ or higher reward is guaranteed within 12 pulls.')}</p>
         <p>${say('Награды 3★ и 4★ дают фрагмент в 80% случаев и целую героиню в 20%. В первой десятке гарантирована целая героиня 3★ или выше. Героини 1★, 2★ и 5★ всегда выпадают целиком.','3★ and 4★ rewards are 80% fragment, 20% full hero. The first ten pulls include a full 3★ or better. 1★, 2★ and 5★ always come whole.')}</p>
-        <p>${say('Первые 10 призывов за монеты стоят по 100 монет, затем по 2 000. Копии сверх десятой дают жетоны.','First 10 coin summons cost 100 each, then 2,000 each. Copies beyond ten give tokens.')}</p>`;
+        <p>${say('Первые 10 призывов за монеты за всю игру стоят по 100. После них каждый день первые 10 — по 2 000, ещё 10 — по 3 000, остальные — по 5 000. Цена обновляется в полночь. Гарант сохраняется.','Your first 10 coin summons ever cost 100 each. After that, each day the first 10 cost 2,000 each, the next 10 cost 3,000, then 5,000 each. Prices reset at midnight. Guarantees carry over.')}</p>`;
+}
+
+function useTicket(id){
+    const hero=CHARACTER_BY_ID[id];
+    if(!sky().tickets || hero?.stars!==4 || ownedHero(id)?.count>=10)return;
+    const ratio=player.squadCurrentHp/calculateTotalHp();
+    sky().tickets--;
+    const item=recruit(hero);
+    drawWishes();
+    finishRecruit([item],ratio,true,word('ticket'));
+}
+
+function ticketView(){
+    const cards=CHARACTER_DATABASE[4].map(h=>{
+        const s=spellOf(h), copies=ownedHero(h.id)?.count||0;
+        return `<article class="ticket-card" style="--school:${s.color}">
+            ${miniHero(h)}<div><strong>${localizedName(h)}</strong><b>${icon(s.id)} ${tr(s.name)} · ${copies}/10</b></div>
+            <small>${tr(s.skill)} · ${tr(s.note)}</small>
+            ${button(copies>=10?'MAX':say('Выбрать за 1 билет','Choose for 1 ticket'),"useTicket('"+h.id+"')",!sky().tickets||copies>=10,'go')}
+        </article>`;
+    }).join('');
+    return `<div class="path-title"><b>${word('ticket')}</b><strong>×${sky().tickets}</strong></div>
+        <p>${say('За главу Летописи вы получаете билеты на целую героиню 4★ или её копию. Выбор не тратит фрагменты и не меняет счётчики призыва.','Earn tickets in the Chronicle. Choose a full 4★ hero or a copy without spending fragments or changing summon counters.')}</p>
+        ${button(icon('book')+word('chronicle')+' ›',"showAtlas('quests');switchJournal(true)")}
+        <div class="ticket-list">${cards}</div>`;
 }
 
 function historyView(){

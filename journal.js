@@ -6,6 +6,74 @@ const story = [
 ];
 const contracts=[['kills',15],['skills',5],['won',3],['bosses',4],['pulls',15],['raids',1]];
 const dailyPool=[['kills',10],['pulls',5],['skills',3],['won',2],['raids',1],['bosses',2]];
+Object.assign(words,{
+    chronicle:['Летопись','Chronicle'],
+    dutyDays:['Дней с наградой за ежедневное задание','Days claiming a daily quest'],
+    delveDays:['Дней с победой в данже','Days clearing a dungeon'],
+    raidDays:['Дней с завершённым рейдом','Days finishing a raid'],
+    trialDays:['Дней с победой в испытании','Days winning a trial'],
+    ticket:['Звёздный билет','Star ticket']
+});
+const chronicles=[
+    [['Клятва у костра','Campfire oath'],{dutyDays:7,delveDays:3},1],
+    [['Следопыты','Pathfinders'],{dutyDays:14,delveDays:7,raidDays:2},1],
+    [['Драконья луна','Dragon moon'],{dutyDays:30,raidDays:8,delveDays:14},2],
+    [['Печати глубин','Seals of the deep'],{dutyDays:60,delveDays:30,trialDays:5},2],
+    [['Три луны','Three moons'],{dutyDays:90,raidDays:30,trialDays:12},3],
+    [['Легенда арены','Arena legend'],{dutyDays:180,delveDays:100,raidDays:60,trialDays:30},4]
+];
+let showChronicle=false;
+function recordDay(key){
+    const log=atlas().chronicle;
+    const today=dayOrdinal(localDayKey());
+    if(log.last[key]>=today)return;
+    log.counts[key]=(log.counts[key]||0)+1;
+    log.last[key]=today;
+}
+function chronicleReady(){
+    const chapter=chronicles[atlas().chronicle.chapter];
+    return !!chapter && Object.entries(chapter[1]).every(([key,target])=>tally(key)>=target);
+}
+function claimChronicle(index){
+    const log=atlas().chronicle;
+    if(index!==log.chapter || !chronicleReady())return;
+    const tickets=chronicles[index][2];
+    sky().tickets+=tickets;
+    guild().marks+=20*tickets;
+    addDust(12*tickets);
+    log.chapter++;
+    refreshAtlas(true);
+    showToast(word('ticket')+' ×'+tickets,'#ffda8c');
+    celebrate('#ffce5a');
+}
+function switchJournal(chronicle){
+    showChronicle=chronicle;
+    drawAtlas();
+    byId('hall-content').scrollTop=0;
+    turnPage(byId('expeditions'));
+}
+function chroniclePage(){
+    const log=atlas().chronicle;
+    const items=chronicles.map(([title,goals,tickets],i)=>{
+        const done=i<log.chapter, current=i===log.chapter;
+        const rows=Object.entries(goals).map(([key,target])=>{
+            const value=tally(key);
+            const noted=log.last[key]===dayOrdinal(localDayKey());
+            return `<div class="long-row"><span>${icon(value>=target?'check':goalIcons[key])} ${word(key)}${noted && current?' · '+say('сегодня ✓','today ✓'):''}</span>
+                <b>${Math.min(value,target)} / ${target}</b>${progressBar(value,target)}</div>`;
+        }).join('');
+        return `<details class="long-quest ${current?'active':''}" ${current?'open':''}>
+            <summary>${icon(done?'check':current?'star':'lock')} ${i+1} · ${tr(title)}<b>${goals.dutyDays} ${say('дн.','days')}</b></summary>
+            ${rows}
+            <div class="long-loot">${word('ticket')} ×${tickets} ${tokens(20*tickets)} ${crystal(12*tickets)}</div>
+            ${current && chronicleReady()?button(word('claim'),'claimChronicle('+i+')',false,'go'):''}
+        </details>`;
+    });
+    return `<section class="long-banner"><h3>${word('chronicle')} · ${log.chapter}/${chronicles.length}</h3>
+        <p>${say('Заберите награду за любое ежедневное задание. Каждый вид цели засчитывается раз в день сразу для всех глав. Пропуски не сбрасывают прогресс.','Claim at least one daily quest reward. Wins and raids also count once per day toward all chapters. Skipping days keeps your progress.')}</p>
+        ${button(word('ticket')+' ×'+sky().tickets+' · '+say('Выбрать 4★','Choose a 4★')+' ›',"openWishes('tickets')")}
+        </section>${items.join('')}`;
+}
 const awards = [
     ['parries','shield',['Стальная стена','Iron wall'],[1,5,15,50,100]],
     ['trialsWon','frost',['Срыв печатей','Seal breaker'],[1,3,7,15,30]],
@@ -20,7 +88,11 @@ const awards = [
     ['upgrades','forge',['Оружейник','Weaponsmith'],[1,5,20,50,100]],
     ['days','leaf',['Добрая привычка','Good habits'],[3,9,21,42,90]],
     ['stars5','star',['Любимица судьбы','Chosen by fate'],[1,3,10,25,50]],
-    ['spent','coin',['Покровитель гильдии','Guild patron'],[500,5000,50000,500000,5000000]]
+    ['spent','coin',['Покровитель гильдии','Guild patron'],[500,5000,50000,500000,5000000]],
+    ['dutyDays','camp',['Хранитель огня','Keeper of the flame'],[7,21,45,90,180]],
+    ['delveDays','map',['Путеводная нить','Guiding thread'],[7,14,30,60,120]],
+    ['raidDays','moon',['Охота на Скарна','Hunting Skarn'],[5,14,28,56,90]],
+    ['trialDays','frost',['Страж печатей','Warden of seals'],[3,7,14,30,60]]
 ];
 const chapters=[['Первый отряд','First party'],['За гранью','Beyond the veil'],['Следы древних','Ancient traces'],['Наследие','Legacy']];
 function tally(key){
@@ -31,7 +103,7 @@ function tally(key){
     if(key==='found')return Object.keys(a.levels).length;
     if(key==='won')return a.reef+a.tomb;
     if(key==='towerWins')return a.tower;
-    return player.journey[key]??a[key]??0;
+    return player.journey[key]??a[key]??a.chronicle.counts[key]??0;
 }
 function newDay(){
     const today=dayOrdinal(localDayKey());
@@ -85,6 +157,7 @@ function claimTask(day,i){
     }else if(i<3 && dailyReady(d.tasks[i])){
         d.tasks[i].claimed=true;
         atlas().days++;
+        recordDay('dutyDays');
         addDust(3);
         player.gold+=200;
     }else return;
@@ -146,7 +219,7 @@ function taskRow(key,value,target,loot,action,done=false){
         ${progressBar(value,target)}<small>${loot}</small></div>${control}</article>`;
 }
 const chapterStarts=[0,7,12,17];
-const goalIcons={pulls:'star',kills:'power',skills:'flame',equip:'shield',bosses:'skull',stages:'map',won:'chest',found:'gift',upgrades:'forge',towerWins:'storm',raids:'moon',shards:'gem',forgeCount:'forge',days:'camp',parries:'shield',trialsWon:'frost'};
+const goalIcons={dutyDays:'camp',delveDays:'map',raidDays:'moon',trialDays:'frost',pulls:'star',kills:'power',skills:'flame',equip:'shield',bosses:'skull',stages:'map',won:'chest',found:'gift',upgrades:'forge',towerWins:'storm',raids:'moon',shards:'gem',forgeCount:'forge',days:'camp',parries:'shield',trialsWon:'frost'};
 let storyPreview=null;
 
 function previewQuest(index){
@@ -156,6 +229,15 @@ function previewQuest(index){
 }
 
 function journalPage(){
+    const d=atlas().daily;
+    const ready=questStatus().ready || d.tasks.some(dailyReady) || dailyBonus(d);
+    const switcher='<div class="steps journal-switch">'+
+        button(say('Главы и день','Story and dailies')+(ready?' ●':''),'switchJournal(false)',false,showChronicle?'':'selected')+
+        button(word('chronicle')+(chronicleReady()?' ●':''),'switchJournal(true)',false,showChronicle?'selected':'')+'</div>';
+    return switcher+(showChronicle?chroniclePage():storyPage());
+}
+
+function storyPage(){
     const n=player.journey.completed;
     const preview=storyPreview??n;
     const chapter=chapterStarts.findLastIndex(start=>preview>=start);
@@ -266,6 +348,6 @@ function renderQuest(){
     byId('quest-loot').innerHTML='+'+q.reward+icon('coin');
     document.querySelector('.quest').classList.toggle('ready',q.ready);
     const d=atlas().daily;
-    byId('journeys-btn').classList.toggle('daily-ready',q.ready||d.tasks.some(dailyReady)||dailyBonus(d)||awards.some(awardReady));
+    byId('journeys-btn').classList.toggle('daily-ready',q.ready||chronicleReady()||d.tasks.some(dailyReady)||dailyBonus(d)||awards.some(awardReady));
     expeditionHud();
 }

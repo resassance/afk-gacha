@@ -22,7 +22,7 @@ const words = {
     stages: ['Пройти этап','Clear stage'], skills: ['Применить умение','Cast a skill'],
     kills: ['Победить врагов','Defeat enemies'], bosses: ['Победить боссов','Defeat bosses'],
     mark: ['Слабость','Weakness'], guide: ['Выберите капитана касанием портрета. Совпадение со слабостью врага усиливает весь отряд на 30%.','Tap a portrait to choose the captain. Match the enemy weakness for 30% more party damage.'],
-    oddsNote: ['Каждый 60-й призыв без 5★ гарантирует героиню 5★. Счётчик обнуляется при выпадении 5★. Выберите цель на баннере. Первые 10 призывов за монеты стоят по 100, следующие — по 2 000.','A 5★ is guaranteed by pull 60. Getting a 5★ resets the counter. Select a banner target. Your first 10 coin summons cost 100 each, then 2,000 each.'],
+    oddsNote: ['Каждый 60-й призыв без 5★ гарантирует героиню 5★. Счётчик обнуляется при выпадении 5★. Выберите цель на баннере. Копии сверх десятой дают жетоны.','A 5★ is guaranteed by pull 60. Getting a 5★ resets the counter. Select a banner target. Extra copies beyond ten give marks.'],
     gains: ['Золото за победу','Victory gold'], choose: ['Назначить капитаном','Set as captain'],
     power: ['Сила отряда','Party power'], income: ['Золото в секунду','Gold per second'],
     damage: ['Урон отряда в секунду','Party damage per second'], opponent: ['Атака противника','Enemy attack'],
@@ -50,6 +50,11 @@ const schools = [
 const affinity = Object.fromEntries(schools.flatMap(s=>s.heroes.split(' ').map(id=>[id,s])));
 const schoolOf = hero => affinity[hero.id] || schools[0];
 const signatureSpells = {
+    mythic_oneclick:{skill:['Разлом','Rift'],note:['Урон ×9. Если у цели осталось до 35% HP, урон ×15.','9× damage, or 15× at 35% enemy HP or less.'],color:'#ef97ff'},
+    mythic_loot:{skill:['Джекпот','Jackpot'],note:['Урон ×7 и возврат 50 энергии. При ударе по слабости возвращает 75.','7× damage and 50 energy back, or 75 on a weakness hit.'],color:'#ffe887'},
+    mythic_autoheal:{skill:['Феникс','Phoenix'],note:['Урон ×8 и лечение 30% HP. При HP отряда до 40% — урон ×12 и лечение 60%.','8× damage and 30% healing. At 40% party HP or less, 12× damage and 60% healing.'],color:'#ff925b'},
+    mythic_shop_bag:{skill:['Призма','Prism'],note:['Лечение 50% HP. Урон ×4 плюс ещё ×1,5 за каждую разную стихию в отряде.','Heal 50% HP. Deal 4× damage plus 1.5× per distinct party element.'],color:'#72ffd2'},
+    mythic_cdr_buff:{skill:['Вечность','Eternity'],note:['Урон ×6, заморозка на 4 хода. Сбрасывает перезарядку щита и возвращает 30 энергии.','6× damage, freeze for 4 turns. Reset Guard cooldown and regain 30 energy.'],color:'#9cf6ff'},
     freya:{skill:['Рассвет','Dawn'], note:['Урон ×5. Парирование даёт 35 энергии','5× damage. Parrying restores 35 energy'],color:'#ffc358'},
     kaneka:{skill:['Казнь','Reap'], note:['Урон ×3, по боссам ×7. Ещё +50% при HP врага ниже 40%','3× damage, 7× vs bosses. +50% below 40% enemy HP'],color:'#e49dff'},
     esdeath:{skill:['Буран','Whiteout'], note:['Урон ×3, заморозка на 4 хода','3× damage, freeze for 4 turns'],color:'#78edff'},
@@ -135,6 +140,7 @@ function dailyAction() {
 }
 
 function openHall(name) {
+    if(name==='heroes' && currentHall!=='heroes')pickedSlot=Math.max(0,player.lineup.indexOf(player.captain));
     currentHall=name;
     byId('hall-icon').innerHTML=icon(({odds:'star',stats:'power',quests:'chest',goddess:'crown',expeditions:'map',armory:'shield'})[name]||name);
     byId('hall-name').textContent=word(name);
@@ -163,7 +169,7 @@ function chooseCaptain(id) {
     const s=spellOf(leader());
     playEffect('chime',.19);
     showToast(tr(s.skill)+' · '+tr(s.note),s.color);
-    if (currentHall) closeHall();
+    if (currentHall && currentHall!=='heroes') closeHall();
     captainEffect(s);
 }
 
@@ -216,6 +222,18 @@ function showHealth(id,hp,max){
     label.firstElementChild.textContent=healthPoints(hp);
     label.lastElementChild.textContent=healthPoints(max);
 }
+let enemyGaugeKey;
+function renderEnemyHealth(){
+    const run=activeRun();
+    const key=run?[run.mode,run.level,run.wave,run.phases,run.completed].join('/'):player.battleStage;
+    const gauge=byId('hp-bar');
+    const loss=100*(1-Math.max(0,Math.min(1,currentEnemy.hp/currentEnemy.maxHp)));
+    const animate=key===enemyGaugeKey && gameBooted && !player.settings.low;
+    gauge.parentElement.classList.toggle('draining',animate);
+    gauge.parentElement.style.setProperty('--loss',loss+'%');
+    enemyGaugeKey=key;
+}
+
 function renderAdventure() {
     const stage=player.battleStage;
     byId('realm').textContent=word(realm());
@@ -244,7 +262,7 @@ function renderAdventure() {
     showHealth('squad-hp-text',player.squadCurrentHp,calculateTotalHp());
     if(campState.isActive)byId('hp-text').textContent=formatTime(campState.timeLeft);
     else showHealth('hp-text',currentEnemy.hp,currentEnemy.maxHp);
-    byId('hp-bar').style.width=Math.max(0,currentEnemy.hp/currentEnemy.maxHp*100)+'%';
+    renderEnemyHealth();
     byId('pity').textContent=player.pity+' / '+PITY_LIMIT;
     byId('pity-bar').style.width=player.pity/PITY_LIMIT*100+'%';
     wishHud();
@@ -276,10 +294,41 @@ function castSpell() {
         floatText('−'+points(cost),230,.58,s.color,80,true);
         power=8;
     }
-    const damage=getCombatSquadAtk()*power*(1+bonusFrom('gem')+runeEffect('flame'));
+    const maxHp=calculateTotalHp();
+    let healing=s.id==='leaf'?.35:0;
     player.energy=s.id==='storm'?25:0;
-    if(s.id==='frost') currentEnemy.freeze=s.hero==='esdeath'?4:3;
-    if(s.id==='leaf') player.squadCurrentHp=Math.min(calculateTotalHp(),player.squadCurrentHp+calculateTotalHp()*.35);
+    if(s.id==='frost')currentEnemy.freeze=s.hero==='esdeath'?4:3;
+    switch(s.hero){
+        case 'mythic_oneclick':
+            power=currentEnemy.hp<=currentEnemy.maxHp*.35?15:9;
+            break;
+        case 'mythic_loot':
+            power=7;
+            player.energy=matches()?75:50;
+            break;
+        case 'mythic_autoheal':{
+            const critical=player.squadCurrentHp<=maxHp*.4;
+            power=critical?12:8;
+            healing=critical?.6:.3;
+            break;
+        }
+        case 'mythic_shop_bag':
+            power=4+1.5*new Set(combatParty().map(h=>schoolOf(h).id)).size;
+            healing=.5;
+            break;
+        case 'mythic_cdr_buff':
+            power=6;
+            player.energy=30;
+            currentEnemy.freeze=4;
+            currentEnemy.guardCD=0;
+            break;
+    }
+    if(healing){
+        const restored=Math.max(0,Math.min(maxHp-player.squadCurrentHp,maxHp*healing));
+        player.squadCurrentHp+=restored;
+        if(restored && s.hero)floatText('+'+points(restored),225,.55,s.color,280,true);
+    }
+    const damage=getCombatSquadAtk()*power*(1+bonusFrom('gem')+runeEffect('flame'));
     player.journey.skills++;
     if(activeRun()?.trial && runBoss())activeRun().spell=true;
     dealDamage(damage);
@@ -339,7 +388,7 @@ function fightTurn() {
 }
 
 document.addEventListener('keydown',e=>{
-    if(e.key!=='Escape'||document.querySelector('.confirm-reset[open]'))return;
+    if(!gameBooted||e.key!=='Escape'||document.querySelector('.confirm-reset[open]'))return;
     if(byId('onboarding-modal').style.display==='flex')return skipOnboarding();
     if(byId('overflow-modal').style.display==='flex')return;
     if(!byId('spotlight').hidden)endReveal();

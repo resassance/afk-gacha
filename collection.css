@@ -32,8 +32,6 @@
 #odds .fragment-line .atlas-btn{padding:8px;width:auto}
 #hero-face:empty{display:none}
 #hero-face:not(:empty){border-radius:50%;width:94%;z-index:1;animation:reveal .6s both}
-.gacha-results .star-face{width:min(100%,120px);border-radius:9px;margin-bottom:7px}
-.gacha-results .result-fragment{color:#a5eaff;font-weight:bold}
 #wish-recap{color:var(--gold);font-size:14px;font-weight:bold;margin-bottom:10px}
 #wish-recap:empty{display:none}
 #gacha-modal:has(#wish-recap:not(:empty)) h2{margin-bottom:7px}

@@ -13,9 +13,8 @@ for directory in ['world', 'characters', 'mobs', 'gears']:
         if path.suffix in {'.png', '.webp', '.wav'}:
             paths.append(path.relative_to(root).as_posix())
 
-for variant in ['html5', 'yandex', 'pwa']:
-    platform = 'yandex' if variant == 'yandex' else 'none'
-    page = (root / 'index.html').read_text().replace('<html lang="ru">', f'<html lang="ru" data-platform="{platform}">')
+for variant in ['html5', 'pwa']:
+    page = (root / 'index.html').read_text().replace('<html lang="ru">', '<html lang="ru" data-platform="none">')
     files = {path: (root / path).read_bytes() for path in paths}
     if variant == 'pwa':
         page = page.replace('</head>', '''    <link rel="manifest" href="manifest.webmanifest">

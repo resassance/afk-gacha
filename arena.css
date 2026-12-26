@@ -83,7 +83,13 @@ pixel-icon{width:1.4em;height:1.4em;flex:none}
 .life{height:21px;background:#1b142c;border:2px solid #140f26;border-radius:6px;box-shadow:0 0 0 1px #d9daf286,0 2px 5px #0302128a;position:relative;overflow:hidden}
 .life>div{height:100%;background:linear-gradient(#60edc2,#15b398)}
 #squad-hp-bar{transition:width .42s ease .3s}
+#battle-zone-container .life:before,#hp-bar{position:absolute;inset:0;clip-path:inset(0 0 0 var(--loss,0%))}
+#battle-zone-container .life:before{content:"";background:linear-gradient(#fff8be,#ffab54)}
 #hp-bar{background:linear-gradient(#ff837e,#e43864)}
+@media(prefers-reduced-motion:no-preference){
+    #battle-zone-container .draining #hp-bar{transition:clip-path .38s cubic-bezier(.17,.76,.26,1)}
+    #battle-zone-container .draining:before{transition:clip-path .44s ease-out .12s}
+}
 .camp-mode #hp-bar{background:#d58b33}
 .life span{position:absolute;inset:0;text-align:center;font:bold 12px/17px var(--px);text-shadow:0 1px 3px #000,0 0 4px #000}
 #arena-squad-side,#arena-enemy-side{position:absolute;inset:0;display:block;pointer-events:none}
@@ -184,15 +190,10 @@ aside{display:flex;flex-direction:column;gap:var(--gap)}
 #hall .btn-equip-recommended-all,.btn-close-modal{background:linear-gradient(#9464ea,#6435b7);border:1px solid #be8aff}
 #summon-fx{z-index:1}
 #gacha-modal .modal-content{background:radial-gradient(ellipse at top,color-mix(in srgb,var(--shine),#14152f 75%),#15162e 75%);border-color:var(--shine);position:relative;overflow:hidden}
-#gacha-modal .gacha-results{background:none;grid-template-columns:repeat(5,minmax(0,1fr));padding:13px}
-#gacha-modal .gacha-results:has(:only-child){grid-template-columns:min(100%,235px);justify-content:center}
 #gacha-modal .gacha-results>div{animation:reveal .52s cubic-bezier(.22,.72,.3,1.1) backwards;background:radial-gradient(ellipse at top,color-mix(in srgb,var(--rarity-color),#191730 60%),#191730);overflow:hidden!important;position:relative}
-#gacha-modal .gacha-results>.radiant{box-shadow:0 0 16px color-mix(in srgb,var(--rarity-color),transparent 42%)}
 .radiant:after{content:"";inset:0;position:absolute;background:linear-gradient(115deg,transparent 35%,#fff4 49%,transparent 62%);animation:shine 4.4s 1.1s infinite backwards}
 @keyframes shine{0%{translate:-110%}45%,100%{translate:110%}}
 @keyframes reveal{from{opacity:0;transform:perspective(420px) rotateY(100deg) scale(.65);filter:brightness(3)}to{opacity:1;transform:none;filter:brightness(1)}}
-.gacha-results small{color:#ccc6e5;margin-top:auto}
-.gacha-results .result-new{color:#7dffcb;font-weight:bold}
 .toast-container{max-width:90vw;top:auto;bottom:22px}
 .toast{pointer-events:none}
 body.low *,body.low *:before,body.low *:after,.paused *{animation:none!important;transition:none!important}
@@ -227,7 +228,6 @@ body.low *,body.low *:before,body.low *:after,.paused *{animation:none!important
     .choices{margin:12px 0 5px}
     .game-container .quest{min-height:74px}
     #gacha-modal .modal-content{padding:14px 8px;width:96%}
-    #gacha-modal .gacha-results{grid-template-columns:repeat(auto-fit,minmax(117px,1fr));padding:6px;gap:6px}
     #gacha-modal .modal-results-title{font-size:21px;margin-bottom:12px}
     #route{gap:14px}
     .vitals strong{font-size:14px}
@@ -340,8 +340,6 @@ body.low *,body.low *:before,body.low *:after,.paused *{animation:none!important
     #hall .char-card.expanded .char-portrait-full{flex-basis:43%;width:43%}
     #hall-content p{font-size:13px;margin:8px 0}
     .lead-btn{font-size:11px}
-    #gacha-modal .gacha-results>div{min-height:140px!important}
-    #gacha-modal .gacha-results>div .char-portrait-square{width:76px!important;height:76px!important}
     .art{min-height:clamp(150px,42vw,235px)}
     .summons .caption{font-size:13px}
     .topbar:has(.resource b:nth-child(2)){height:57px}

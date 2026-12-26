@@ -17,6 +17,22 @@
     <link rel="stylesheet" href="motion.css">
 </head>
 <body style="visibility:hidden;">
+<div id="arrival" role="status" aria-live="polite">
+    <div class="arrival-scene">
+        <img class="arrival-crest" src="assets/world/crest.png" alt="">
+        <div class="arrival-title">Fantasy <b>Waifu Arena</b></div>
+        <div class="arrival-party" aria-hidden="true">
+            <img src="assets/characters/lily.png" alt="">
+            <img src="assets/characters/rose.png" alt="">
+            <img src="assets/characters/aria.png" alt="">
+        </div>
+        <div class="arrival-progress">
+            <div class="track"><div id="arrival-fill"></div></div>
+            <div><span id="arrival-label">Загрузка</span><b id="arrival-count">0%</b></div>
+        </div>
+    </div>
+    <button hidden onclick="location.reload()"></button>
+</div>
 
 <div id="toast-container" class="toast-container"></div>
 
@@ -141,7 +157,7 @@
         <div id="hall-content">
             <div id="guild" hidden></div>
             <button class="tokens-display" id="guild-purse" onclick="openGuild('ledger')" data-label="ledger"></button>
-            <div id="heroes" hidden><div id="positions"></div><p data-word="guide"></p>
+            <div id="heroes" hidden><div id="positions"></div>
     <div class="inventory-section">
         <div class="section-title flex-title">
             <span data-i18n="inv_title">Ваш Боевой Отряд Тян</span>

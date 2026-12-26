@@ -6,7 +6,7 @@ function combatParty(){
 }
 
 function fillParty(){
-    const ids=combatParty().map(h=>h.id);
+    const ids=[...new Set(combatParty().map(h=>h.id))];
     if(!ids.includes(player.captain) && player.ownedCharacters.some(h=>h.id===player.captain)){
         ids.unshift(player.captain);
     }
@@ -28,7 +28,7 @@ function formationBuff(heroes){
 
 function assignSlot(id){
     const ids=player.lineup;
-    if(!player.ownedCharacters.some(h=>h.id===id) || pickedSlot>=ids.length)return;
+    if(!player.ownedCharacters.some(h=>h.id===id) || pickedSlot>=ids.length || ids[pickedSlot]===id)return;
     const index=ids.indexOf(id);
     const hp=player.squadCurrentHp/calculateTotalHp();
     if(index>=0)ids[index]=ids[pickedSlot];
@@ -50,25 +50,60 @@ function rosterLabel(id){
     return leader().id===id?word('captain'):word('choose');
 }
 function pickSlot(i){
+    if(!player.lineup[i])return;
     pickedSlot=i;
     renderInventory();
 }
 
 function squadEditor(){
-    const party=combatParty();
-    const buffs=formationBuff(party);
-    const btns=party.map((h,i)=>`<button onclick="pickSlot(${i})" class="${i===pickedSlot?'picked':''}" style="--school:${schoolOf(h).color}">
-        <span>${i+1}</span><img src="assets/characters/${h.id}.png" alt="${localizedName(h)}">${icon(schoolOf(h).id)}</button>`).join('');
-    const line=party.map(h=>`<button onclick="assignSlot('${h.id}')" title="${localizedName(h)}"><img src="assets/characters/${h.id}.png" alt="${localizedName(h)}"></button>`).join('');
-    const selected=party[pickedSlot];
-    const row=pickedSlot<2?say('Авангард · +45% HP','Front · +45% HP'):say('Тыл · +30% атаки','Rear · +30% ATK');
-    return `<div class="roster-power">${icon('power')} ${points(calculateTotalAtk())} · HP ${points(calculateTotalHp())}</div>
-        <div class="positions">${btns}</div>
-        <strong>${localizedName(selected)} · ${row}</strong>
+    const party=combatParty(), buffs=formationBuff(party);
+    if(!party[pickedSlot])pickedSlot=0;
+    const selected=party[pickedSlot], school=schoolOf(selected), spell=spellOf(selected);
+    const slot=pickedSlot+1;
+    const rank=pickedSlot<2?say('Авангард · +45% HP','Front · +45% HP'):say('Тыл · +30% атаки','Rear · +30% ATK');
+    const slots=Array.from({length:5},(_,i)=>{
+        const h=party[i];
+        if(!h)return `<button class="vacancy" onclick="closeHall();goSummon()" aria-label="${word('wish')}">+</button>`;
+        const s=schoolOf(h);
+        return `<button onclick="pickSlot(${i})" class="${i===pickedSlot?'picked':''}" aria-pressed="${i===pickedSlot}"
+            style="--school:${s.color}" title="${localizedName(h)} · ${tr(s.name)}">
+            ${miniHero(h)}<span>${i+1}</span>${icon(s.id)}${h.id===player.captain?'<i>'+icon('crown')+'</i>':''}</button>`;
+    }).join('');
+    const reserve=player.ownedCharacters.filter(h=>!player.lineup.includes(h.id));
+    const choices=reserve.map(h=>{
+        const s=schoolOf(h);
+        return `<button style="--school:${s.color}" onclick="assignSlot('${h.id}')">${miniHero(h)}
+            <span>${localizedName(h)}<small>${icon(s.id)} ${tr(s.name)}</small></span>${icon('play')}</button>`;
+    }).join('');
+    const swaps=party.map((h,i)=>i===pickedSlot?'':`<button onclick="assignSlot('${h.id}')" aria-label="${say('Поменять с','Swap with')} ${localizedName(h)}">${i+1}${miniHero(h)}</button>`).join('');
+    const current=player.captain===selected.id;
+    const target=weakness();
+    return `<div class="roster-power">${icon('power')}${points(calculateTotalAtk())} ${icon('heart')}${points(calculateTotalHp())}
+        ${campState.isActive?'':'<b style="color:'+target.color+'">'+say('Слабость','Weakness')+' '+icon(target.id)+' '+tr(target.name)+'</b>'}</div>
+        <div class="slot-title">${say('Выберите место в отряде','Choose a party slot')}</div>
+        <div class="slot-groups"><span>${say('1–2 · Защита','1–2 · Front')}</span><span>${say('3–5 · Атака','3–5 · Rear')}</span></div>
+        <div class="positions">${slots}</div>
+        <section class="slot-detail" style="--school:${school.color}">
+            <div><strong>${slot} · ${localizedName(selected)}</strong><b>${icon(school.id)} ${tr(school.name)}</b></div>
+            <span>${rank}</span>
+            <div class="captain-info"><b>${tr(spell.skill)}</b> · ${tr(spell.note)}</div>
+            <div class="slot-actions">
+                ${button(icon('crown')+word(current?'captain':'choose'),"chooseCaptain('"+selected.id+"')",current,current?'selected':'go')}
+                ${button(icon('shield')+say('Реликвия','Relic'),"openSlotGear('"+selected.id+"')")}
+            </div>
+        </section>
+        <div class="swap">${say('Поменять с','Swap with')}${swaps}</div>
+        <div class="slot-title">${say('Замена на место ','Replace slot ')}${slot} · ${say('резерв','reserves')} ${reserve.length}</div>
+        ${reserve.length?`<div class="bench">${choices}</div>`:`<div class="bench-empty">${say('Все героини в бою. Новые заполнят свободные места, затем попадут в резерв.','All heroes are in battle. New heroes fill open slots before joining the reserves.')}</div>`}
         <div class="synergies"><span class="${buffs.assault?'lit':''}">${say('3 одной стихии · +25% атаки','3 of one element · +25% ATK')}</span>
         <span class="${buffs.unity?'lit':''}">${say('4 разные стихии · +30% HP','4 different elements · +30% HP')}</span></div>
-        <p>${say('Слоты 1–2 усиливают здоровье, 3–5 — атаку. Выберите слот, затем замену из резерва или напарницу для обмена местами. В резерве героини добывают золото.','Slots 1–2 boost HP, 3–5 boost attack. Select a slot and a reserve hero, or swap positions below. Reserves earn gold.')}</p>
-        ${runeSummary(player.gearInventory)}<div class="swap">${say('Обмен с','Swap with')}${line}</div>`;
+        ${runeSummary(player.gearInventory)}`;
+}
+
+function openSlotGear(id){
+    expandedCharIds.add(id);
+    renderInventory();
+    byId('inventory-grid').querySelector('[data-char-id="'+id+'"]')?.scrollIntoView({block:'start',behavior:player.settings.low?'instant':'smooth'});
 }
 
 function bossRule(mode){
@@ -158,16 +193,6 @@ function tacticalHud(){
     }
 }
 
-const pixelSheets={};
-function pixelSheet(name){
-    if(!pixelSheets[name]){
-        const img=new Image();
-        img.src='assets/world/'+name+'.webp';
-        pixelSheets[name]=img;
-    }
-    return pixelSheets[name];
-}
-
 class GameSprite extends HTMLElement{
     connectedCallback(){
         const type=this.dataset.kind;
@@ -176,9 +201,9 @@ class GameSprite extends HTMLElement{
         const canvas=document.createElement('canvas');
         canvas.width=canvas.height=width;
         this.replaceChildren(canvas);
-        const image=pixelSheet(type);
+        const image=assetCache.get('world/'+type+'.webp');
         const paint=()=>{
-            if(!canvas.isConnected)return;
+            if(!canvas.isConnected || !image.naturalWidth)return;
             const source=image.naturalWidth/cols;
             const ctx=canvas.getContext('2d');
             ctx.imageSmoothingQuality='high';

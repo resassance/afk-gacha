@@ -68,6 +68,7 @@ function initAtlas(){
         trialsWon:0,parries:0,spent:0,upgrades:0,forgeCount:0,stars5:0,days:0,medals:{},
         ...player.atlas
     };
+    atlas().chronicle ??= {chapter:0,counts:{},last:{}};
     selectedDepth={...atlas().depth};
     newDay();
 }
@@ -181,6 +182,7 @@ function resolveDungeon(run){
     const a=atlas(), {mode,level}=run;
     const reward={dust:level};
     a[mode]++;
+    recordDay('delveDays');
     a.depth[mode]=Math.min(5,Math.max(a.depth[mode],level+1));
     if(mode==='reef'){
         const rank=dropRanks[level-1];
@@ -202,6 +204,7 @@ function resolveDungeon(run){
     }
     if(run.trial){
         a.trialsWon++;
+        recordDay('trialDays');
         reward.dust+=level*5;
         reward.tokens=level;
         guild().marks+=level;
@@ -230,6 +233,7 @@ function resolveRunTurn(){
             const a=atlas();
             a.record=Math.max(a.record,r.score);
             a.raids++;
+            recordDay('raidDays');
             const dust=Math.min(20,r.phases*2);
             addDust(dust);
             r.rewards.push({dust});
@@ -304,6 +308,7 @@ function expeditionHud(){
 
 function showAtlas(tab='hub'){
     pageKey=tab;
+    showChronicle=tab==='quests' && chronicleReady();
     storyPreview=null;
     if(currentHall!=='expeditions')openHall('expeditions');
     byId('hall-content').scrollTop=0;
@@ -458,7 +463,7 @@ function resultPage(){
 function drawAtlas(){
     if(currentHall!=='expeditions')return;
     const tabs=['hub','treasures','quests','medals'];
-    const ready={quests:questStatus().ready || atlas().daily.tasks.some(dailyReady) || dailyBonus(atlas().daily),medals:awards.some(awardReady)};
+    const ready={quests:chronicleReady() || questStatus().ready || atlas().daily.tasks.some(dailyReady) || dailyBonus(atlas().daily),medals:awards.some(awardReady)};
     byId('hall-icon').innerHTML=icon(({quests:'chest',medals:'crown',treasures:'gem'})[pageKey]||'map');
     byId('hall-name').textContent=word(pageKey==='result'?'expeditions':pageKey);
     byId('expeditions').innerHTML='<div class="atlas-nav">'+tabs.map(tab=>button(word(tab)+(ready[tab]?'<sup>●</sup>':''),"showAtlas('"+tab+"')",false,pageKey===tab?'selected':'')).join('')+'</div>'+

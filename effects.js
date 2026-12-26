@@ -257,7 +257,8 @@ function fireSpell(s,damage,special,index=0,critical=false){
     if(!player.settings.low){
         if(special){
             captainEffect(s);
-            if(s.hero)signatureImpact(s);
+            if(s.hero?.startsWith('mythic_'))divineImpact(s);
+            else if(s.hero)signatureImpact(s);
             floatText(tr(s.skill),440,.46,s.color,0,true);
         }
         for(let i=0;i<(special?3:1);i++){
@@ -411,7 +412,7 @@ function revealSummons(items){
     endReveal();
     const featured=items[0];
     const rank=featured.stars||RARITY_RANK[featured.rarity]+1;
-    const color=rank>=5?'#ffc55b':rank===4?'#df99ff':'#80caff';
+    const color=rarityColors[featured.stars||featured.rarity]||'#80caff';
     byId('gacha-modal').style.setProperty('--shine',color);
     playEffect('chime',.42,rank>=4?.92:1.14);
     if(player.settings.low)return;
@@ -452,6 +453,48 @@ function revealSummons(items){
             diamond(c,0,100+190*t,7+(i%3)*8,color);
         }
     },0,true);
+}
+
+function divineImpact(s){
+    enqueue(930,(c,t,h)=>{
+        c.translate(690,h*.62);
+        const bloom=1-(1-t)**4;
+        c.globalAlpha=Math.min(1,t*9)*(1-t**3);
+        c.shadowColor=s.color;
+        c.shadowBlur=9;
+        if(s.id==='flame'){
+            for(const side of [-1,1]){
+                for(let i=0;i<8;i++){
+                    c.save();
+                    c.scale(side,1);
+                    c.translate(12+i*16*bloom,-(i*i*1.55)*bloom+25);
+                    c.rotate(.54+i*.07);
+                    diamond(c,0,0,(56-i*2)*bloom,i%2?s.color:'#ffe491');
+                    c.restore();
+                }
+            }
+        }else if(s.id==='moon'){
+            c.rotate(.76);
+            c.fillStyle='#220d45';
+            c.fillRect(-14*(1-t),-h*bloom,28*(1-t),h*2*bloom);
+            for(let i=-5;i<=5;i++)diamond(c,0,i*28*bloom,22*(1-t),i%2?s.color:'#fff');
+        }else{
+            const n=s.id==='leaf'?5:12;
+            c.rotate(s.id==='frost'?-t*1.6:t);
+            c.strokeStyle=s.color;
+            c.lineWidth=3;
+            c.beginPath();
+            c.arc(0,0,108*bloom,0,Math.PI*2);
+            c.stroke();
+            for(let i=0;i<n;i++){
+                c.rotate(Math.PI*2/n);
+                diamond(c,0,110*bloom,(n===5?34:i%3?10:20)*bloom,n===5?schools[i].color:s.color);
+                if(s.id==='storm')diamond(c,0,160*bloom,12,'#fff4be');
+                if(s.id==='frost' && i===0)c.fillRect(-3,-85*bloom,6,85*bloom);
+            }
+        }
+        diamond(c,0,0,58*Math.sin(t*Math.PI),'#fff');
+    },340);
 }
 
 function signatureImpact(s){
