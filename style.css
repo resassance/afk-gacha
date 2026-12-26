@@ -17,7 +17,7 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-family: var(--px);
     -webkit-user-select: none;
     -moz-user-select: none;
     -ms-user-select: none;
@@ -873,13 +873,6 @@ body.game-frozen {
 .modal-content { width: 90%; max-width: 850px; text-align: center; background: var(--container-bg); padding: 30px; border-radius: 20px; border: 1px solid #2d2d3d; box-shadow: 0 0 30px rgba(0,0,0,0.7); display: flex; flex-direction: column; max-height: 90vh; }
 
 .settings-modal-content { max-width: 420px; position: relative; padding-top: 46px; }
-.btn-settings-close {
-    position: absolute; top: 14px; right: 16px;
-    background: none; border: none; color: var(--text-muted);
-    font-size: 26px; line-height: 1; cursor: pointer; font-weight: bold;
-    padding: 4px 8px;
-}
-.btn-settings-close:hover { color: #fff; }
 .settings-body { display: flex; flex-direction: column; gap: 14px; margin: 15px 0 20px; text-align: left; flex-grow: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 5px; }
 .settings-row { background: #181822; border: 1px solid #252538; border-radius: 8px; padding: 14px; }
 .settings-row-title { font-weight: bold; color: #fff; margin-bottom: 6px; font-size: 14px; }
@@ -909,43 +902,6 @@ body.game-frozen {
 }
 .btn-settings-tutorial:hover { filter: brightness(1.2); }
 
-.onboarding-modal-content { max-width: 460px; position: relative; padding-top: 46px; }
-.btn-onboarding-skip {
-    position: absolute; top: 14px; right: 16px;
-    background: none; border: none; color: var(--text-muted);
-    font-size: 13px; cursor: pointer; font-weight: bold;
-    padding: 6px 8px;
-}
-.btn-onboarding-skip:hover { color: #fff; }
-.onboarding-slide-media {
-    width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden;
-    background: #181822; border: 1px solid #252538;
-    display: flex; align-items: center; justify-content: center; margin-bottom: 18px;
-}
-.onboarding-slide-img { width: 100%; height: 100%; object-fit: cover; display: none; }
-.onboarding-slide-title { font-size: 19px; color: #fff; margin-bottom: 12px; }
-.onboarding-slide-bullets { list-style: none; padding: 0; margin: 0 0 6px; text-align: left; }
-.onboarding-slide-bullets li {
-    position: relative; padding: 4px 0 4px 20px; font-size: 14px; color: var(--text-muted); line-height: 1.4;
-}
-.onboarding-slide-bullets li::before { content: "✦"; position: absolute; left: 0; color: var(--rarity-4); }
-.onboarding-dots { display: flex; justify-content: center; gap: 8px; margin: 18px 0; }
-.onboarding-dot { width: 8px; height: 8px; border-radius: 50%; background: #2d2d3d; transition: all 0.2s; }
-.onboarding-dot.active { background: var(--rarity-4); width: 22px; border-radius: 4px; }
-.onboarding-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.btn-onboarding-prev {
-    background: none; border: 1px solid #2d2d3d; color: var(--text-muted);
-    padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer;
-}
-.btn-onboarding-prev:hover { color: #fff; border-color: #444; }
-.btn-onboarding-next {
-    flex: 1; background: #f5f5f7; color: #121214; border: none;
-    padding: 12px 20px; font-size: 15px; font-weight: bold; border-radius: 8px; cursor: pointer;
-}
-.btn-onboarding-next.btn-onboarding-final {
-    background: linear-gradient(135deg, var(--rarity-5) 0%, #ff3366 100%); color: #fff;
-}
-.modal-results-title { font-size: 24px; margin-bottom: 25px; color: #fff; flex-shrink: 0; }
 .gacha-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-bottom: 25px; overflow-y: auto; padding: 10px; border-radius: 8px; background: rgba(0,0,0,0.3); max-height: 55vh; align-content: start; }
 .btn-close-modal { background: #f5f5f7; color: #121214; border: none; padding: 12px 35px; font-size: 16px; font-weight: bold; border-radius: 8px; cursor: pointer; flex-shrink: 0; width: fit-content; align-self: center; }
 
@@ -1015,43 +971,6 @@ body.game-frozen {
 }
 
 .overflow-modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 1000; justify-content: center; align-items: center; }
-.overflow-modal-content { background: #252525; border: 2px solid #ff3333; border-radius: 8px; width: 95%; max-width: 500px; padding: 20px; color: #fff; box-shadow: 0 0 20px rgba(255,51,51,0.3); }
-.overflow-title { color: #ff3333; margin-top: 0; display:flex; align-items:center; gap:8px; font-size: 18px; }
-.overflow-subtitle { font-size: 13px; color:#ddd; margin-bottom: 12px; }
-.overflow-gear-info-box { background: rgba(0,0,0,0.4); padding: 12px; border-radius: 4px; margin-bottom: 15px; text-align: center; }
-.overflow-btn-group { display:flex; gap:10px; margin-bottom:15px; }
-.btn-overflow-action { flex:1; border:none; padding:10px; border-radius:4px; cursor:pointer; font-weight:bold; color: white; }
-.btn-overflow-action.btn-sell { background:#aa8100; }
-.btn-overflow-action.btn-claim { background:#4caf50; }
-.btn-overflow-action:disabled { opacity: 0.5; cursor: not-allowed; }
-.overflow-divider { border:0; border-top:1px solid #444; margin:15px 0; }
-.overflow-manage-title { margin: 0 0 8px 0; color:#00e5ff; font-size: 14px; }
-.overflow-list-container { max-height: 200px; overflow-y: auto; background:#1a1a1a; padding:5px; border-radius:4px; }
-
-.overflow-reforge-group {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-    margin-bottom: 10px;
-    background: rgba(0,0,0,0.3);
-    padding: 8px;
-    border-radius: 4px;
-}
-.btn-reforge-quick {
-    border: none;
-    color: #fff;
-    padding: 6px 4px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 11px;
-    font-weight: bold;
-    text-align: center;
-    line-height: 1.3;
-    min-width: 0;
-    transition: filter 0.2s;
-}
-.btn-reforge-quick:hover { filter: brightness(1.15); }
-
 .gear-card-anim {
     background: #191922;
     border-radius: 12px;
@@ -1272,25 +1191,6 @@ body.game-frozen {
 }
 
 .daily-overlay { z-index: 500; background: rgba(5, 4, 14, 0.88); backdrop-filter: blur(8px); }
-.daily-modal-content {
-    position: relative;
-    max-width: 900px;
-    max-height: min(92vh, 820px);
-    max-height: min(92dvh, 820px);
-    overflow-y: auto;
-    padding: 30px;
-    border: 1px solid #b55aca;
-    background: radial-gradient(circle at 50% 0%, #332046, #181220 42%, #101018 100%);
-    box-shadow: 0 0 65px rgba(160, 55, 219, 0.35), inset 0 0 32px rgba(198, 83, 226, 0.08);
-}
-.daily-emblem {
-    display: flex; justify-content: center; align-items: center;
-    width: 72px; height: 72px; margin: 0 auto 4px;
-    border-radius: 20px;
-    background: radial-gradient(circle, rgba(233, 126, 255, 0.23), transparent 72%);
-}
-.daily-emblem img { width: 58px; height: 58px; filter: drop-shadow(0 0 13px rgba(251, 182, 57, 0.65)); }
-#daily-title { color: #fff1b0; font-size: clamp(24px, 4vw, 34px); margin: 6px 0; text-shadow: 0 0 16px rgba(255, 200, 40, 0.45); }
 .daily-subtitle { color: #d9c6e6; font-size: 13px; margin-bottom: 16px; }
 .daily-carousel { display: grid; grid-template-columns: 32px minmax(0, 1fr) 32px; align-items: center; gap: 6px; width: 100%; }
 .daily-rewards-grid {
@@ -1367,10 +1267,6 @@ body.game-frozen {
 }
 .daily-scroll-hint { margin-top: 4px; color: #ad92be; font-size: 11px; }
 @media (max-width: 650px) {
-    .daily-modal-content { padding: 16px 10px 12px; width: 96%; max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px); }
-    .daily-emblem { width: 56px; height: 56px; margin-bottom: 0; }
-    .daily-emblem img { width: 46px; height: 46px; }
-    #daily-title { font-size: clamp(20px, 5.5vw, 27px); margin: 2px 0; }
     .daily-subtitle { font-size: 12px; margin-bottom: 8px; }
     .daily-carousel { grid-template-columns: 26px minmax(0, 1fr) 26px; gap: 3px; }
     .daily-scroll-button { width: 26px; height: 42px; }
@@ -1381,9 +1277,6 @@ body.game-frozen {
     .daily-reward-label { font-size: 11px; }
 }
 @media (max-height: 500px) {
-    .daily-modal-content { padding-top: 10px; padding-bottom: 8px; }
-    .daily-emblem { width: 42px; height: 42px; }
-    .daily-emblem img { width: 36px; height: 36px; }
     .daily-subtitle { margin-bottom: 5px; }
     .daily-rewards-grid { padding-top: 7px; padding-bottom: 10px; }
     .daily-reward-card { min-height: 148px; padding: 6px; gap: 4px; }

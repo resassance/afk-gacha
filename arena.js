@@ -1,5 +1,7 @@
 const byId = id => document.getElementById(id);
 const words = {
+    lessons:['Обучение','How to play'], help:['Как это работает','How this works'],
+    volume: ['Громкость','Volume'], particles: ['Частицы','Particles'], days: ['Дни наград','Reward days'],
     sellExtra: ['Продавать новые трофеи с монстров при полном складе','Sell new monster drops when storage is full'],
     blessing: ['Выберите дар до следующего привала','Choose a boon until the next camp'],
     might: ['Урон +20%','Damage +20%'], ward: ['Защита 25%','Block 25%'], wealth: ['Награда ×2','Loot gold ×2'],
@@ -9,7 +11,7 @@ const words = {
     team: ['Мой отряд','My party'], resume: ['Продолжить','Resume'], close: ['Закрыть','Close'],
     captain: ['Капитан','Captain'], odds: ['Шансы призыва','Summon rates'], wish: ['Звёздный призыв','Stellar Summon'],
     guarantee: ['Гарант 5 ★','Guaranteed 5 ★'], pull1: ['Призыв ×1','Summon ×1'], pull10: ['Призыв ×10','Summon ×10'],
-    armory: ['Снаряжение','Equipment'], heroes: ['Героини','Heroes'], forge: ['Кузня','Forge'], goddess: ['Богини','Goddesses'], book: ['Справочник','Codex'],
+    armory: ['Снаряжение','Equipment'], heroes: ['Героини','Heroes'], forge: ['Кузня','Forge'], goddess: ['Богини','Goddesses'], book: ['Справочник','Codex'], shortBook: ['Книга','Codex'],
     daily: ['Дары дня','Daily gifts'], stats: ['Статистика','Statistics'], quests: ['Задания','Quests'],
     low: ['Упрощённые эффекты','Reduced effects'], auto: ['Автоумение капитана','Auto-cast captain skill'],
     vale: ['Лунная долина','Moonlit Vale'], shrine: ['Храм сакуры','Cherry Shrine'],
@@ -29,35 +31,13 @@ const words = {
 };
 const tr = pair => pair[currentLang === 'en' ? 1 : 0];
 const word = key => tr(words[key]);
-const icons = {
-    shield:'<path d="M12 2 3 6v5q0 6 9 11 9-5 9-11V6zM12 5v13"/>',
-    map:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6zm6-3v15m6-12v15"/>',
-    power: '<path d="M3 2l5 2 13 16-2 2L4 7zM14 20l6-6M21 2l-5 2-4 5 3 3 5-5zM3 20l2 2 5-6-2-2zM4 14l6 6"/>',
-    coin: '<circle cx="12" cy="12" r="10" fill="#e3962e" stroke="#ffdb68"/><circle cx="12" cy="12" r="7" fill="#ffc040" stroke="#b66b1e"/><path fill="#fff4a4" stroke="none" d="M12 5l2 5 4 2-4 2-2 5-2-5-4-2 4-2z"/>',
-    sellExtra: ['Продавать новые трофеи с монстров при полном складе','Sell new monster drops when storage is full'],
-    blessing: ['Выберите дар до следующего привала','Choose a boon until the next camp'],
-    might: ['Урон +20%','Damage +20%'], ward: ['Защита 25%','Block 25%'], wealth: ['Награда ×2','Loot gold ×2'],
-    sound: ['Звуки','Sound effects'], continue: ['Нажмите, чтобы продолжить','Tap to continue'],
-    cavern: ['Кристальные пещеры','Crystal Caverns'], frozen: ['Заморозка','Frozen'],
-    full: '<path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/>',
-    gear: '<path d="m10 2-.6 2.3-2.6 1.5L4.5 5 2.4 9l1.9 1.7v2.7L2.4 15l2.1 4 2.3-.8 2.6 1.5L10 22h4l.6-2.3 2.6-1.5 2.3.8 2.1-4-1.9-1.6v-2.7L21.6 9l-2.1-4-2.3.8-2.6-1.5L14 2z"/><circle cx="12" cy="12" r="3.5"/>',
-    pause: '<path stroke-width="4" d="M9 6v12m6-12v12"/>', play:'<path fill="currentColor" d="M7 4v16l12-8Z"/>',
-    info:'<circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-4v.3"/>',
-    chest:'<path fill="#ad5429" d="M2 11V8q0-4 4-4h12q4 0 4 4v3zm0 2h20v7H2z"/><path d="M6 5v14M18 5v14"/><path fill="#fff19d" d="M10 10h4v5h-4z"/>',
-    heroes:'<path d="M3 21v-2a6 6 0 0 1 12 0v2m2-8q5 0 5 7M16 4a4 4 0 0 1 0 8"/><circle cx="9" cy="8" r="4"/>',
-    forge:'<path d="m8 5 4-3 10 9-4 4zM12 9 2 19l3 3 10-10M3 4h3M5 2v4"/>',
-    star:'<path d="M12 1l3 8 7 3-7 3-3 8-3-8-7-3 7-3zM3 3l2 2m14 14 2 2m-2-16 2-2M3 21l2-2"/>',
-    book:'<path d="M12 6Q8 3 2 4v15q5-1 10 2 5-3 10-2V4q-6-1-10 2v15"/>',
-    gift:'<path d="M2 8h20v5H2zM4 13v8h16v-8M12 8v13M12 8C2 8 4 0 8 3q3 1 4 5 1-4 4-5c4-3 6 5-4 5Z"/>',
-    flame:'<path d="M12 22C4 22 1 13 9 6l1 5c3-2 3-6 2-10 12 10 10 21 0 21Z"/><path d="M12 22q-5-2 1-8 5 6-1 8Z"/>',
-    frost:'<path d="M12 1v22M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3M4 11l3-2-1-4m14 8-3 2 1 4M4 13l3 2-1 4M20 11l-3-2 1-4"/>',
-    storm:'<path d="M14 2 4 14h7l-1 8 10-13h-7z"/>',
-    leaf:'<path d="M5 18Q-2 6 21 3q0 22-16 15Zm-2 3L15 9"/>',
-    moon:'<path d="M12 2A10 10 0 1 0 22 14 9 9 0 0 1 12 2Z"/><path d="M18 3v6m-3-3h6"/>',
-    skull:'<path d="M8 20v-3a8 8 0 1 1 8 0v3ZM8 11h1m6 0h1m-4 7v2"/>'
-};
-function icon(name) {
-    return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">'+icons[name]+'</svg>';
+const iconNames='coin power shield map heroes forge star book gift chest flame frost leaf moon storm skull guild token gem comet gear pause play info full close crown heart lock check camp crest'.split(' ');
+const icons=Object.fromEntries(iconNames.map((key,n)=>[key,
+    '<pixel-icon aria-hidden="true" style="background-position:'+((n%8)*100/7)+'% '+(Math.floor(n/8)*100/3)+'%"></pixel-icon>'
+]));
+function icon(name){
+    if(name==='shield')return '<pixel-icon class="buckler" aria-hidden="true"></pixel-icon>';
+    return icons[name]||'';
 }
 
 const schools = [
@@ -108,6 +88,7 @@ function prepareAdventure() {
     document.body.classList.toggle('standalone', Bridge.getPlatform()==='none');
     document.body.classList.toggle('low',player.settings.low);
     document.querySelectorAll('.option input').forEach(el=>el.checked=!!player.settings[el.id]);
+    setupControls();
     localizeAdventure();
     if(!storageAvailable && !Bridge.hasCloudSave())showToast(tr(['Хранилище недоступно. Прогресс сохранится только до закрытия игры.','Storage unavailable. Progress lasts for this session only.']));
     startEffects();
@@ -120,10 +101,19 @@ function localizeAdventure() {
         el.setAttribute('aria-label',el.title);
     });
     if(currentHall==='odds')drawWishes();
+    if(currentHall==='guild')drawGuild();
 }
 
 function setOption(box) {
     player.settings[box.id]=box.checked;
+    syncDials();
+    if(box.id==='low' && box.checked){
+        document.getAnimations().forEach(animation=>{
+            if(animation.id==='arena-motion')animation.cancel();
+        });
+        endReveal();
+        visuals.length=0;
+    }
     if(box.id==='sound') box.checked ? playEffect('chime') : stopSounds();
     document.body.classList.toggle('low',player.settings.low);
     saveGame();
@@ -146,6 +136,7 @@ function dailyAction() {
 
 function openHall(name) {
     currentHall=name;
+    byId('hall-icon').innerHTML=icon(({odds:'star',stats:'power',quests:'chest',goddess:'crown',expeditions:'map',armory:'shield'})[name]||name);
     byId('hall-name').textContent=word(name);
     for(const el of byId('hall-content').children) {
         el.hidden=el.classList.contains('tokens-display') ? !['heroes','forge'].includes(name) : el.id!==name;
@@ -153,7 +144,9 @@ function openHall(name) {
     byId('hall').style.display='flex';
     byId('hall-content').scrollTop=0;
     renderInventory();
+    if(name==='guild')drawGuild();
     updateUI();
+    turnPage(byId(name));
 }
 
 function closeHall() {
@@ -197,7 +190,10 @@ function renderLineup() {
     burst.style.setProperty('--charge',player.energy+'%');
     burst.disabled=player.energy<100 || campState.isActive || paused;
     burst.title=tr(s.note);
-    byId('spell-icon').innerHTML=icon(s.id);
+    if(burst.dataset.school!==s.id){
+        burst.dataset.school=s.id;
+        byId('spell-icon').innerHTML=icon(s.id);
+    }
     byId('spell-name').textContent=tr(s.skill);
     byId('charge').textContent=player.energy<100 ? player.energy+'%' : word('cast');
 }
@@ -213,6 +209,13 @@ function compact(value) {
     return value < 10000 ? String(Math.floor(value)) : format.format(value);
 }
 const points = number => compact(Math.ceil(Math.max(0,number)*100));
+const healthPoints = value => points(value).replace(/\s/g,'');
+function showHealth(id,hp,max){
+    const label=byId(id);
+    if(!label.firstElementChild)label.innerHTML='<b></b> / <b></b>';
+    label.firstElementChild.textContent=healthPoints(hp);
+    label.lastElementChild.textContent=healthPoints(max);
+}
 function renderAdventure() {
     const stage=player.battleStage;
     byId('realm').textContent=word(realm());
@@ -220,7 +223,14 @@ function renderAdventure() {
     byId('arena-container').classList.toggle('boss',isBossStage());
     byId('stage-display').textContent=word('stage')+' '+stage;
     const progress=(stage-1)%5;
-    byId('route').innerHTML=['','','','skull','star'].map((mark,i)=>'<i class="'+(i===progress?'active':i<progress?'done':'')+'">'+(mark?icon(mark):'')+'</i>').join('');
+    const route=byId('route');
+    const routeKey=stage+'-'+currentLang;
+    if(activeRun())delete route.dataset.stage;
+    else if(route.dataset.stage!==routeKey){
+        route.dataset.stage=routeKey;
+        turnPage(document.querySelector('.location>div:first-child'));
+        route.innerHTML=['','','','skull','star'].map((mark,i)=>'<i class="'+(i===progress?'active':i<progress?'done':'')+'">'+(mark?icon(mark):'')+'</i>').join('');
+    }
     const warn=byId('warning');
     const turns=5-currentEnemy.turn%5;
     byId('bonus').hidden=!matches();
@@ -231,16 +241,22 @@ function renderAdventure() {
     const weak=weakness();
     byId('enemy-name').innerHTML=campState.isActive ? word('camp') :
         '<i style="color:'+weak.color+'" title="'+word('mark')+' · '+tr(weak.name)+'">'+icon(weak.id)+'</i>'+currentEnemy.name;
-    byId('squad-hp-text').textContent=points(player.squadCurrentHp)+' / '+points(calculateTotalHp());
-    byId('hp-text').textContent=campState.isActive ? formatTime(campState.timeLeft) : points(currentEnemy.hp)+' / '+points(currentEnemy.maxHp);
+    showHealth('squad-hp-text',player.squadCurrentHp,calculateTotalHp());
+    if(campState.isActive)byId('hp-text').textContent=formatTime(campState.timeLeft);
+    else showHealth('hp-text',currentEnemy.hp,currentEnemy.maxHp);
     byId('hp-bar').style.width=Math.max(0,currentEnemy.hp/currentEnemy.maxHp*100)+'%';
     byId('pity').textContent=player.pity+' / '+PITY_LIMIT;
     byId('pity-bar').style.width=player.pity/PITY_LIMIT*100+'%';
     wishHud();
-    byId('gold-display').textContent=player.gold>=100000?compact(player.gold):Math.floor(player.gold).toLocaleString(currentLang);
+    const money=byId('gold-display');
+    if(Math.abs(money.balance-player.gold)>=10 && !player.settings.low){
+        money.animate([{color:'#fff9cb',textShadow:'0 0 8px #ffbe45'},{color:'var(--gold)',textShadow:'none'}],{duration:310,id:'arena-motion'});
+    }
+    money.balance=player.gold;
+    money.textContent=player.gold>=100000?compact(player.gold):Math.floor(player.gold).toLocaleString(currentLang);
     byId('income-display').textContent=points(calculateTotalBM());
     if (currentHall==='stats') {
-        byId('stats-summary').innerHTML=[['power',points(calculateTotalBM())],['damage',points(getCombatSquadAtk())],['opponent',points(currentEnemy.atk)],['gains',currentEnemy.reward],['income',calculateTotalGoldIncome().toFixed(2)]].map(([k,v])=>'<div class="pair">'+word(k)+'<b>'+v+'</b></div>').join('');
+        byId('stats-summary').innerHTML=[['power',points(calculateTotalBM())],['damage',points(getCombatSquadAtk())],['opponent',points(currentEnemy.atk)],['gains',activeRun()?0:campaignGold()],['income',calculateTotalGoldIncome().toFixed(2)]].map(([k,v],i)=>'<div class="pair">'+icon(['power','flame','skull','coin','guild'][i])+'<span>'+word(k)+'</span><b>'+v+'</b></div>').join('');
     }
     renderLineup();
     renderCamp();
@@ -323,15 +339,68 @@ function fightTurn() {
 }
 
 document.addEventListener('keydown',e=>{
-    if(e.key!=='Escape')return;
+    if(e.key!=='Escape'||document.querySelector('.confirm-reset[open]'))return;
+    if(byId('onboarding-modal').style.display==='flex')return skipOnboarding();
     if(byId('overflow-modal').style.display==='flex')return;
     if(!byId('spotlight').hidden)endReveal();
     else if(byId('gacha-modal').style.display==='flex')closeModal();
     else if(byId('daily-modal').style.display==='flex')closeDailyRewards();
     else if(byId('settings-modal').style.display==='flex')toggleSettings();
-    else if(byId('onboarding-modal').style.display==='flex')skipOnboarding();
     else if(byId('wiki-drawer').classList.contains('open'))toggleWiki();
     else if(currentHall)closeHall();
     else pauseBattle();
 });
 byId('hall').addEventListener('click',e=>{if(e.target===byId('hall')) closeHall()});
+
+function paintDial(input){
+    input.style.setProperty('--fill',input.value+'%');
+}
+
+function syncDials(){
+    byId('volume').disabled=!player.settings.sound;
+    byId('density').disabled=player.settings.low;
+    for(const dial of document.querySelectorAll('.dial input')){
+        dial.value=player.settings[dial.id];
+        dial.previousElementSibling.value=dial.value+'%';
+        paintDial(dial);
+    }
+}
+
+function syncDailyScroll(){
+    const grid=byId('daily-rewards-grid'), dial=byId('daily-scroll');
+    const max=grid.scrollWidth-grid.clientWidth;
+    dial.hidden=max<=1;
+    dial.value=max>0?100*grid.scrollLeft/max:0;
+    paintDial(dial);
+}
+
+function setupControls(){
+    for(const dial of document.querySelectorAll('.dial input')){
+        const saved=player.settings[dial.id];
+        player.settings[dial.id]=Number.isFinite(saved)?Math.max(0,Math.min(100,saved)):100;
+        dial.addEventListener('input',()=>{
+            player.settings[dial.id]=dial.valueAsNumber;
+            syncDials();
+        });
+        dial.addEventListener('change',()=>{
+            if(dial.id==='volume')playEffect('chime');
+            saveGame();
+        });
+    }
+    syncDials();
+    document.addEventListener('click',buttonEffect,true);
+    const grid=byId('daily-rewards-grid');
+    grid.addEventListener('scroll',syncDailyScroll);
+    new ResizeObserver(syncDailyScroll).observe(grid);
+    byId('daily-scroll').addEventListener('input',e=>{
+        cancelDailySweep();
+        grid.scrollLeft=(grid.scrollWidth-grid.clientWidth)*e.target.valueAsNumber/100;
+        paintDial(e.target);
+    });
+}
+
+function turnPage(element){
+    if(!element || player.settings.low)return;
+    element.pageTurn?.cancel();
+    element.pageTurn=element.animate([{opacity:.35,translate:'0 7px'},{opacity:1,translate:'0 0'}],{duration:210,easing:'ease-out',id:'arena-motion'});
+}

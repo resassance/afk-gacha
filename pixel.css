@@ -1,0 +1,121 @@
+@font-face{font-family:ArenaPixel;src:url(assets/world/ArenaPixel.ttf) format('truetype');font-weight:400 700;font-display:swap}
+:root{
+    --px:ArenaPixel,monospace;
+    --rim:#514979;
+    --notch:polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px));
+    --cut:polygon(0 3px,3px 3px,3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px));
+    --bevel:inset 0 2px #ffffff36,inset 2px 0 #fff1,inset -2px 0 #0e0c2645,inset 0 -4px #0a061f61;
+}
+pixel-icon{display:inline-block;background:url(assets/world/sigils.png) no-repeat 0 0 / 800% 400%;image-rendering:pixelated;vertical-align:middle;width:1.5em;height:1.5em;flex-shrink:0}
+body{background:linear-gradient(#15112d,#0d0e24 60%,#0a0b1e)}
+body:before{background-image:radial-gradient(2px 2px at 10% 16%,#9484ff,transparent 95%),radial-gradient(2px 2px at 80% 64%,#fac67b,transparent 95%)}
+.topbar h1 img,.art,.episode,.scene,.anvil,.guild-city,.portrait-img,.daily-reward-icon img,#arena-container,img{image-rendering:pixelated}
+.topbar h1 span,.topbar h1 b,.game-container h2,.hall-top h2,.modal-results-title,.guild-city h3,.anvil h3,#summon-name{letter-spacing:0;text-shadow:0 3px #180e27,2px 0 #180e27,-2px 0 #180e27,0 -2px #180e27}
+.topbar h1 img{filter:drop-shadow(0 3px #090621)}
+.topbar{border-bottom:2px solid #4b406e}
+.topbar h1{gap:9px}
+.topbar .resource{font-weight:600}
+.topbar .resource pixel-icon{width:25px;height:25px}
+.topbar .square pixel-icon{width:22px;height:22px}
+body :is(button,.modal-content,.modal-overlay,.wiki-drawer,.wiki-row,.toast,.daily-reward-card,.daily-rewards-grid,.overflow-modal-content,.settings-row,.char-card,.gear-card-anim,.gear-portrait,.char-portrait-square,.char-portrait,.char-stars-badge,.char-count,.gear-picker-item,.gear-picker-list,.unassigned-item,.r-block-head,.rarity-warehouse-block,.inventory-section,.shop-section,.reforge-section,.life,.track,.progress,.life>div,.track>div,.progress>div,#route,#warning,#positions,.guild-card,.guild-step,.recipe,.guild-city,.fragment-line,.star-info,.star-face,.rune-summary span,.projection span,.anvil,.smith-grid section,.mapcard,.treasure,.training,.episode,.task,.medal,.scene,.prize,.synergies span,.positions button span,.positions button pixel-icon,#spoils,#camp-choices,.gacha-results,.tactical,.map-note,#goddess-path,.dock,.adventure,.banner-section,.face i,.guild-rate,.option,.pair,#bonus,.target small,.lead-btn,.gacha-results .star-face,#star-path em,.target.picked:before){border-radius:0!important}
+body :is(.adventure,.banner-section,.modal-content,.dock,.wiki-drawer,.overflow-modal-content){border:2px solid #675889;clip-path:var(--notch);box-shadow:inset 0 2px #8476b154,inset 0 -3px #0b081f,0 5px #09081c}
+body .banner-section{border-color:#9670c0;background:linear-gradient(#291c48,#21193d)}
+body .adventure{background:#1e1d3e}
+body .formation{background:linear-gradient(#292448 0 3px,#211e40 3px,#191935 100%);border-top:2px solid #65527e}
+body .hall-top{background:#28234a;box-shadow:inset 0 2px #887ac35c,inset 0 -3px #0c0827;border-bottom:1px solid #7a669e}
+body .modal-overlay{backdrop-filter:none;background:#08061cd9}
+body .modal-content{background:#191830}
+body :is(.guild-card,.guild-step,.guild-city,.recipe,.task,.medal,.mapcard,.treasure,.training,.episode,.rune-summary span,.projection span,.smith-grid section,.anvil,.fragment-line,.star-info,#positions,.daily-reward-card,.settings-row,.wiki-row,.char-card,.prize,.synergies span,.toast,#spoils,#camp-choices,.gear-card-anim){clip-path:var(--cut);box-shadow:inset 0 2px #ffffff10,inset 0 -3px #110c25a0}
+body button:not(#resume,#spotlight,#btn-summon-max,.lead-btn,.char-expand-btn,.quest,#star-path,.resource,#guild-purse,.face,.empty){clip-path:var(--cut);box-shadow:var(--bevel);transition:filter .1s,translate .08s}
+body button:not(:disabled,#resume,#spotlight):hover{filter:brightness(1.14)}
+body button:not(:disabled,#resume,#spotlight):active{translate:0 2px;scale:1;filter:brightness(.95)}
+body button:focus-visible{outline:2px solid #fff7c9;outline-offset:-3px}
+body button:disabled:not(#burst,#guard,.rune-options button){filter:saturate(.48);cursor:default}
+body .square,body .topbar .resource,#star-path,#guild-purse,#route,#warning{clip-path:var(--cut);background-color:#1f1c39e8;box-shadow:inset 0 2px #ffffff14,inset 0 -2px #0d0b22}
+body .topbar .resource:has(i[data-icon=guild]){overflow:visible;clip-path:none}
+#guild-open.available:after,.daily-ready i:after{border-radius:0;box-shadow:0 0 0 1px #ffc786}
+body .choices button:not(:disabled),body #ten,body .atlas-btn.go{border:2px solid #eac578}
+body .choices #single{background:linear-gradient(#a66cf5 0 48%,#9251e2 48% 85%,#773dd0 85%);border-color:#d7abff;text-shadow:0 2px #4c2981}
+body .choices #ten,body .atlas-btn.go:not(:disabled){background:linear-gradient(#ffde82 0 48%,#ffc451 48% 85%,#f59d39 85%);border-color:#fff1af;color:#41203a;text-shadow:0 1px #ffeb99}
+body .atlas-btn.go:disabled{border-color:#4f4766;color:#b3acc6}
+body .choices button{font-size:18px;padding:9px 0 10px}
+body .choices span{font-size:15px}
+#price-tip,#btn-summon-max{font-family:var(--px);font-size:14px}
+body .quest{clip-path:var(--notch);border:2px solid #866880;box-shadow:var(--bevel)}
+body .quest.ready{border-color:var(--gold)}
+.quest>i pixel-icon{width:44px;height:44px}
+.quest small,.caption b,#stage-display{font-size:13px}
+.quest b,.quest strong{font-size:16px}
+body .dock{gap:6px;background:#14142b;padding:6px}
+body .dock button{background:#262443;border:1px solid #504b75;text-shadow:0 2px #0e0b22}
+body .dock button:after{display:none}
+body .dock button#journeys-btn{background:#243654;border:1px solid #4e8dad}
+body .dock i pixel-icon{width:34px;height:34px;filter:drop-shadow(0 2px #0e0926)}
+body .dock i{position:relative}
+body .dock button{gap:6px}
+body .life{box-shadow:0 0 0 1px #e3d6ff97,0 3px #090c21}
+body .life>div{background:linear-gradient(#a0ffda 15%,#42deac 15% 48%,#1ab18d 48% 82%,#0f816d 82%)}
+body #hp-bar{background:linear-gradient(#ffaba6 15%,#ff6474 15% 48%,#ea3c63 48% 82%,#b9214c 82%)}
+body .life>div:after,.track>div:after,.progress>div:after{display:block;content:"";height:100%;background:repeating-linear-gradient(90deg,transparent 0 22px,#170a261f 22px 24px)}
+body .life span{font-size:13px;text-shadow:1px 1px #0d0c26,-1px 1px #0d0c26,1px -1px #0d0c26,-1px -1px #0d0c26}
+body .vitals strong{text-shadow:1px 2px #100d25,-1px -1px #100d25}
+body #lineup .face{box-shadow:inset 0 2px #ffffff29,inset 0 -3px #060418af;border-width:2px;clip-path:var(--cut)}
+body #lineup .face.captain{border-color:#ffcf76;background:linear-gradient(#39244a,#704048);box-shadow:inset 0 0 0 2px #885343}
+.face i{right:0;bottom:0;border:0;background-color:#130f28}
+.face i pixel-icon{width:20px;height:20px}
+#burst i pixel-icon{width:1.55em;height:1.55em}
+body .art h2{font-size:clamp(22px,2vw,29px)}
+body #star-path .star-face{border:none;clip-path:var(--cut)}
+body #star-path{border-color:#dba879}
+body #star-path:has(em){clip-path:none}
+body #star-path .guild-comet{color:var(--gold)}
+.daily-reward-icon :is(pixel-icon,.relic-img,.tiny-hero){width:100%;height:100%}
+.btn-wiki-close pixel-icon,.hall-top .square pixel-icon{width:22px;height:22px}
+.shard,.guild-token,.guild-comet{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+#guild-purse pixel-icon,.purse pixel-icon,.guild-balance pixel-icon,.guild-step pixel-icon{width:22px;height:22px}
+body .atlas-btn.selected{background:#563c8d;border-color:#c7a8ff}
+body .atlas-btn{font-size:15px}
+body .positions button.picked,body .smith-slots button[aria-pressed=true],body #shelf button[aria-pressed=true],body .rune-options button[aria-pressed=true],body .target.picked{box-shadow:inset 0 0 0 2px #ffa5418f!important;border-color:#ffcf82}
+body .target .star-face{mask:none;margin-bottom:1px}
+body .target{padding-bottom:6px}
+body .target.picked:before{z-index:1}
+body #hero-face .star-face{border-radius:50%!important}
+body .option input,body input[type=checkbox]{appearance:none;width:21px;height:21px;display:inline-block;background:#14102b;border:2px solid #8375b0;border-radius:0;cursor:pointer}
+body input[type=checkbox]:checked{background:#26254e url(assets/world/sigils.png) 71.42857% 100%/800% 400%;image-rendering:pixelated}
+@media(max-width:1100px){
+    body .dock button{font-size:14px;gap:4px}
+    body .dock i pixel-icon{width:28px;height:28px}
+    body .dock small{font-size:11px}
+}
+@media(max-width:880px){
+    body .dock{gap:3px;padding:5px 4px}
+    body .dock button{font-size:12px;gap:2px}
+    body .topbar h1 span,body .topbar h1 b{font-size:16px}
+    body .dock i pixel-icon{width:30px;height:30px}
+    body .art h2{font-size:24px}
+    .topbar .resource pixel-icon,.topbar .square pixel-icon{width:20px;height:20px}
+    .face i pixel-icon{width:15px;height:15px}
+}
+@media(max-width:600px){
+    body .choices button{font-size:16px}
+    .quest small,.caption b,#stage-display{font-size:11px}
+    body .life span{font-size:11px}
+    body .vitals strong{font-size:12px}
+    body .atlas-btn{font-size:13px}
+    body .target{font-size:12px}
+    .quest>i pixel-icon{width:34px;height:34px}
+}
+@media(max-width:390px){
+    body .dock button{font-size:11px}
+    body .topbar h1 span,body .topbar h1 b{font-size:14px}
+    body .dock i pixel-icon{width:26px;height:26px}
+}
+@media(max-width:350px){
+    body .dock button{font-size:10px}
+    body .dock {padding-inline:1px;gap:1px}
+    body .art h2{font-size:20px}
+    body .atlas-btn{font-size:12px}
+}
+#particles,#summon-fx{image-rendering:pixelated}
+.char-card .char-portrait-square img,.gear-portrait img,.char-portrait img{image-rendering:pixelated}
+#guild-open i pixel-icon,.quest>i pixel-icon,.dock i pixel-icon{filter:drop-shadow(0 2px #10091d)}

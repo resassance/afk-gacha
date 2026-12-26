@@ -40,7 +40,7 @@ const treasures = [
     ['gem','star','#db92ff',['Слеза кометы','Comet Tear'],['Урон умений','Spell power'],10],
     ['spark','storm','#ffd37d',['Глаз бури','Storm Eye'],['Шанс крита','Crit chance'],2],
     ['mark','moon','#bb97ff',['Знак охоты','Hunter Sigil'],['Урон боссам','Boss damage'],9],
-    ['guard','frost','#75d2ff',['Печать льда','Ice Seal'],['Защита','Block'],3],
+    ['guard','frost','#75d2ff',['Печать льда','Ice Seal'],['Снижение урона','Damage reduction'],3],
     ['ash','flame','#ff817b',['Пепел феникса','Phoenix Ash'],['Крит. урон','Crit damage'],15],
     ['sun','star','#ffe3a4',['Солнце пустыни','Desert Sun'],['Урон по слабости','Weakness damage'],12]
 ];
@@ -49,7 +49,8 @@ const bonusFrom = id => {
     return data?.equipped.includes(id) ? data.levels[id] * treasures.find(t=>t[0]===id)[5] / 100 : 0;
 };
 const trainingBonus = kind => 1 + (player.atlas?.[kind] || 0) * .04;
-const trainingCost = level => Math.round(250 * Math.pow(1.24,level));
+const trainingCost = level => Math.round(250 + 70*level + 8*level**2 + .2*level**3);
+const tuneCost = level => Math.round(500*level**2*(1+(level-1)/6));
 const runTrial = () => activeRun()?.mode==='tower' ? (activeRun().level-1)%trials.length : -1;
 const runBoss = () => activeRun().wave === 3;
 const runDuration = 30;
@@ -103,7 +104,7 @@ function tune(id,equip){
         else if(a.equipped.length<2)a.equipped.push(id);
         else return showToast(say('Снимите один из двух артефактов','Unequip one of your two artifacts'));
     }else{
-        if(level>=10 || a.dust<level*3 || !spendGold(500*level**3))return;
+        if(level>=10 || a.dust<level*3 || !spendGold(tuneCost(level)))return;
         a.dust-=level*3;
         a.levels[id]++;
         a.upgrades++;
@@ -202,8 +203,8 @@ function resolveDungeon(run){
     if(run.trial){
         a.trialsWon++;
         reward.dust+=level*5;
-        reward.tokens=1;
-        player.tokens.legendary++;
+        reward.tokens=level;
+        guild().marks+=level;
     }
     addDust(reward.dust);
     run.rewards.push(reward);
@@ -245,12 +246,12 @@ function resolveRunTurn(){
     }else if(r.mode==='tower'){
         atlas().tower++;
         const dust=2+Math.floor(r.level/5);
-        const tokens=r.level%5===0?3:1;
+        const marks=r.level%5===0?15:5;
         addDust(dust);
-        player.tokens.legendary+=tokens;
+        guild().marks+=marks;
         const comet=r.level%3===0;
         if(comet)sky().comets++;
-        r.rewards.push({dust,tokens,comet});
+        r.rewards.push({dust,tokens:marks,comet});
         finishRun('complete');
     }else resolveDungeon(r);
 }
@@ -303,9 +304,11 @@ function expeditionHud(){
 
 function showAtlas(tab='hub'){
     pageKey=tab;
+    storyPreview=null;
     if(currentHall!=='expeditions')openHall('expeditions');
     byId('hall-content').scrollTop=0;
     drawAtlas();
+    turnPage(byId('expeditions'));
 }
 
 function refreshAtlas(sound=false){
@@ -319,7 +322,7 @@ function button(text,action,disabled=false,style=''){
     return '<button class="atlas-btn '+style+'" '+(disabled?'disabled':'')+' onclick="'+action+'">'+text+'</button>';
 }
 const coinPrice = n => icon('coin')+' '+Math.floor(n).toLocaleString(currentLang);
-const crystal = n => '<span class="shard">♦ '+n+'</span>';
+const crystal = n => '<span class="shard">'+icon('gem')+' '+n+'</span>';
 const guardian = mode => '<game-sprite class="guardian '+mode+'" data-kind="guardians" data-slot="'+places.indexOf(mode)+'"></game-sprite>';
 const artifactIcon = index => '<game-sprite class="artifact" data-kind="artifacts" data-slot="'+index+'"></game-sprite>';
 function mapCard(mode){
@@ -359,26 +362,79 @@ function mapPage(){
     if(activeRun())return '<h3>'+word(activeRun().mode)+'</h3><p>'+say('При выходе вы сохраните добычу завершённых заходов.','Leaving keeps rewards from completed runs.')+'</p>'+button(word('resume'),'closeHall()',false,'go')+button(word('leave'),'finishRun()');
     const controls=[1,5].map(n=>button('×'+n,'batch='+n+';challenge=false;drawAtlas()',false,!challenge&&batch===n?'selected':'')).join('');
     const hard=button(say('Испытание','Trial'),'challenge=true;batch=1;drawAtlas()',false,challenge?'selected':'');
-    const info=challenge?say('За 22 секунды снимите обе печати и победите босса. Храм — два блока мощных ударов. Гробница — один блок и умение. За победу ещё 5 осколков за глубину и легендарный жетон.','Break two seals and defeat the boss in 22 seconds. Temple — parry two heavy hits. Tomb — one parry and one spell. Earn 5 extra shards per depth plus one legendary token.'):
+    const info=challenge?say('За 22 секунды снимите обе печати и победите босса. Храм — два блока мощных ударов. Гробница — один блок и умение. За победу ещё 5 осколков и 1 жетон за каждую единицу глубины.','Break two seals and defeat the boss in 22 seconds. Temple — parry two heavy hits. Tomb — one parry and one spell. Earn 5 extra shards and 1 token per depth.'):
         say('Щит стоит 30 энергии и снижает урон двух ударов на 90%. Нажмите перед мощным ударом.','Guard costs 30 energy and reduces two hits by 90%. Time it before a heavy strike.');
     return '<div class="batch">'+say('Данжи','Dungeons')+controls+hard+'</div><div class="map-note">'+info+'</div><div class="atlas-grid">'+places.map(mapCard).join('')+'</div>';
 }
 
+const artifactEffects={
+    blade:['Усиливает обычные удары и умения всего отряда.','Boosts the party’s regular hits and skills.'],
+    heart:['Увеличивает запас HP отряда. Доля оставшегося здоровья сохраняется.','Raises party HP. Your current health percentage stays the same.'],
+    gem:['Усиливает только умение капитана.','Boosts only the captain’s skill.'],
+    spark:['Повышает базовый шанс крита обычной атаки. В Затишье криты отключены.','Raises the chance of a critical basic hit. Silence disables crits.'],
+    mark:['Усиливает удары и умения в боях с боссами.','Boosts attacks and skills against bosses.'],
+    guard:['Снижает урон каждого удара, даже без щита.','Reduces damage from every hit, even without Guard.'],
+    ash:['Увеличивает множитель крита обычной атаки. Сочетается с Глазом бури.','Raises the critical hit multiplier. Pairs well with Storm Eye.'],
+    sun:['Усиливает весь отряд, если стихия капитана совпадает со слабостью врага.','Boosts the party when the captain matches the enemy’s weakness.']
+};
+
+function findArtifact(depth){
+    selectedDepth.tomb=Math.min(depth,atlas().depth.tomb);
+    showAtlas('hub');
+    document.querySelector('.mapcard .scene.tomb')?.scrollIntoView({block:'center'});
+}
+
 function treasurePage(){
     const a=atlas();
-    const training=['strength','endurance'].map((kind,i)=>`<div class="training"><b>${i?'HP':getGearLabel('atk')} +${4*a[kind]}%</b>
-        ${button('+4% · '+coinPrice(trainingCost(a[kind])),"train('"+kind+"')",player.gold<trainingCost(a[kind]))}</div>`).join('');
+    const training=['strength','endurance'].map((kind,i)=>{
+        const cost=trainingCost(a[kind]);
+        const label=i?say('Здоровье','Health'):say('Атака','Attack');
+        return `<article class="training"><i>${icon(i?'heart':'power')}</i>
+            <b>${label}<small>+${4*a[kind]}% → +${4*(a[kind]+1)}%</small></b>
+            ${button(coinPrice(cost),"train('"+kind+"')",player.gold<cost,'go')}</article>`;
+    }).join('');
+    const equipped=[0,1].map(i=>{
+        const id=a.equipped[i], slot=treasures.findIndex(t=>t[0]===id);
+        if(slot<0)return '<div class="socket empty">'+icon('gem')+say('Свободно','Empty slot')+'</div>';
+        const [,,color,title,stat,value]=treasures[slot];
+        return `<button class="socket" style="--tint:${color}" onclick="tune('${id}',true)" aria-label="${say('Снять','Remove')} · ${tr(title)}">
+            ${artifactIcon(slot)}<span>${tr(title)}<small>${tr(stat)} +${a.levels[id]*value}%</small></span>${icon('close')}</button>`;
+    }).join('');
     const items=treasures.map(([id,symbol,color,title,stat,value],i)=>{
-        const level=a.levels[id];
-        const on=a.equipped.includes(id);
+        const level=a.levels[id]||0, on=a.equipped.includes(id), depth=1+Math.floor(i/2);
+        const next=level>0 && level<10;
+        const gold=tuneCost(level), dust=3*level;
+        const stats=id==='spark'?[say('Шанс крита','Crit chance'),12]:
+            id==='ash'?[say('Урон крита','Critical hit'),175]:
+            id==='sun'?[say('Бонус по слабости','Weakness bonus'),30]:[tr(stat),0];
+        const bonus=n=>stats[1]+n*value+'%';
+        const effect=level?bonus(level)+(next?' → '+bonus(level+1):''):bonus(1);
+        const unlocked=a.depth.tomb>=depth;
+        const source=say('Гробница · глубина ','Tomb · depth ')+depth;
+        let action;
+        if(!level){
+            action=button(icon(unlocked?'map':'lock')+source+' ›','findArtifact('+depth+')',!!activeRun());
+        }else{
+            action=button(on?say('Снять','Remove'):say('Надеть','Equip'),"tune('"+id+"',true)",false,on?'selected':'');
+            if(next)action+=button(word('improve')+' '+coinPrice(gold)+crystal(dust),"tune('"+id+"',false)",player.gold<gold||a.dust<dust,'go');
+        }
         return `<article class="treasure ${on?'worn':''}" style="--tint:${color}">
-            <div><i>${artifactIcon(i)}</i><span><b>${tr(title)}</b><small>${tr(stat)} +${value*(level||1)}%</small></span></div>
-            ${!level?'<small>'+word('tomb')+' · '+word('depth')+' '+(1+Math.floor(i/2))+'</small>':
-            button((on?say('Снять','Remove'):say('Надеть','Equip'))+' · '+level+'/10',"tune('"+id+"',true)",false,on?'selected':'')+
-            (level<10?button('↑ '+crystal(level*3)+' '+coinPrice(500*level**3),"tune('"+id+"',false)",player.gold<500*level**3||a.dust<3*level):'')}
+            <div><i>${artifactIcon(i)}</i><span><b>${tr(title)}</b>
+            <small>${on?say('Надет','Equipped'):level?say('В запасе','Stored'):say('Не найден','Undiscovered')}${level?' · '+level+'/10':''}</small></span></div>
+            <strong>${icon(symbol)} ${stats[0]} ${effect}</strong>
+            <p>${tr(artifactEffects[id])}</p><div class="steps">${action}</div>
         </article>`;
     }).join('');
-    return '<h3>'+word('training')+'</h3><div class="atlas-grid">'+training+'</div><h3>'+word('treasures')+' · '+a.equipped.length+'/2</h3><div class="atlas-grid">'+items+'</div>';
+    return `<section class="vault">
+        <h3>${say('Артефакты отряда','Party artifacts')} · ${a.equipped.length}/2</h3>
+        <div class="sockets">${equipped}</div>
+        <small>${say('Бонус дают только надетые предметы. Нажмите на предмет в ячейке, чтобы снять его бесплатно.','Only equipped artifacts grant bonuses. Tap a filled slot to remove its artifact for free.')}</small>
+        </section>
+        <h3>${word('training')}</h3>
+        <div class="atlas-grid">${training}</div>
+        <small class="training-hint">${say('Каждая тренировка навсегда прибавляет 4% всему отряду.','Each training session permanently adds 4% to the whole party.')}</small>
+        <h3>${say('Коллекция','Collection')} · ${Object.keys(a.levels).length}/${treasures.length}</h3>
+        <div class="atlas-grid vault-grid">${items}</div>`;
 }
 
 function resultPage(){
@@ -389,8 +445,8 @@ function resultPage(){
         if(treasure)prize+=artifactIcon(treasures.indexOf(treasure))+'<b style="color:'+treasure[2]+'">'+tr(treasure[3])+'</b>';
         if(reward.gear)prize+='<img src="assets/gears/'+reward.gear.id+'.png" alt="">'+localizedName(reward.gear)+' +'+reward.gear.bonus.toFixed(2)+' '+getGearLabel(reward.gear.type);
         if(reward.salvaged)prize+=say('Склад полон · разобрано','Full storage · salvaged');
-        if(reward.comet)prize+='✦ '+word('comet');
-        if(reward.tokens)prize+='🟡 ×'+reward.tokens;
+        if(reward.comet)prize+=comets(1);
+        if(reward.tokens)prize+=tokens(reward.tokens);
         return '<div class="prize">'+prize+'</div>';
     }).join('');
     const score=r.mode==='raid'?'<p>'+say('Урон ','Damage ')+points(r.score)+' · '+say('Фаз пройдено ','Phases cleared ')+r.phases+'</p>':'';
@@ -403,8 +459,9 @@ function drawAtlas(){
     if(currentHall!=='expeditions')return;
     const tabs=['hub','treasures','quests','medals'];
     const ready={quests:questStatus().ready || atlas().daily.tasks.some(dailyReady) || dailyBonus(atlas().daily),medals:awards.some(awardReady)};
+    byId('hall-icon').innerHTML=icon(({quests:'chest',medals:'crown',treasures:'gem'})[pageKey]||'map');
     byId('hall-name').textContent=word(pageKey==='result'?'expeditions':pageKey);
     byId('expeditions').innerHTML='<div class="atlas-nav">'+tabs.map(tab=>button(word(tab)+(ready[tab]?'<sup>●</sup>':''),"showAtlas('"+tab+"')",false,pageKey===tab?'selected':'')).join('')+'</div>'+
-        '<div class="purse">'+coinPrice(player.gold)+crystal(atlas().dust)+'</div>'+
+        '<div class="purse">'+coinPrice(player.gold)+crystal(atlas().dust)+tokens(guild().marks)+'</div>'+
         ({hub:mapPage,treasures:treasurePage,quests:journalPage,medals:medalsPage,result:resultPage})[pageKey]();
 }

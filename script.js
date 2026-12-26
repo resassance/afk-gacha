@@ -18,116 +18,112 @@ let currentLang = gameStorage.getItem('waifu_idle_lang') || 'ru';
 
 const I18N = {
     ru: {
-        wiki_title: "📖 Книга Воительниц", wiki_tab_heroes: "👸 Героини", wiki_tab_gear: "⚔️ Снаряжение",
+        wiki_title: "Справочник", wiki_tab_heroes: "Героини", wiki_tab_gear: "Снаряжение",
         stat_gold: "Монеты", stat_bm: "Общая БМ Отряда", stat_tokens: "Жетоны", stat_unique: "Собрано Тян",
-        btn_wiki: "📖 Справочник", btn_fullscreen: "⛶ Полный экран", btn_settings: "⚙️ Настройки",
-        squad_title: "⚔️ Тактический статус отряда",
+        btn_wiki: "Справочник", btn_fullscreen: "Полный экран", btn_settings: "Настройки",
+        squad_title: "Тактический статус отряда",
         lbl_win_streak: "Побед подряд:", lbl_max_streak: "Рекорд серии:",
         lbl_time_alive: "Живут без смертей:", lbl_total_time: "Общее время жизни:",
-        mythic_title: "👑 Обитель Мифических Богинь", mythic_auto: "⚙️ Автоприменение активных способностей",
-        mythic_shop_title: "🏪 Измерительная Лавка Артефактов",
-        mythic_buy_atk: "🌌 Меч Бездны (1,000,000 монет)", mythic_buy_hp: "👑 Щит Этернала (1,000,000 монет)", mythic_buy_gold: "💎 Рог Изобилия (1,000,000 монет)",
+        mythic_title: "Обитель богинь", mythic_auto: "Автоприменение активных способностей",
+        mythic_shop_title: "Лавка реликвий · максимальный бонус",
+        mythic_buy_atk: "Меч Бездны (120 000 монет)", mythic_buy_hp: "Щит Этернала (120 000 монет)", mythic_buy_gold: "Рог Изобилия (120 000 монет)",
         mythic_squad: "Мифический отряд",
         banner_title: "Молитва Прекрасных Воительниц",
         banner_subtitle: "Выберите цель призыва. Соберите сильнейший отряд для покорения подземелий.",
         btn_summon_x1: "Призыв x1", btn_summon_x10: "Призыв x10",
-        forge_common: "🟢 Обычная Ковка", forge_rare: "🔵 Редкая Ковка", forge_epic: "🟣 Эпическая Ковка", forge_legendary: "🟡 Легендарная Ковка", forge_mythic: "👑 Мифический крафт",
-        forge_cost_c: "Стоимость: 10 🟢", forge_cost_r: "Стоимость: 10 🔵", forge_cost_e: "Стоимость: 10 🟣", forge_cost_l: "Стоимость: 5 🟡", forge_cost_m: "Стоимость: 20 🟡 легендарных жетонов",
-        rarity_common: "🟢 Обычный", rarity_rare: "🔵 Редкий", rarity_epic: "🟣 Эпический", rarity_legendary: "🟡 Легендарный", rarity_mythic: "👑 Мифический",
+        rarity_common: "Обычный", rarity_rare: "Редкий", rarity_epic: "Эпический", rarity_legendary: "Легендарный", rarity_mythic: "Мифический",
         daily_open: "Ежедневный бонус", daily_title: "Дары семи дней", daily_subtitle: "Возвращайтесь каждый день за новым даром", daily_subtitle_ready: "Нажмите на подсвеченную награду, чтобы забрать её", daily_day: "День {n}",
         daily_prev: "Предыдущие награды", daily_next: "Следующие награды", daily_scroll_hint: "Листайте, чтобы увидеть все семь наград",
-        daily_reward_1: "1 000 монет", daily_reward_2: "Мифический артефакт", daily_reward_3: "Мифический герой", daily_reward_3_fallback: "25 000 монет", daily_reward_tokens: "20 легендарных жетонов", daily_reward_7: "Атака и здоровье ×2",
+        daily_reward_1: "1 000 монет", daily_reward_2: "Мифический артефакт", daily_reward_3: "Мифический герой", daily_reward_3_fallback: "25 000 монет", daily_reward_tokens: "15 жетонов гильдии", daily_reward_7: "2 кометы",
         daily_claim: "Забрать награду", daily_claimed: "Получено сегодня", daily_hint_ready: "Награда ждёт вас!", daily_hint_wait: "Следующая награда завтра", daily_locked: "Откроется после 3-го этапа",
-        daily_toast_coins: "Ежедневный дар: +1 000 монет!", daily_toast_artifact: "Ежедневный дар: мифический артефакт {name}!", daily_toast_hero: "Ежедневный дар: мифический герой {name}!", daily_toast_tokens: "Ежедневный дар: +20 легендарных жетонов!", daily_toast_power: "Атака и здоровье удвоены!", daily_toast_duplicate: "Все мифические герои уже собраны: +25 000 монет!",
-        offline_toast: "💰 Пока вас не было ({time}), получено {coins} монет!", unique: "УНИКАЛЬНЫЙ", max_rank: "МАКС", btn_max: "МАКС ▲",
-        reforge_title: "Мастерская утилизации и сортировки реликвий",
-        reforge_c: "Скрестить 3x Обычный", reforge_r: "Скрестить 3x Редкий", reforge_e: "Скрестить 3x Эпический",
-        reforge_ad_btn: "🎬 Бонусная перековка (реклама)",
-        warehouse_free: "Свободный склад по разрядам редкости:",
+        daily_toast_coins: "Ежедневный дар: +1 000 монет!", daily_toast_artifact: "Ежедневный дар: {name}!", daily_toast_hero: "Ежедневный дар: мифический герой {name}!", daily_toast_tokens: "Ежедневный дар: +15 жетонов гильдии!", daily_toast_power: "Получено 2 кометы!", daily_toast_duplicate: "Все мифические герои уже собраны: +25 000 монет!",
+        offline_toast: "Караван за {time} принёс {coins} монет!", unique: "УНИКАЛЬНЫЙ", max_rank: "МАКС", btn_max: "МАКС",
+        reforge_title: "Перековка реликвий",
+        reforge_c: "3 обычные", reforge_r: "3 редкие", reforge_e: "3 эпические",
+        reforge_ad_btn: "Бонусная перековка (реклама)",
+        warehouse_free: "Свободные реликвии",
         inv_title: "Ваш Боевой Отряд", inv_subtitle: "Откройте карточку, чтобы выбрать реликвию.",
         btn_equip_all: "Экипировать весь отряд",
         btn_accept: "Принять",
-        overflow_title: "🚨 Оружейная переполнена!",
-        overflow_subtitle: "Вы выбили новый предмет, но в инвентаре нет свободного места. Выберите действие:",
-        overflow_sell: "💰 Продать этот трофей", overflow_claim: "📥 Забрать трофей",
-        overflow_manage: "Освободите место:",
-        settings_title: "⚙️ Настройки", settings_lang_title: "Язык", settings_lang_desc: "Переключить язык интерфейса игры.",
+        overflow_title: "Склад заполнен",
+        overflow_subtitle: "Продайте или перекуйте свободные реликвии той же редкости. Надетые и защищённые предметы здесь скрыты.",
+        overflow_sell: "Продать трофей", overflow_claim: "Забрать трофей",
+        overflow_manage: "Как забрать трофей",
+        settings_title: "Настройки", settings_lang_title: "Язык", settings_lang_desc: "Переключить язык интерфейса игры.",
         settings_reset_title: "Сброс прогресса",
         settings_reset_desc: "Полностью удаляет всех героинь, снаряжение, монеты и прогресс по этажам. Действие необратимо.",
-        settings_reset_btn: "🗑️ Полный сброс прогресса", btn_close: "Закрыть",
+        settings_reset_btn: "Полный сброс прогресса", btn_close: "Закрыть",
         settings_tutorial_title: "Обучение", settings_tutorial_desc: "Показать вступительное обучение ещё раз.",
-        settings_tutorial_btn: "📖 Показать обучение",
+        settings_tutorial_btn: "Показать обучение",
         ad_freeze_title: "Показ рекламы...", ad_freeze_sub: "Игра возобновится сразу после закрытия рекламного блока",
         ad_warning_title: "Реклама через: {n}",
         gold_per_sec: "сек", stage_word: "ЭТАП", rest_word: "ОТДЫХ",
         gacha_result_title: "Призыв воительниц (x{n})", forge_result_title: "Кузня: Выковано реликвий (x{n})",
         no_gear_empty: "Пусто", none_gear_option: "Без реликвии",
-        btn_ability_ready: "✨ Использовать способность", btn_ability_cd: "⏳ Перезарядка: {n}с",
-        btn_ability_ad_now: "🎬 Активировать сейчас (реклама)",
-        btn_copy: "🧬 Копия за {cost} {emoji}", btn_equip_rec: "🎯 Экипировать рекомендуемое",
+        btn_ability_ready: "Использовать способность", btn_ability_cd: "Перезарядка: {n}с",
+        btn_ability_ad_now: "Активировать сейчас (реклама)",
+        btn_equip_rec: "Экипировать рекомендуемое",
         squad_count: "В строю: {n} тян", squad_bm: "Общая БМ: {n}",
         atk_per_sec: "АТК/с", enemy_bm: "БМ Врага: {n}",
         camp_status: "Время стоянки: {n} сек", camp_info: "Зона отдыха. Здоровье отряда зафиксировано на 100%. Идет поиск вещей...",
         battle_info: "Атака отряда: {atk} АТК/сек | Сила монстра: {matk} АТК/сек | +{gold} монеты/с",
-        mythic_timer: "До прихода следующей мифической сущности: {m} мин {s} сек",
-        mythic_speedup_ad_btn: "🎬 Ускорить приход на 1 минуту (реклама)",
-        gold_boost_ad_btn: "🎬 Золото/сек x2 за рекламу", gold_boost_active: "💰 Золото/сек x2: {m} мин {s} сек",
-        ad_summon_btn: "📺 Призыв за рекламу ({n})",
+        mythic_timer: "До встречи · {m} мин {s} сек",
+        mythic_speedup_ad_btn: "Ускорить приход на 1 минуту (реклама)",
+        gold_boost_ad_btn: "Золото/сек x2 за рекламу", gold_boost_active: "Золото/сек x2: {m} мин {s} сек",
+        ad_summon_btn: "Призыв за рекламу ({n})",
         toast_not_enough_gold: "Недостаточно монет для призыва!",
-        toast_gear_sold: "💰 Реликвия продана за +{price} монет!",
-        toast_gear_looted: "⚔️ Выбит трофей: {name} (+{bonus} {label})!",
-        toast_gear_added_inv: "⚔️ Предмет добавлен в арсенал (+{bonus} {label})!",
-        toast_gear_sold_immediate: "💰 Новый трофей сразу продан за +{price} монет!",
-        toast_old_gear_sold: "💰 Старая реликвия продана за +{price} монет!",
-        toast_reforge_evo: "✨ Успешная эволюция! Получена редкость {tier}!",
-        toast_reforge_done: "🔨 Перековка завершена. Получена редкость {tier}",
-        toast_reforge_evo2: "✨ Великолепный исход! Реликвия эволюционировала в {tier}!",
-        toast_reforge_done2: "🔨 Перековка завершена. Получен предмет редкости {tier}",
-        toast_reforge_bulk: "🔨 Массовая перековка {tier}: {n}x, эволюций в след. редкость: {evo}",
-        toast_not_enough_tokens: "Недостаточно жетонов! Требуется {cost} {emoji}",
+        toast_gear_sold: "Реликвия продана за +{price} монет!",
+        toast_gear_looted: "Выбит трофей: {name} (+{bonus} {label})!",
+        toast_gear_added_inv: "Предмет добавлен в арсенал (+{bonus} {label})!",
+        toast_gear_sold_immediate: "Новый трофей сразу продан за +{price} монет!",
+        toast_old_gear_sold: "Старая реликвия продана за +{price} монет!",
+        toast_reforge_evo: "Успешная эволюция! Получена редкость {tier}!",
+        toast_reforge_done: "Перековка завершена. Получена редкость {tier}",
+        toast_reforge_evo2: "Великолепный исход! Реликвия эволюционировала в {tier}!",
+        toast_reforge_done2: "Перековка завершена. Получен предмет редкости {tier}",
+        toast_reforge_bulk: "Массовая перековка {tier}: {n}x, эволюций в след. редкость: {evo}",
         toast_max_breakthrough: "Максимальный уровень прорыва!",
-        toast_copy_bought: "🧬 Успешно куплена копия персонажа! Прогресс: x{n}",
+        toast_copy_bought: "Успешно куплена копия персонажа! Прогресс: x{n}",
         toast_no_gear_available: "Нет доступного снаряжения для экипировки",
-        toast_equipped: "✅ Экипировано: {name}",
-        toast_equipped_all: "🎯 Рекомендованное снаряжение экипировано всему отряду!",
-        toast_mythic_hero: "👑 В отряд снизошла МИФИЧЕСКАЯ богиня: {name}!",
-        toast_mythic_all_collected: "✨ Все мифические богини собраны! Выдано утешение: +25,000 монет!",
-        toast_mythic_reserved: "Герой третьего дня ждёт награды: +25 000 монет вместо выдачи по таймеру!",
-        toast_mythic_artifact: "✨ Абсолютный резонанс! Найден МИФИЧЕСКИЙ артефакт: {name}!",
+        toast_equipped: "Экипировано: {name}",
+        toast_equipped_all: "Рекомендованное снаряжение экипировано всему отряду!",
+        toast_mythic_hero: "В отряд снизошла МИФИЧЕСКАЯ богиня: {name}!",
+        toast_mythic_all_collected: "Все мифические богини собраны! Выдано утешение: +3,000 монет!",
+        toast_mythic_reserved: "Герой третьего дня ждёт награды: +3 000 монет вместо выдачи по таймеру!",
+        toast_mythic_artifact: "Абсолютный резонанс! Найден МИФИЧЕСКИЙ артефакт: {name}!",
         toast_no_camp_kill: "Нельзя истреблять костры!",
-        toast_annihilate: "🌌 Пространство разорвано! Враг моментально аннигилирован!",
-        toast_loot_luck: "🎰 Удача улыбнулась: выдан предмет {name}!",
-        toast_not_enough_gold_shop: "Недостаточно монет! Лавка требует 1,000,000 монет.",
-        toast_shop_bought: "🏪 Куплено из лавки Вельзевул: {name}!",
-        toast_defeat: "💀 Отряд повержен! Серия побед обнулена. Отступление на 1 этап назад.",
-        toast_boss_win: "🏆 БОСС побежден! Серия побед подряд: {n}",
-        toast_win: "⚔️ Враг повержен! Серия побед подряд: {n}",
-        toast_campfire_gear: "🔥 Костер согрел: найдена экипировка {name} (+{bonus} {label})!",
-        toast_phoenix: "💖 Феникс восстал из пепла! ХП отряда полностью восстановлено!",
-        toast_ad_reward: "📺 Реклама просмотрена! Начислен бонусный призыв: x{n}!",
+        toast_annihilate: "Пространство разорвано! Враг моментально аннигилирован!",
+        toast_loot_luck: "Удача улыбнулась: выдан предмет {name}!",
+        toast_not_enough_gold_shop: "Недостаточно монет! Лавка требует 120 000 монет.",
+        toast_shop_bought: "Куплено из лавки Вельзевул: {name}!",
+        toast_defeat: "Отряд повержен! Серия побед обнулена. Отступление на 1 этап назад.",
+        toast_boss_win: "БОСС побежден! Серия побед подряд: {n}",
+        toast_win: "Враг повержен! Серия побед подряд: {n}",
+        toast_campfire_gear: "Костер согрел: найдена экипировка {name} (+{bonus} {label})!",
+        toast_phoenix: "Феникс восстал из пепла! ХП отряда полностью восстановлено!",
+        toast_ad_reward: "Реклама просмотрена! Начислен бонусный призыв: x{n}!",
         toast_ad_unavailable: "Реклама сейчас недоступна, попробуйте позже.",
-        toast_ad_reforge: "📺 Реклама просмотрена! Получена бонусная реликвия: {name}",
-        toast_ad_gold_boost: "📺 Реклама просмотрена! Золото/сек x2 на {m} мин!",
-        toast_ad_mythic_speedup: "📺 Реклама просмотрена! Приход мифической сущности ускорен на {m} мин!",
-        toast_ad_mythic_cd_reset: "📺 Реклама просмотрена! Способность снова готова к использованию!",
+        toast_ad_reforge: "Реклама просмотрена! Получена бонусная реликвия: {name}",
+        toast_ad_gold_boost: "Реклама просмотрена! Золото/сек x2 на {m} мин!",
+        toast_ad_mythic_speedup: "Реклама просмотрена! Приход мифической сущности ускорен на {m} мин!",
+        toast_ad_mythic_cd_reset: "Реклама просмотрена! Способность снова готова к использованию!",
         confirm_reset1: "Вы уверены? Это НАВСЕГДА удалит весь прогресс: героинь, снаряжение, монеты, жетоны и этаж. Отменить будет нельзя.",
         confirm_reset2: "Точно-точно? Это последнее предупреждение - прогресс будет стёрт безвозвратно.",
-        confirm_title: "⚠️ Подтверждение", confirm_yes: "Да", confirm_no: "Отмена",
+        confirm_title: "Подтверждение", confirm_yes: "Сбросить", confirm_no: "Отмена",
         alert_warehouse_full_rarity: "Склад этой редкости всё ещё полон!",
         alert_forge_full: "Ваша оружейная для редкости {tier} забита! Максимум: {n} шт.",
-        alert_not_enough_tokens_or_space: "Недостаточно жетонов {tier} или нет свободного места!",
         alert_need3_reforge: "Нужны 3 свободные реликвии без защиты · {tier}",
         alert_mythic_full: "Оружейная мификов переполнена!",
-        wiki_rank: "Ранг", wiki_mythic_rank: "👑 МИФИЧЕСКИЙ РАНГ",
-        wiki_owned: "✅ Открыта (копий: {n}/10)", wiki_owned_mythic: "✅ Получена", wiki_locked: "🔒 Закрыта",
+        wiki_rank: "Ранг", wiki_mythic_rank: "МИФИЧЕСКИЙ РАНГ",
+        wiki_owned: "Копии {n}/10", wiki_owned_mythic: "Получена", wiki_locked: "Закрыта",
         wiki_base_stats: "Базовые (1 копия): АТК {atk} | ХП {hp} | ЗОЛ +{gold}/с",
         wiki_base_stats_m: "Базовые: АТК {atk} | ХП {hp} | ЗОЛ +{gold}/с",
         wiki_effect: "Эффект: {desc}",
-        wiki_best_mythic: "💠 Лучший мифик-артефакт: {name} ({label}, +{pct}% к итогу) — {reason}",
-        wiki_copy_stats: "📊 Статы по количеству копий", wiki_copies: "Копий",
+        wiki_best_mythic: "Лучший мифик-артефакт: {name} ({label}, +{pct}% к итогу) — {reason}",
+        wiki_copy_stats: "Статы по количеству копий", wiki_copies: "Копий",
         wiki_10th_copy_note: "на 10 копии срабатывает \"{desc}\"",
         wiki_rank_suffix: "Ранг", wiki_mythic_rank: "МИФИЧЕСКИЙ РАНГ",
-        wiki_status_obtained: "Получена", wiki_status_unlocked: "Открыта (копий: {n}/10)", wiki_status_locked: "Закрыта",
+        wiki_status_obtained: "Получена", wiki_status_unlocked: "Копии {n}/10", wiki_status_locked: "Закрыта",
         wiki_base_stats: "Базовые{copy}:", wiki_one_copy: " (1 копия)",
         wiki_effect_label: "Эффект:",
         wiki_best_mythic_gear: "Лучший мифик-артефакт:", wiki_to_total: "к итогу",
@@ -136,133 +132,129 @@ const I18N = {
         wiki_bonus_range: "Диапазон бонуса: от {min} до {max}",
         wiki_range: "Диапазон бонуса: от {min} до {max} {label}{pct}",
         reason_gold_synergy: "синергия с золотой пассивкой", reason_atk_synergy: "синергия с атакующей пассивкой", reason_best_stat: "сильнейшая сторона героини",
-        mythic_active_annihilate: "🌌 Аннигиляция Врага", mythic_active_loot: "🎰 Призыв Сокровища",
-        gear_picker_label: "⚔️ Снаряжение", stage_prefix: "ЭТАП 1",
+        mythic_active_annihilate: "Аннигиляция Врага", mythic_active_loot: "Призыв Сокровища",
+        gear_picker_label: "Снаряжение", stage_prefix: "ЭТАП 1",
         health_point: "ХП",
         onboarding_skip: "Пропустить", onboarding_next: "Далее", onboarding_prev: "Назад", onboarding_start: "Начать игру!",
-        onb_1_title: "💰 Трать золото на призыв",
-        onb_2_title: "⚔️ Команда автоматически сражается с монстрами",
-        onb_3_title: "🛠️ Улучшайте команду",
+        onb_1_title: "Трать золото на призыв",
+        onb_2_title: "Команда автоматически сражается с монстрами",
+        onb_3_title: "Улучшайте команду",
         onb_3_b1: "Получайте снаряжение и экипируйте им персонажей",
         onb_3_b2: "Выбивайте дубли персонажей через призыв",
-        onb_4_title: "💎 Всё в игре имеет редкость",
+        onb_4_title: "Всё в игре имеет редкость",
         onb_4_b1: "Перековывайте снаряжение в более высокую редкость",
         onb_4_b2: "Более редкие персонажи сильнее",
-        onb_5_title: "👑 Разблокируй мифическую редкость",
+        onb_5_title: "Разблокируй мифическую редкость",
         onb_5_b1: "Мифические богини имеют лучшие способности!",
         onb_5_b2: "Мифические артефакты усиливают в разы лучше!"
     },
     en: {
-        wiki_title: "📖 Book of Warriors", wiki_tab_heroes: "👸 Heroines", wiki_tab_gear: "⚔️ Gear",
+        wiki_title: "Codex", wiki_tab_heroes: "Heroines", wiki_tab_gear: "Gear",
         stat_gold: "Coins", stat_bm: "Total Squad CP", stat_tokens: "Tokens", stat_unique: "Heroines Collected",
-        btn_wiki: "📖 Codex", btn_fullscreen: "⛶ Fullscreen", btn_settings: "⚙️ Settings",
-        squad_title: "⚔️ Squad Tactical Status",
+        btn_wiki: "Codex", btn_fullscreen: "Fullscreen", btn_settings: "Settings",
+        squad_title: "Squad Tactical Status",
         lbl_win_streak: "Wins in a row:", lbl_max_streak: "Best streak:",
         lbl_time_alive: "Alive without deaths:", lbl_total_time: "Total time alive:",
-        mythic_title: "👑 Hall of Mythic Goddesses", mythic_auto: "⚙️ Auto-use active abilities",
-        mythic_shop_title: "🏪 Dimensional Artifact Shop",
-        mythic_buy_atk: "🌌 Blade of the Abyss (1,000,000 coins)", mythic_buy_hp: "👑 Aegis of the Eternal (1,000,000 coins)", mythic_buy_gold: "💎 Horn of Plenty (1,000,000 coins)",
+        mythic_title: "Hall of Mythic Goddesses", mythic_auto: "Auto-use active abilities",
+        mythic_shop_title: "Relic shop · maximum bonus",
+        mythic_buy_atk: "Blade of the Abyss (120,000 coins)", mythic_buy_hp: "Aegis of the Eternal (120,000 coins)", mythic_buy_gold: "Horn of Plenty (120,000 coins)",
         mythic_squad: "Mythic Squad",
         banner_title: "Prayer of the Beautiful Warriors",
         banner_subtitle: "Pick your summon target. Gather the strongest squad to conquer the dungeons.",
         btn_summon_x1: "Summon x1", btn_summon_x10: "Summon x10",
-        forge_common: "🟢 Common Forging", forge_rare: "🔵 Rare Forging", forge_epic: "🟣 Epic Forging", forge_legendary: "🟡 Legendary Forging", forge_mythic: "👑 Mythic crafting",
-        forge_cost_c: "Cost: 10 🟢", forge_cost_r: "Cost: 10 🔵", forge_cost_e: "Cost: 10 🟣", forge_cost_l: "Cost: 5 🟡", forge_cost_m: "Cost: 20 🟡 legendary tokens",
-        rarity_common: "🟢 Common", rarity_rare: "🔵 Rare", rarity_epic: "🟣 Epic", rarity_legendary: "🟡 Legendary", rarity_mythic: "👑 Mythic",
+        rarity_common: "Common", rarity_rare: "Rare", rarity_epic: "Epic", rarity_legendary: "Legendary", rarity_mythic: "Mythic",
         daily_open: "Daily reward", daily_title: "Seven Days of Gifts", daily_subtitle: "Come back each day for a new gift", daily_subtitle_ready: "Tap the highlighted reward to claim it", daily_day: "Day {n}",
         daily_prev: "Previous rewards", daily_next: "Next rewards", daily_scroll_hint: "Scroll to see all seven rewards",
-        daily_reward_1: "1,000 coins", daily_reward_2: "Mythic artifact", daily_reward_3: "Mythic hero", daily_reward_3_fallback: "25,000 coins", daily_reward_tokens: "20 legendary tokens", daily_reward_7: "Attack and HP ×2",
+        daily_reward_1: "1,000 coins", daily_reward_2: "Mythic artifact", daily_reward_3: "Mythic hero", daily_reward_3_fallback: "25,000 coins", daily_reward_tokens: "15 guild tokens", daily_reward_7: "2 comets",
         daily_claim: "Claim reward", daily_claimed: "Claimed today", daily_hint_ready: "Your reward is ready!", daily_hint_wait: "Next reward tomorrow", daily_locked: "Unlocks after stage 3",
-        daily_toast_coins: "Daily gift: +1,000 coins!", daily_toast_artifact: "Daily gift: mythic artifact {name}!", daily_toast_hero: "Daily gift: mythic hero {name}!", daily_toast_tokens: "Daily gift: +20 legendary tokens!", daily_toast_power: "Attack and HP doubled!", daily_toast_duplicate: "All mythic heroes are already collected: +25,000 coins!",
-        offline_toast: "💰 While you were away ({time}), you earned {coins} coins!", unique: "UNIQUE", max_rank: "MAX", btn_max: "MAX ▲",
-        reforge_title: "Relic Salvage & Sorting Workshop",
+        daily_toast_coins: "Daily gift: +1,000 coins!", daily_toast_artifact: "Daily gift: {name}!", daily_toast_hero: "Daily gift: mythic hero {name}!", daily_toast_tokens: "Daily gift: +15 guild tokens!", daily_toast_power: "Received 2 comets!", daily_toast_duplicate: "All mythic heroes are already collected: +25,000 coins!",
+        offline_toast: "Caravan haul ({time}) · {coins} coins!", unique: "UNIQUE", max_rank: "MAX", btn_max: "MAX",
+        reforge_title: "Reforge relics",
         reforge_c: "Combine 3x Common", reforge_r: "Combine 3x Rare", reforge_e: "Combine 3x Epic",
-        reforge_ad_btn: "🎬 Bonus reforge (ad)",
-        warehouse_free: "Free storage by rarity tier:",
+        reforge_ad_btn: "Bonus reforge (ad)",
+        warehouse_free: "Stored relics",
         inv_title: "Your Heroine Squad", inv_subtitle: "Expand a card to equip a relic.",
         btn_equip_all: "Equip entire party",
         btn_accept: "Accept",
-        overflow_title: "🚨 Armory is full!",
-        overflow_subtitle: "You found a new item, but there's no free inventory space. Choose an action:",
-        overflow_sell: "💰 Sell this trophy", overflow_claim: "📥 Claim trophy",
-        overflow_manage: "Free up space:",
-        settings_title: "⚙️ Settings", settings_lang_title: "Language", settings_lang_desc: "Switch the game's interface language.",
+        overflow_title: "Armory is full!",
+        overflow_subtitle: "Sell or combine spare relics of the same rarity. Equipped and locked items are hidden.",
+        overflow_sell: "Sell this trophy", overflow_claim: "Claim trophy",
+        overflow_manage: "How to keep your trophy",
+        settings_title: "Settings", settings_lang_title: "Language", settings_lang_desc: "Switch the game's interface language.",
         settings_reset_title: "Reset Progress",
         settings_reset_desc: "Permanently deletes all heroines, gear, coins and floor progress. This cannot be undone.",
-        settings_reset_btn: "🗑️ Full progress reset", btn_close: "Close",
+        settings_reset_btn: "Full progress reset", btn_close: "Close",
         settings_tutorial_title: "Tutorial", settings_tutorial_desc: "Show the intro tutorial again.",
-        settings_tutorial_btn: "📖 Show tutorial",
+        settings_tutorial_btn: "Show tutorial",
         ad_freeze_title: "Showing ad...", ad_freeze_sub: "The game will resume right after the ad closes",
         ad_warning_title: "Ad in: {n}",
         gold_per_sec: "sec", stage_word: "STAGE", rest_word: "REST",
         gacha_result_title: "Summon results (x{n})", forge_result_title: "Forge: Relics crafted (x{n})",
         no_gear_empty: "Empty", none_gear_option: "No relic",
-        btn_ability_ready: "✨ Use ability", btn_ability_cd: "⏳ Cooldown: {n}s",
-        btn_ability_ad_now: "🎬 Activate now (ad)",
-        btn_copy: "🧬 Copy for {cost} {emoji}", btn_equip_rec: "🎯 Equip recommended",
+        btn_ability_ready: "Use ability", btn_ability_cd: "Cooldown: {n}s",
+        btn_ability_ad_now: "Activate now (ad)",
+        btn_equip_rec: "Equip recommended",
         squad_count: "In formation: {n}", squad_bm: "Total power: {n}",
         atk_per_sec: "ATK/s", enemy_bm: "Enemy power: {n}",
         camp_status: "Camp time: {n} sec", camp_info: "Resting zone. Squad HP locked at 100%. Searching for loot...",
         battle_info: "Squad attack: {atk} ATK/sec | Monster power: {matk} ATK/sec | +{gold} coins/s",
-        mythic_timer: "Next mythic entity arrives in: {m} min {s} sec",
-        mythic_speedup_ad_btn: "🎬 Speed up by 1 minute (ad)",
-        gold_boost_ad_btn: "🎬 Gold/sec x2 for ad", gold_boost_active: "💰 Gold/sec x2: {m} min {s} sec",
-        ad_summon_btn: "📺 Ad summon ({n})",
+        mythic_timer: "Next encounter · {m} min {s} sec",
+        mythic_speedup_ad_btn: "Speed up by 1 minute (ad)",
+        gold_boost_ad_btn: "Gold/sec x2 for ad", gold_boost_active: "Gold/sec x2: {m} min {s} sec",
+        ad_summon_btn: "Ad summon ({n})",
         toast_not_enough_gold: "Not enough coins to summon!",
-        toast_gear_sold: "💰 Relic sold for +{price} coins!",
-        toast_gear_looted: "⚔️ Trophy dropped: {name} (+{bonus} {label})!",
-        toast_gear_added_inv: "⚔️ Item added to armory (+{bonus} {label})!",
-        toast_gear_sold_immediate: "💰 New trophy sold instantly for +{price} coins!",
-        toast_old_gear_sold: "💰 Old relic sold for +{price} coins!",
-        toast_reforge_evo: "✨ Successful evolution! Got tier {tier}!",
-        toast_reforge_done: "🔨 Reforge complete. Got tier {tier}",
-        toast_reforge_evo2: "✨ Splendid outcome! Relic evolved into {tier}!",
-        toast_reforge_done2: "🔨 Reforge complete. Got a {tier} item",
-        toast_reforge_bulk: "🔨 Bulk reforge {tier}: {n}x, evolutions to next tier: {evo}",
-        toast_not_enough_tokens: "Not enough tokens! Requires {cost} {emoji}",
+        toast_gear_sold: "Relic sold for +{price} coins!",
+        toast_gear_looted: "Trophy dropped: {name} (+{bonus} {label})!",
+        toast_gear_added_inv: "Item added to armory (+{bonus} {label})!",
+        toast_gear_sold_immediate: "New trophy sold instantly for +{price} coins!",
+        toast_old_gear_sold: "Old relic sold for +{price} coins!",
+        toast_reforge_evo: "Successful evolution! Got tier {tier}!",
+        toast_reforge_done: "Reforge complete. Got tier {tier}",
+        toast_reforge_evo2: "Splendid outcome! Relic evolved into {tier}!",
+        toast_reforge_done2: "Reforge complete. Got a {tier} item",
+        toast_reforge_bulk: "Bulk reforge {tier}: {n}x, evolutions to next tier: {evo}",
         toast_max_breakthrough: "Maximum breakthrough level reached!",
-        toast_copy_bought: "🧬 Copy purchased successfully! Progress: x{n}",
+        toast_copy_bought: "Copy purchased successfully! Progress: x{n}",
         toast_no_gear_available: "No available gear to equip",
-        toast_equipped: "✅ Equipped: {name}",
-        toast_equipped_all: "🎯 Recommended gear equipped to the whole squad!",
-        toast_mythic_hero: "👑 A MYTHIC goddess has joined the squad: {name}!",
-        toast_mythic_all_collected: "✨ All mythic goddesses collected! Consolation reward: +25,000 coins!",
-        toast_mythic_reserved: "The day 3 hero is reserved: +25,000 coins instead of a timed hero!",
-        toast_mythic_artifact: "✨ Absolute resonance! Found a MYTHIC artifact: {name}!",
+        toast_equipped: "Equipped: {name}",
+        toast_equipped_all: "Recommended gear equipped to the whole squad!",
+        toast_mythic_hero: "A MYTHIC goddess has joined the squad: {name}!",
+        toast_mythic_all_collected: "All mythic goddesses collected! Consolation reward: +3,000 coins!",
+        toast_mythic_reserved: "The day 3 hero is reserved: +3,000 coins instead of a timed hero!",
+        toast_mythic_artifact: "Absolute resonance! Found a MYTHIC artifact: {name}!",
         toast_no_camp_kill: "You can't destroy campfires!",
-        toast_annihilate: "🌌 Space itself tears open! The enemy is instantly annihilated!",
-        toast_loot_luck: "🎰 Luck smiled upon you: received {name}!",
-        toast_not_enough_gold_shop: "Not enough credits! The shop requires 1,000,000 coins.",
-        toast_shop_bought: "🏪 Bought from Beelzebub's shop: {name}!",
-        toast_defeat: "💀 Squad defeated! Win streak reset. Retreating 1 stage back.",
-        toast_boss_win: "🏆 BOSS defeated! Win streak: {n}",
-        toast_win: "⚔️ Enemy defeated! Win streak: {n}",
-        toast_campfire_gear: "🔥 The campfire warmed you: found gear {name} (+{bonus} {label})!",
-        toast_phoenix: "💖 The Phoenix rose from the ashes! Squad HP fully restored!",
-        toast_ad_reward: "📺 Ad watched! Bonus summon x{n} granted!",
+        toast_annihilate: "Space itself tears open! The enemy is instantly annihilated!",
+        toast_loot_luck: "Luck smiled upon you: received {name}!",
+        toast_not_enough_gold_shop: "Not enough credits! The shop requires 120,000 coins.",
+        toast_shop_bought: "Bought from Beelzebub's shop: {name}!",
+        toast_defeat: "Squad defeated! Win streak reset. Retreating 1 stage back.",
+        toast_boss_win: "BOSS defeated! Win streak: {n}",
+        toast_win: "Enemy defeated! Win streak: {n}",
+        toast_campfire_gear: "The campfire warmed you: found gear {name} (+{bonus} {label})!",
+        toast_phoenix: "The Phoenix rose from the ashes! Squad HP fully restored!",
+        toast_ad_reward: "Ad watched! Bonus summon x{n} granted!",
         toast_ad_unavailable: "Ad is unavailable right now, please try again later.",
-        toast_ad_reforge: "📺 Ad watched! Bonus relic granted: {name}",
-        toast_ad_gold_boost: "📺 Ad watched! Gold/sec x2 for {m} min!",
-        toast_ad_mythic_speedup: "📺 Ad watched! Mythic arrival sped up by {m} min!",
-        toast_ad_mythic_cd_reset: "📺 Ad watched! Ability is ready to use again!",
+        toast_ad_reforge: "Ad watched! Bonus relic granted: {name}",
+        toast_ad_gold_boost: "Ad watched! Gold/sec x2 for {m} min!",
+        toast_ad_mythic_speedup: "Ad watched! Mythic arrival sped up by {m} min!",
+        toast_ad_mythic_cd_reset: "Ad watched! Ability is ready to use again!",
         confirm_reset1: "Are you sure? This will PERMANENTLY delete all progress: heroines, gear, coins, tokens and floor. This cannot be undone.",
         confirm_reset2: "Absolutely sure? This is the final warning - progress will be erased permanently.",
-        confirm_title: "⚠️ Confirmation", confirm_yes: "Yes", confirm_no: "Cancel",
+        confirm_title: "Confirmation", confirm_yes: "Reset", confirm_no: "Cancel",
         alert_warehouse_full_rarity: "This rarity's storage is still full!",
         alert_forge_full: "Your armory for rarity {tier} is full! Maximum: {n} pcs.",
-        alert_not_enough_tokens_or_space: "Not enough {tier} tokens or no free space!",
         alert_need3_reforge: "Reforging requires 3 spare, unlocked {tier} relics.",
         alert_mythic_full: "The mythic armory is full!",
-        wiki_rank: "Rank", wiki_mythic_rank: "👑 MYTHIC RANK",
-        wiki_owned: "✅ Unlocked (copies: {n}/10)", wiki_owned_mythic: "✅ Obtained", wiki_locked: "🔒 Locked",
+        wiki_rank: "Rank", wiki_mythic_rank: "MYTHIC RANK",
+        wiki_owned: "Copies {n}/10", wiki_owned_mythic: "Obtained", wiki_locked: "Locked",
         wiki_base_stats: "Base (1 copy): ATK {atk} | HP {hp} | COINS +{gold}/s",
         wiki_base_stats_m: "Base: ATK {atk} | HP {hp} | COINS +{gold}/s",
         wiki_effect: "Effect: {desc}",
-        wiki_best_mythic: "💠 Best mythic artifact: {name} ({label}, +{pct}% total) — {reason}",
-        wiki_copy_stats: "📊 Stats by copy count", wiki_copies: "Copies",
+        wiki_best_mythic: "Best mythic artifact: {name} ({label}, +{pct}% total) — {reason}",
+        wiki_copy_stats: "Stats by copy count", wiki_copies: "Copies",
         wiki_10th_copy_note: "the 10th copy triggers \"{desc}\"",
         wiki_rank_suffix: "Rank", wiki_mythic_rank: "MYTHIC RANK",
-        wiki_status_obtained: "Obtained", wiki_status_unlocked: "Unlocked (copies: {n}/10)", wiki_status_locked: "Locked",
+        wiki_status_obtained: "Obtained", wiki_status_unlocked: "Copies {n}/10", wiki_status_locked: "Locked",
         wiki_base_stats: "Base{copy}:", wiki_one_copy: " (1 copy)",
         wiki_effect_label: "Effect:",
         wiki_best_mythic_gear: "Best mythic artifact:", wiki_to_total: "to total",
@@ -271,19 +263,19 @@ const I18N = {
         wiki_bonus_range: "Bonus range: from {min} to {max}",
         wiki_range: "Bonus range: from {min} to {max} {label}{pct}",
         reason_gold_synergy: "synergy with gold passive", reason_atk_synergy: "synergy with attack passive", reason_best_stat: "heroine's strongest stat",
-        mythic_active_annihilate: "🌌 Annihilate Enemy", mythic_active_loot: "🎰 Summon Treasure",
-        gear_picker_label: "⚔️ Gear", stage_prefix: "STAGE 1",
+        mythic_active_annihilate: "Annihilate Enemy", mythic_active_loot: "Summon Treasure",
+        gear_picker_label: "Gear", stage_prefix: "STAGE 1",
         health_point: "HP",
         onboarding_skip: "Skip", onboarding_next: "Next", onboarding_prev: "Back", onboarding_start: "Start playing!",
-        onb_1_title: "💰 Spend gold to summon",
-        onb_2_title: "⚔️ Your squad fights monsters automatically",
-        onb_3_title: "🛠️ Upgrade your squad",
+        onb_1_title: "Spend gold to summon",
+        onb_2_title: "Your squad fights monsters automatically",
+        onb_3_title: "Upgrade your squad",
         onb_3_b1: "Get gear and equip your heroines with it",
         onb_3_b2: "Pull duplicate heroines through summoning",
-        onb_4_title: "💎 Everything has a rarity tier",
+        onb_4_title: "Everything has a rarity tier",
         onb_4_b1: "Reforge gear into a higher rarity",
         onb_4_b2: "Rarer heroines are stronger",
-        onb_5_title: "👑 Unlock Mythic rarity",
+        onb_5_title: "Unlock Mythic rarity",
         onb_5_b1: "Mythic goddesses have the best abilities!",
         onb_5_b2: "Mythic artifacts boost your stats far more!"
     }
@@ -438,7 +430,7 @@ const CHARACTER_DATABASE = {
 
 const MYTHIC_HEROES_POOL = [
     { id: "mythic_oneclick", name: "Пустотная Клинок Син", stars: 6, baseAtk: 15.0, baseHp: 80.0, baseGold: 50.0, passive: "m_active", passiveDesc: "Активка: Ваншот моба (КД 5 мин)" },
-    { id: "mythic_loot", name: "Богиня Фортуны Люксия", stars: 6, baseAtk: 12.0, baseHp: 90.0, baseGold: 60.0, passive: "m_active", passiveDesc: "Активка: Гарантирован гир 4★+ (КД 5 мин)" },
+    { id: "mythic_loot", name: "Богиня Фортуны Люксия", stars: 6, baseAtk: 12.0, baseHp: 90.0, baseGold: 60.0, passive: "m_active", passiveDesc: "Активка: Гарантирован снаряжение 4★+ (КД 5 мин)" },
     { id: "mythic_autoheal", name: "Бессмертная Феникс Риас", stars: 6, baseAtk: 10.0, baseHp: 150.0, baseGold: 40.0, passive: "m_auto", passiveDesc: "Авто-хилл отряда на 100% при <10% ХП (КД 10 мин)" },
     { id: "mythic_shop_bag", name: "Пространственная Вельзевул", stars: 6, baseAtk: 14.0, baseHp: 70.0, baseGold: 100.0, passive: "m_shop", passiveDesc: "Лавка мификов артефактов, рюкзак х5" },
     { id: "mythic_cdr_buff", name: "Хранительница Времени Кронос", stars: 6, baseAtk: 18.0, baseHp: 100.0, baseGold: 50.0, passive: "m_buff", passiveDesc: "-10% КД мификов, +10% статы остальных рангов" }
@@ -497,9 +489,7 @@ const GEAR_POOLS = {
 const TOTAL_CHARACTERS_COUNT = Object.values(CHARACTER_DATABASE).flat().length + MYTHIC_HEROES_POOL.length;
 
 const TOKEN_MAP = { 1: 'common', 2: 'common', 3: 'rare', 4: 'epic', 5: 'legendary' };
-const CHAR_TOKEN_COST = { 1: 15, 2: 30, 3: 15, 4: 10, 5: 5 };
-const TOKEN_EMOJIS = { common: '🟢', rare: '🔵', epic: '🟣', legendary: '🟡' };
-const GEAR_FORGE_COST = { common: 10, rare: 10, epic: 10, legendary: 5, mythic: 20 };
+const CHAR_TOKEN_COST = { 1: 15, 2: 30, 3: 45, 4: 80, 5: 100 };
 
 const DROP_RATES = { 5: 0.6, 4: 5.4, 3: 15, 2: 39, 1: 40 };
 const GEAR_SELL_PRICES = { common: 100, rare: 180, epic: 320, legendary: 650, mythic: 2500 };
@@ -546,14 +536,11 @@ function buildCharPortraitSquareHTML(char) {
 }
 
 function buildCharCardHTML(char, currentCharAtk, currentCharHp, currentCharGold, passiveHTML, isMax, countText) {
-    const starsStr = char.stars === 6 ? "👑" : "★".repeat(char.stars);
+    const starsStr = char.stars === 6 ? icon("crown") : "★".repeat(char.stars);
     const portraitInitial = getPortraitInitial(localizedName(char));
     const currentlyEquipped = player.gearInventory.find(g => g.equippedTo === char.id);
 
-    const tType = TOKEN_MAP[char.stars];
-    const tCost = CHAR_TOKEN_COST[char.stars];
-    const buyBtnHTML = (isMax || char.stars === 6) ? '' :
-        `<button class="btn-buy-copy" onclick="buyCharacterCopy('${char.id}', ${char.stars})">${t('btn_copy', { cost: tCost, emoji: TOKEN_EMOJIS[tType] })}</button>`;
+    const buyBtnHTML = isMax || char.stars === 6 ? '' : copyButton(char);
 
     const candidates = expandedCharIds.has(char.id) ? player.gearInventory.filter(g => g.equippedTo === null || g.equippedTo === char.id) : [];
     const sortedGear = sortGearForPicker(candidates);
@@ -635,14 +622,14 @@ const ARENA_LEAVE_MS = 300;
 const ARENA_WIPE_STAGGER_MS = 110;
 
 function buildArenaSpriteHTML(entity, extraClass) {
-    const fallbackGlyph = entity.emoji || getPortraitInitial(entity.isCharacter ? localizedName(entity) : (entity.name || '?'));
+    const fallbackGlyph = getPortraitInitial(entity.isCharacter ? localizedName(entity) : (entity.name || '?'));
     let imgSrc = null;
     if (entity.isCharacter && entity.id) imgSrc = `assets/characters/${entity.id}.png`;
     else if (entity.spriteId) imgSrc = `assets/mobs/${entity.spriteId}.png`;
 
     return `
         <div class="arena-sprite ${extraClass || ''}" data-entity-id="${entity.id || entity.spriteId || ''}">
-            <div class="portrait-fallback">${fallbackGlyph}</div>
+            <div class="portrait-fallback">${icon(entity.isCharacter?'heroes':'skull') || fallbackGlyph}</div>
             ${imgSrc ? `<img class="portrait-img" src="${imgSrc}" alt=""
                  onload="this.previousElementSibling.style.display='none';"
                  onerror="this.style.display='none';">` : ''}
@@ -749,7 +736,7 @@ function renderArenaEnemySide() {
     clearTimeout(side.swap);
     const newHTML = activeRun() && runBoss()
         ? '<div class="arena-sprite arena-enemy-sprite entering">'+guardian(activeRun().mode)+'</div>'
-        : buildArenaSpriteHTML({ name: currentEnemy.name, emoji: currentEnemy.emoji, spriteId: currentEnemy.spriteId }, 'arena-enemy-sprite entering');
+        : buildArenaSpriteHTML({ name: currentEnemy.name, spriteId: currentEnemy.spriteId }, 'arena-enemy-sprite entering');
 
     const stripEntering = () => {
         const el = side.querySelector('.arena-sprite');
@@ -784,14 +771,11 @@ function replayArenaAnimation(el, className) {
 
 const MONSTER_PREFIXES = ["Дикий", "Проклятый", "Пещерный", "Кровавый", "Элитный", "Адский", "Древний"];
 const MONSTER_TYPES = ["Слайм", "Гоблин", "Орк-Налётчик", "Скелет-Воин", "Гарпия", "Каменный Голем", "Химера", "Дракон Бездны"];
-const MONSTER_TYPE_EMOJIS = ["🟢", "👺", "👹", "💀", "🦅", "🗿", "🐲", "🐉"];
 const MONSTER_TYPE_IDS = ["slime", "goblin", "orc_raider", "skeleton_warrior", "harpy", "stone_golem", "chimera", "abyss_dragon"];
-const BOSS_EMOJI = "👑";
 const BOSS_SPRITE_SUFFIX = "_boss";
 
 let player = {
     gold: 1000,
-    tokens: { common: 0, rare: 0, epic: 0, legendary: 0 },
     ownedCharacters: [],
     gearInventory: [],
     battleStage: 1,
@@ -809,7 +793,7 @@ let player = {
     lastActiveAt: 0
 };
 
-let currentEnemy = { name: "", emoji: "👾", spriteId: "", hp: 0, maxHp: 0, atk: 0, reward: 0 };
+let currentEnemy = { name: "", spriteId: "", hp: 0, maxHp: 0, atk: 0, reward: 0 };
 let gearCounter = 0;
 let pendingDroppedGear = null;
 let lastGachaModalType = null;
@@ -882,7 +866,6 @@ async function loadGame() {
         player = Object.assign({}, player, parsed);
     }
 
-    if (!player.tokens) player.tokens = { common: 0, rare: 0, epic: 0, legendary: 0 };
     if (!player.gearInventory) player.gearInventory = [];
     if (!player.ownedCharacters) player.ownedCharacters = [];
     if (!player.mythicCooldowns) player.mythicCooldowns = { mythic_oneclick: 0, mythic_loot: 0, mythic_autoheal: 0 };
@@ -901,6 +884,7 @@ async function loadGame() {
     if (!Number.isFinite(player.dailyReward.powerDoubles) || player.dailyReward.powerDoubles < 0) player.dailyReward.powerDoubles = 0;
     if (!Number.isFinite(player.lastActiveAt)) player.lastActiveAt = 0;
 
+    initGuild();
     collectOfflineIncome();
 
     gearCounter = player.gearInventory.length;
@@ -915,14 +899,11 @@ async function loadGame() {
 function collectOfflineIncome() {
     const now = Date.now();
     const realElapsed = player.lastActiveAt > 0 ? Math.max(0, Math.floor((now - player.lastActiveAt) / 1000)) : 0;
-    const elapsed = Math.min(7200, realElapsed);
+    const { elapsed, earned } = caravanIncome(realElapsed);
     if (elapsed > 0) {
-        const baseIncome = calculateTotalGoldIncome(false);
-        const boostedSeconds = Math.min(elapsed, Math.max(0, player.goldBoostSec || 0));
-        const earned = baseIncome * (elapsed + boostedSeconds);
         if (Number.isFinite(earned) && earned > 0) {
             player.gold += earned;
-            offlineReport = { elapsed, earned };
+            if (earned >= 1) offlineReport = { elapsed, earned, capped: realElapsed > elapsed };
         }
         player.goldBoostSec = Math.max(0, (player.goldBoostSec || 0) - realElapsed);
     }
@@ -931,10 +912,10 @@ function collectOfflineIncome() {
 
 function showOfflineReport() {
     if (!offlineReport) return;
-    const { elapsed, earned } = offlineReport;
+    const { elapsed, earned, capped } = offlineReport;
     offlineReport = null;
     showToast(t('offline_toast', {
-        time: formatTime(elapsed),
+        time: formatTime(elapsed) + (capped ? say(" · лимит", " · cap") : ""),
         coins: Math.floor(earned).toLocaleString(currentLang === 'en' ? 'en-US' : 'ru-RU')
     }), '#ffd54f');
 }
@@ -960,7 +941,12 @@ function dailyRewardStatus() {
     return { today, day, ready: player.battleStage >= 4 && (!last || gap > 0), claimedToday };
 }
 
+function dailyGearTier() {
+    return dropRanks[Math.min(3, Math.max(1, guildRank() - 1))];
+}
+
 function dailyRewardLabel(day) {
+    if (day === 2) return say('Реликвия','Relic') + ' · ' + '★'.repeat(RARITY_RANK[dailyGearTier()]);
     return t(day >= 4 && day <= 6 ? 'daily_reward_tokens' : `daily_reward_${day}`);
 }
 
@@ -1027,20 +1013,15 @@ function renderDailyRewards() {
         if (status.claimedToday ? day <= status.day : day < status.day) card.classList.add('daily-collected');
         const title = document.createElement('strong');
         title.textContent = t('daily_day', { n: day });
-        const icon = document.createElement('img');
-        icon.className = 'daily-reward-icon';
-        if (day === 3 && featuredHero) {
-            icon.classList.add('daily-mythic-sprite');
-            icon.src = `assets/characters/${featuredHero.id}.png`;
-        } else {
-            icon.src = `assets/daily/day-${day === 3 ? 1 : day}.svg`;
-        }
-        icon.alt = '';
-        icon.setAttribute('aria-hidden', 'true');
+        const sprite = document.createElement('div');
+        sprite.className = 'daily-reward-icon';
+        if (day === 3 && featuredHero) sprite.innerHTML = miniHero(featuredHero);
+        else if (day === 2) sprite.innerHTML = icon('chest');
+        else sprite.innerHTML = icon(day === 7 ? 'comet' : day >= 4 ? 'token' : 'coin');
         const label = document.createElement('span');
         label.className = 'daily-reward-label';
         label.textContent = day === 3 && !featuredHero ? t('daily_reward_3_fallback') : dailyRewardLabel(day);
-        card.append(title, icon, label);
+        card.append(title, sprite, label);
         if (day === 3 && featuredHero) {
             const name = document.createElement('span');
             name.className = 'daily-reward-hero-name';
@@ -1065,7 +1046,8 @@ function openDailyRewards() {
         if (document.getElementById('daily-modal').style.display !== 'flex' || dailySweepFrame !== null) return;
         const grid = document.getElementById('daily-rewards-grid');
         const card = grid.children[dailyRewardStatus().day - 1];
-        if (card) grid.scrollLeft = card.offsetLeft - (grid.clientWidth - card.clientWidth) / 2;
+        if (card) grid.scrollLeft = card.offsetLeft - (grid.clientWidth - card.offsetWidth) / 2;
+        syncDailyScroll();
     });
 }
 
@@ -1085,7 +1067,7 @@ function scrollDailyRewards(direction) {
     const card = grid.firstElementChild;
     if (!card) return;
     const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
-    grid.scrollBy({ left: direction * (card.offsetWidth + gap), behavior: 'smooth' });
+    grid.scrollBy({ left: direction * (card.offsetWidth + gap), behavior: player.settings.low ? 'instant' : 'smooth' });
 }
 
 function sweepDailyRewards() {
@@ -1094,7 +1076,7 @@ function sweepDailyRewards() {
     const maxScroll = Math.max(0, grid.scrollWidth - grid.clientWidth);
     grid.scrollLeft = 0;
     if (maxScroll === 0) return;
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (player.settings.low || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
         grid.scrollLeft = maxScroll;
         return;
     }
@@ -1132,7 +1114,11 @@ function claimDailyReward() {
         player.gold += 1000;
         showToast(t('daily_toast_coins'), '#ffd54f');
     } else if (day === 2) {
-        const item = generateRandomGear('mythic');
+        const item = generateRandomGear(dailyGearTier());
+        if (getGearCountByRarity(item.rarity) >= getMaxGearLimit()) {
+            showToast(t('alert_forge_full', { tier: tierLabel(item.rarity), n: getMaxGearLimit() }));
+            return;
+        }
         player.gearInventory.push(item);
         showToast(t('daily_toast_artifact', { name: localizedName(item) }), '#ff5e9b');
     } else if (day === 3) {
@@ -1146,10 +1132,10 @@ function claimDailyReward() {
             showToast(t('daily_toast_duplicate'), '#ffd54f');
         }
     } else if (day <= 6) {
-        player.tokens.legendary += GEAR_FORGE_COST.mythic;
+        guild().marks += 15;
         showToast(t('daily_toast_tokens'), '#ffd54f');
     } else {
-        player.dailyReward.powerDoubles++;
+        sky().comets += 2;
         showToast(t('daily_toast_power'), '#e040fb');
     }
     player.dailyReward.lastClaimDay = status.today;
@@ -1270,8 +1256,7 @@ function calculateTotalGoldIncome(includeBoost = true, inventory=player.gearInve
     });
 
 
-    const income = totalGold * globalGoldMultiplier;
-    const adjusted = income <= 10 ? income : 10 + 16 * Math.log1p((income - 10) / 16);
+    const adjusted = passiveIncome(totalGold) * globalGoldMultiplier;
     return adjusted * (includeBoost && player.goldBoostSec > 0 ? 2 : 1);
 }
 
@@ -1295,7 +1280,7 @@ function getGoldReward(stage, hpMod) {
 function buildEnemyName() {
     if (activeRun()) return runEnemyName();
     if (campState.isActive) {
-        return currentLang === 'en' ? "⛺ Campfire Rest (Resting Zone)" : "⛺ Привал у костра (Зона отдыха)";
+        return currentLang === 'en' ? "Campfire Rest (Resting Zone)" : "Привал у костра (Зона отдыха)";
     }
     const pIndex = (player.battleStage - 1) % MONSTER_PREFIXES.length;
     const tIndex = (player.battleStage - 1) % MONSTER_TYPES.length;
@@ -1328,11 +1313,11 @@ function spawnEnemy() {
         
         bZone.classList.add('camp-mode');
         currentEnemy.name = buildEnemyName();
-        currentEnemy.emoji = "⛺";
         currentEnemy.spriteId = "camp";
         currentEnemy.maxHp = CAMP_SECONDS;
         currentEnemy.hp = CAMP_SECONDS;
         currentEnemy.atk = 0;
+        currentEnemy.firstClear = 0;
         currentEnemy.reward = 0;
 
         player.squadCurrentHp = calculateTotalHp();
@@ -1348,7 +1333,6 @@ function spawnEnemy() {
     const isBoss = isBossStage();
 
     currentEnemy.name = buildEnemyName();
-    currentEnemy.emoji = isBoss ? BOSS_EMOJI : MONSTER_TYPE_EMOJIS[tIndex];
     currentEnemy.spriteId = MONSTER_TYPE_IDS[tIndex] + (isBoss ? BOSS_SPRITE_SUFFIX : '');
     
     let hpMod = isBoss ? 2.5 : 1.0;
@@ -1367,7 +1351,9 @@ function spawnEnemy() {
 function generateRandomGear(tier, focus) {
     const pool = focus ? GEAR_POOLS[tier].filter(item => item.type === focus) : GEAR_POOLS[tier];
     const template = pool[Math.floor(Math.random() * pool.length)];
-    const randomBonus = Math.random() * (template.maxBonus - template.minBonus) + template.minBonus;
+    const floor = guild().workshop / 10;
+    const roll = floor + Math.random() * (1 - floor);
+    const randomBonus = roll * (template.maxBonus - template.minBonus) + template.minBonus;
     
     gearCounter++;
     return {
@@ -1424,17 +1410,14 @@ function openOverflowModal() {
     modal.style.display = 'flex';
     const infoDiv = document.getElementById('overflow-gear-info');
     const price = GEAR_SELL_PRICES[pendingDroppedGear.rarity] || 50;
-    const trophyLabel = currentLang === 'en' ? 'TROPHY' : 'ТРОФЕЙ';
-    const sellCostLabel = currentLang === 'en' ? 'Immediate sale value:' : 'Стоимость немедленной продажи:';
+    const gear = pendingDroppedGear;
+    infoDiv.style.setProperty('--tint', rarityColors[gear.rarity]);
     infoDiv.innerHTML = `
-        <div style="color: ${rarityColors[pendingDroppedGear.rarity]}; font-weight: bold; font-size: 16px;">
-            ${trophyLabel}: ${localizedName(pendingDroppedGear)} (+${pendingDroppedGear.bonus.toFixed(2)} ${getGearLabel(pendingDroppedGear.type)})
-        </div>
-        <div style="margin-top: 5px; font-size: 12px; color: var(--text-muted);">
-            ${sellCostLabel} <span style="color: #ffd700;">${price} 💰</span>
-        </div>
-    `;
-    
+        ${buildGearPortraitHTML(gear, 'gear-portrait-lg')}
+        <div><strong>${relicName(gear)}</strong>
+            <span>${tierLabel(gear.rarity)} · +${gear.bonus.toFixed(2)} ${getGearLabel(gear.type)}</span>
+            <b>${say('Цена продажи', 'Sale price')} · ${coinPrice(price)}</b>
+        </div>`;
     renderOverflowInventoryManager();
 }
 
@@ -1527,18 +1510,9 @@ function renderOverflowInventoryManager() {
     if (!listDiv) return;
     listDiv.innerHTML = '';
     
-    const unequippedItems = player.gearInventory.filter(spare);
-    
-    const claimBtn = document.getElementById('btn-overflow-claim');
-    if (claimBtn) {
-        if (pendingDroppedGear && getGearCountByRarity(pendingDroppedGear.rarity) < getMaxGearLimit()) {
-            claimBtn.disabled = false;
-            claimBtn.style.opacity = '1';
-        } else {
-            claimBtn.disabled = true;
-            claimBtn.style.opacity = '0.5';
-        }
-    }
+    const tier = pendingDroppedGear.rarity;
+    const unequippedItems = player.gearInventory.filter(g => g.rarity === tier && spare(g));
+    byId('btn-overflow-claim').disabled = getGearCountByRarity(tier) >= getMaxGearLimit();
 
     if (unequippedItems.length === 0) {
         const emptyMsg = currentLang === 'en' ? 'No free gear available to sell or reforge' : 'Нет свободного снаряжения для продажи или перековки';
@@ -1546,110 +1520,41 @@ function renderOverflowInventoryManager() {
         return;
     }
 
-    const reforgeContainer = document.createElement('div');
-    reforgeContainer.className = "overflow-reforge-group";
-    
-    const tiers = ['common', 'rare', 'epic', 'legendary'];
-    tiers.forEach(t2 => {
-        const count = unequippedItems.filter(g => g.rarity === t2).length;
-        if (count >= 3) {
-            const btn = document.createElement('button');
-            btn.className = "btn-reforge-quick";
-            btn.style.background = rarityColors[t2];
-            btn.innerText = currentLang === 'en' ? `🔨 Combine 3 ${tierLabel(t2)} (-2 slots)` : `🔨 Сжать 3 ${tierLabel(t2)} (-2 слота)`;
-            btn.onclick = () => bulkReforgeFromOverflow(t2);
-            reforgeContainer.appendChild(btn);
-        }
-    });
-    if (reforgeContainer.childElementCount > 0) {
-        listDiv.appendChild(reforgeContainer);
+    if (tier !== 'mythic' && unequippedItems.length >= 3) {
+        const btn = document.createElement('button');
+        btn.className = 'btn-reforge-quick';
+        btn.innerHTML = icon('forge') + say('Перековать 3 в 1', 'Combine 3 into 1');
+        btn.onclick = () => bulkReforgeFromOverflow(tier);
+        listDiv.appendChild(btn);
     }
 
     unequippedItems.forEach(item => {
         const row = document.createElement('div');
-        row.style.cssText = `display:flex; justify-content:space-between; align-items:center; padding:6px; margin-bottom:4px; background:rgba(255,255,255,0.05); border-left:3px solid ${rarityColors[item.rarity]}; font-size:12px;`;
-        
+        row.className = 'overflow-item';
         const price = GEAR_SELL_PRICES[item.rarity] || 50;
-        const sellBtnLabel = currentLang === 'en' ? `Sell for +${price}💰` : `Продать за +${price}💰`;
         row.innerHTML = `
-            <div>${localizedName(item)} <span style="color:#00e5ff;">(+${item.bonus.toFixed(2)} ${getGearLabel(item.type)})</span></div>
-            <button onclick="sellOldGearFromOverflow('${item.instanceId}')" style="background:#cc3333; color:white; border:none; padding:2px 6px; border-radius:3px; cursor:pointer;">${sellBtnLabel}</button>
-        `;
+            ${buildGearPortraitHTML(item, 'gear-portrait-sm')}
+            <div>${relicName(item)}<span>+${item.bonus.toFixed(2)} ${getGearLabel(item.type)}</span></div>
+            <button onclick="sellOldGearFromOverflow('${item.instanceId}')">
+                ${say('Продать', 'Sell')}<span>${coinPrice(price)} ${crystal(salvageYield(item))}</span>
+            </button>`;
         listDiv.appendChild(row);
     });
 }
 
-function rollGear(tier, mode) {
-    if (getGearCountByRarity(tier) >= getMaxGearLimit()) {
-        showToast(t('alert_forge_full', { tier: tierLabel(tier), n: getMaxGearLimit() }), '#ff5252');
-        return;
-    }
-
-    const tokenTier = tier === 'mythic' ? 'legendary' : tier;
-    let singleCost = GEAR_FORGE_COST[tier];
-    let rollsToPerform = 1;
-
-    if (mode === 'max') {
-        const maxAffordable = Math.floor(player.tokens[tokenTier] / singleCost);
-        const remainingSpace = getMaxGearLimit() - getGearCountByRarity(tier);
-        rollsToPerform = Math.min(maxAffordable, remainingSpace);
-    }
-
-    let totalCost = rollsToPerform * singleCost;
-
-    if (rollsToPerform <= 0 || player.tokens[tokenTier] < totalCost) {
-        showToast(t('alert_not_enough_tokens_or_space', { tier: tierLabel(tokenTier) }), '#ff5252');
-        return;
-    }
-
-    player.tokens[tokenTier] -= totalCost;
-    let rolledItems = [];
-
-    for (let i = 0; i < rollsToPerform; i++) {
-        const newGearInstance = generateRandomGear(tier);
-        player.gearInventory.push(newGearInstance);
-        rolledItems.push(newGearInstance);
-    }
-
-    document.getElementById('modal-title').innerText = t('forge_result_title', { n: rollsToPerform });
-    atlas().forgeCount += rollsToPerform;
-    showGachaModal(rolledItems, "gear");
-    
-    renderInventory();
+function buyCharacterCopy(charId) {
+    const char = ownedHero(charId);
+    if (!char || char.stars >= 6 || char.count >= 10) return;
+    const cost = CHAR_TOKEN_COST[char.stars];
+    if (guild().marks < cost || !spendGold(copyPrice(char))) return;
+    const ratio = player.squadCurrentHp / calculateTotalHp();
+    guild().marks -= cost;
+    char.count++;
+    player.squadCurrentHp = ratio * calculateTotalHp();
+    showToast(t('toast_copy_bought', { n: char.count }), '#4caf50');
     updateUI();
+    renderInventory();
     saveGame();
-}
-
-function buyCharacterCopy(charId, stars) {
-    const tokenType = TOKEN_MAP[stars];
-    const cost = CHAR_TOKEN_COST[stars];
-
-    if (player.tokens[tokenType] < cost) {
-        showToast(t('toast_not_enough_tokens', { cost: cost, emoji: TOKEN_EMOJIS[tokenType] }), "#ff3333");
-        return;
-    }
-
-    let char = player.ownedCharacters.find(c => c.id === charId);
-    if (char) {
-        if (char.count >= 10) {
-            showToast(t('toast_max_breakthrough'), "#ffaa00");
-            return;
-        }
-
-        const oldMaxHp = calculateTotalHp();
-        const hpRatio = oldMaxHp > 0 ? (player.squadCurrentHp / oldMaxHp) : 1;
-
-        player.tokens[tokenType] -= cost;
-        char.count++;
-        showToast(t('toast_copy_bought', { n: char.count }), "#4caf50");
-        
-        const newMaxHp = calculateTotalHp();
-        player.squadCurrentHp = Math.min(hpRatio * newMaxHp, newMaxHp);
-
-        updateUI();
-        renderInventory();
-        saveGame();
-    }
 }
 
 function sellGear(instanceId) {
@@ -1872,37 +1777,25 @@ async function resetProgress() {
 }
 
 function customConfirm(text) {
-    return new Promise((resolve) => {
-        const overlay = document.createElement('div');
-        overlay.className = 'modal-overlay';
-        overlay.style.display = 'flex';
-        overlay.style.zIndex = '10000';
-
-        const modal = document.createElement('div');
-        modal.className = 'modal-content settings-modal-content';
-        modal.style.cssText = 'max-width: 380px; padding: 24px; text-align: center;';
-
-        modal.innerHTML = `
-            <h3 class="modal-results-title" style="font-size: 18px; margin-bottom: 12px; color: #ff3366;">${t('confirm_title')}</h3>
-            <p style="font-size: 13px; color: var(--text-main); margin-bottom: 20px; line-height: 1.5;">${text}</p>
-            <div style="display: flex; gap: 10px; justify-content: center;">
-                <button id="confirm-btn-yes" class="btn-settings-reset" style="flex: 1; padding: 10px;">${t('confirm_yes')}</button>
-                <button id="confirm-btn-no" class="btn-close-modal" style="flex: 1; padding: 10px; width: auto; align-self: auto; margin: 0; background: #252535; color: #fff; border: 1px solid rgba(255,255,255,0.1);">${t('confirm_no')}</button>
-            </div>
-        `;
-
-        overlay.appendChild(modal);
-        document.body.appendChild(overlay);
-
-        modal.querySelector('#confirm-btn-yes').onclick = () => {
-            document.body.removeChild(overlay);
-            resolve(true);
+    return new Promise(resolve => {
+        const dialog = document.createElement('dialog');
+        dialog.className = 'modal-content confirm-reset';
+        dialog.setAttribute('aria-labelledby', 'confirm-title');
+        dialog.setAttribute('aria-describedby', 'confirm-text');
+        dialog.innerHTML = `
+            <div class="hall-top"><i>${icon('shield')}</i><h2 id="confirm-title">${t('confirm_title')}</h2></div>
+            <p id="confirm-text"></p>
+            <form method="dialog">
+                <button id="confirm-btn-yes" value="yes">${t('confirm_yes')}</button>
+                <button id="confirm-btn-no" value="no" autofocus>${t('confirm_no')}</button>
+            </form>`;
+        dialog.querySelector('p').textContent = text;
+        dialog.onclose = () => {
+            dialog.remove();
+            resolve(dialog.returnValue === 'yes');
         };
-
-        modal.querySelector('#confirm-btn-no').onclick = () => {
-            document.body.removeChild(overlay);
-            resolve(false);
-        };
+        document.body.appendChild(dialog);
+        dialog.showModal();
     });
 }
 
@@ -1925,14 +1818,17 @@ function toggleWiki() {
 
 function switchWikiTab(tab) {
     currentWikiTab = tab;
-    document.getElementById('wiki-tab-heroes').classList.toggle('active', tab === 'heroes');
-    document.getElementById('wiki-tab-gear').classList.toggle('active', tab === 'gear');
-
-    if (tab === 'heroes') {
-        renderWikiList();
-    } else {
-        renderWikiGearList();
+    turnPage(byId('wiki-content-list'));
+    for(const button of document.querySelectorAll('.wiki-tab-btn')){
+        const selected=button.id==='wiki-tab-'+tab;
+        button.classList.toggle('active',selected);
+        button.setAttribute('aria-pressed',selected);
     }
+    const list=byId('wiki-content-list');
+    list.scrollTop=0;
+    if(tab==='guide')list.innerHTML=lessonList();
+    else if(tab==='heroes')renderWikiList();
+    else renderWikiGearList();
 }
 
 function renderWikiList() {
@@ -1943,7 +1839,7 @@ function renderWikiList() {
     Object.keys(CHARACTER_DATABASE).forEach(rarity => {
         renderWikiBlock(rarity, CHARACTER_DATABASE[rarity], "★".repeat(rarity) + " " + t('wiki_rank_suffix'), listContainer);
     });
-    renderWikiBlock(6, MYTHIC_HEROES_POOL, "👑 " + t('wiki_mythic_rank'), listContainer);
+    renderWikiBlock(6, MYTHIC_HEROES_POOL, icon('crown') + t('wiki_mythic_rank'), listContainer);
 }
 
 function buildCopyStatsTable(char, currentCount) {
@@ -1963,7 +1859,7 @@ function buildCopyStatsTable(char, currentCount) {
 
         const isCurrent = n === currentCount;
         rows += `<tr class="${isCurrent ? 'current-copy-row' : ''}">
-            <td>${n}${n === 10 ? ' 💥' : ''}</td>
+            <td>${n}${n === 10 ? ' ' : ''}</td>
             <td>${atk.toFixed(2)}</td>
             <td>${hp.toFixed(2)}</td>
             <td>${gold.toFixed(2)}</td>
@@ -1974,7 +1870,7 @@ function buildCopyStatsTable(char, currentCount) {
             <thead><tr><th>${t('wiki_copies')}</th><th>${currentLang === 'en' ? 'ATK' : 'АТК'}</th><th>${currentLang === 'en' ? 'HP' : 'ХП'}</th><th>${currentLang === 'en' ? 'GOLD/s' : 'ЗОЛ/с'}</th></tr></thead>
             <tbody>${rows}</tbody>
         </table>
-        ${char.stars <= 5 ? `<div style="font-size:9px; color:var(--text-muted); margin-top:4px;">💥 ${t('wiki_10th_copy_note', { desc: localizedBreakthroughDesc(char.stars) })}</div>` : ''}
+        ${char.stars <= 5 ? `<div class="wiki-breakthrough">${t('wiki_10th_copy_note', { desc: localizedBreakthroughDesc(char.stars) })}</div>` : ''}
     `;
 }
 
@@ -2030,20 +1926,22 @@ function renderWikiBlock(rarityKey, pool, headTitle, container) {
 
         const isMythicHero = char.stars === 6;
         const ownedStatus = isOwned
-            ? (isMythicHero ? '✅ ' + t('wiki_status_obtained') : `✅ ${t('wiki_status_unlocked', { n: ownedChar.count })}`)
-            : '🔒 ' + t('wiki_status_locked');
+            ? (isMythicHero ? icon('check') + t('wiki_status_obtained') : `${icon('check')} ${t('wiki_status_unlocked', { n: ownedChar.count })}`)
+            : icon('lock') + t('wiki_status_locked');
         const rec = recommendMythicGear(char);
+        const skill = spellOf(char);
 
         row.innerHTML = `
             <div class="wiki-row-top">
                 <div class="wiki-row-name">${buildCharPortraitHTML(char, 'char-portrait-sm')}<span>${localizedName(char)}</span></div>
                 <span>${ownedStatus}</span>
             </div>
+            <div class="wiki-skill">${icon(skill.id)} ${tr(skill.skill)} · ${tr(skill.note)}</div>
             <div class="wiki-row-stats">
                 ${t('wiki_base_stats', { copy: isMythicHero ? '' : t('wiki_one_copy') })} ${currentLang === 'en' ? 'ATK' : 'АТК'} ${char.baseAtk.toFixed(2)} | ${currentLang === 'en' ? 'HP' : 'ХП'} ${char.baseHp.toFixed(2)} | ${currentLang === 'en' ? 'GOLD' : 'ЗОЛ'} +${char.baseGold.toFixed(2)}/${t('gold_per_sec')}
             </div>
             ${char.passiveDesc ? `<div class="wiki-row-passive">${t('wiki_effect_label')} ${localizedPassiveDesc(char)}</div>` : ''}
-            <div class="wiki-row-mythic-rec">💠 ${t('wiki_best_mythic_gear')} ${localizedName(rec.item)} (${getGearLabel(rec.type)}, +${rec.item.pct}% ${t('wiki_to_total')}) — ${t(rec.reasonKey)}</div>
+            <div class="wiki-row-mythic-rec">${icon('gem')} ${t('wiki_best_mythic_gear')} ${localizedName(rec.item)} (${getGearLabel(rec.type)}, +${rec.item.pct}% ${t('wiki_to_total')}) — ${t(rec.reasonKey)}</div>
             ${isMythicHero ? '' : `
             <details class="wiki-copy-details">
                 <summary>${t('wiki_copy_stats')}</summary>
@@ -2062,12 +1960,10 @@ function renderWikiGearList() {
     if (!listContainer) return;
     listContainer.innerHTML = '';
 
-    const tierEmoji = { common: '🟢', rare: '🔵', epic: '🟣', legendary: '🟡', mythic: '👑' };
-
     Object.keys(GEAR_POOLS).forEach(tier => {
         const block = document.createElement('div');
         block.className = 'wiki-rarity-block';
-        block.innerHTML = `<div class="wiki-rarity-head" style="color: ${rarityColors[tier]};">${tierEmoji[tier]} ${tierLabel(tier)}</div>`;
+        block.innerHTML = `<div class="wiki-rarity-head" style="color: ${rarityColors[tier]};">${tierLabel(tier)}</div>`;
 
         const list = document.createElement('div');
         list.className = 'wiki-list';
@@ -2107,13 +2003,13 @@ function grantMythicHeroChance() {
     } else {
         const reserved = MYTHIC_HEROES_POOL.some(hero => hero.id === player.dailyReward.featuredHeroId && !player.ownedCharacters.some(owned => owned.id === hero.id));
         showToast(t(reserved ? 'toast_mythic_reserved' : 'toast_mythic_all_collected'), '#ffd700');
-        player.gold += 25000;
+        player.gold += 3000;
     }
     updateUI();
 }
 
 function rollMythicArtifactChance() {
-    if (Math.random() <= 0.5) {
+    if (!pendingDroppedGear && guildRank() >= 3 && Math.random() < 0.08) {
         const mythicGear = generateRandomGear('mythic');
         if (getGearCountByRarity('mythic') >= getMaxGearLimit()) {
             pendingDroppedGear = mythicGear;
@@ -2127,7 +2023,7 @@ function rollMythicArtifactChance() {
 }
 
 function useMythicAbility(heroId) {
-    if (activeRun()) return;
+    if (activeRun() || !ownedHero(heroId)) return;
     if (pendingDroppedGear || player.mythicCooldowns[heroId] > 0) return;
     const hasCdrChronos = player.ownedCharacters.some(c => c.id === "mythic_cdr_buff");
     const cdrMult = hasCdrChronos ? 0.9 : 1.0;
@@ -2145,7 +2041,7 @@ function useMythicAbility(heroId) {
         const tr = Math.random();
         let selectedTier = 'epic';
         if (tr > 0.6) selectedTier = 'legendary';
-        if (tr > 0.93) selectedTier = 'mythic';
+        if (tr > 0.97 && guildRank() >= 3) selectedTier = 'mythic';
         
         const gear = generateRandomGear(selectedTier);
         if (getGearCountByRarity(selectedTier) >= getMaxGearLimit()) {
@@ -2180,7 +2076,8 @@ function useMythicAbilityManual(heroId) {
 }
 
 function buyMythicArtifact(type) {
-    if (player.gold < 1000000) {
+    if (!ownedHero('mythic_shop_bag') || !['atk','hp','gold'].includes(type)) return;
+    if (player.gold < 120000) {
         showToast(t('toast_not_enough_gold_shop'), "#ff3333");
         return;
     }
@@ -2188,14 +2085,10 @@ function buyMythicArtifact(type) {
         showToast(t('alert_mythic_full'), '#ff5252');
         return;
     }
-    if (!spendGold(1000000)) return;
-    const pool = GEAR_POOLS.mythic.filter(g => g.type === type);
-    const item = generateRandomGear('mythic');
-    item.type = type;
-    item.name = pool[0].name;
-    item.id = pool[0].id;
-    item.pct = pool[0].pct;
-
+    if (!spendGold(120000)) return;
+    const item = generateRandomGear('mythic', type);
+    item.bonus = GEAR_POOLS.mythic.find(g => g.type === type).maxBonus;
+    item.locked = true;
     player.gearInventory.push(item);
     showToast(t('toast_shop_bought', { name: localizedName(item) }), '#ff3366');
     renderInventory();
@@ -2321,18 +2214,8 @@ function updateUI() {
         adBtn.innerText = t('ad_summon_btn', { n: getAdSummonAmount() });
     }
 
-    document.getElementById('tok-c').innerText = `🟢 ${player.tokens.common}`;
-    document.getElementById('tok-r').innerText = `🔵 ${player.tokens.rare}`;
-    document.getElementById('tok-e').innerText = `🟣 ${player.tokens.epic}`;
-    document.getElementById('tok-l').innerText = `🟡 ${player.tokens.legendary}`;
-    
-    document.getElementById('unique-display').innerText = `${player.ownedCharacters.length} / ${TOTAL_CHARACTERS_COUNT}`;
-    
-    const limit = getMaxGearLimit();
-    const forgeTitle = currentLang === 'en' ? 'Ancient Relic Forge' : 'Древняя Кузня Реликвий';
-    document.getElementById('warehouse-summary').innerText = 
-        `${forgeTitle} (🟢: ${getGearCountByRarity('common')}/${limit} | 🔵: ${getGearCountByRarity('rare')}/${limit} | 🟣: ${getGearCountByRarity('epic')}/${limit} | 🟡: ${getGearCountByRarity('legendary')}/${limit} | 🔴: ${getGearCountByRarity('mythic')}/${limit})`;
-
+    guildHud();
+    byId('unique-display').textContent = player.ownedCharacters.length + ' / ' + TOTAL_CHARACTERS_COUNT;
     const maxSquadHp = calculateTotalHp();
     const squadHpPercent = Math.min(100, Math.max(0, player.squadCurrentHp / maxSquadHp * 100));
     document.getElementById('squad-hp-bar').style.width = `${squadHpPercent}%`;
@@ -2382,19 +2265,16 @@ function updateUI() {
                     const fullLabel = `${t(act.labelKey)} (${heroChar ? localizedName(heroChar) : ''})`;
                     if (cd > 0) {
                         btn.innerText = `${fullLabel} (${cd}${currentLang === 'en' ? 's' : 'с'})`;
-                        btn.style.background = '#4a5568';
                         btn.disabled = true;
                         skillsContainer.appendChild(btn);
 
                         const adBtn = document.createElement('button');
                         adBtn.className = 'btn-wiki-toggle btn-mythic-ability-ad';
-                        adBtn.style.background = 'linear-gradient(135deg, #1565c0 0%, #00acc1 100%)';
                         adBtn.innerText = t('btn_ability_ad_now');
                         adBtn.onclick = () => watchAdToUseMythicAbilityNow(act.id);
                         skillsContainer.appendChild(adBtn);
                     } else {
                         btn.innerText = fullLabel;
-                        btn.style.background = 'linear-gradient(135deg, #ff3366 0%, #ff5e62 100%)';
                         btn.disabled = false;
                         btn.onclick = () => useMythicAbilityManual(act.id);
                         skillsContainer.appendChild(btn);
@@ -2403,7 +2283,7 @@ function updateUI() {
             });
             
             const hasShop = player.ownedCharacters.some(c => c.id === "mythic_shop_bag");
-            document.getElementById('mythic-shop-container').style.display = hasShop ? 'block' : 'none';
+            byId('mythic-shop-container').hidden = !hasShop;
         } else {
             mythicPanel.style.display = 'none';
         }
@@ -2487,8 +2367,8 @@ function renderInventory() {
     });
 
     if (currentHall !== 'forge') return;
-    const warehouseRarities = ['common', 'rare', 'epic', 'legendary', 'mythic'];
-    warehouseRarities.forEach(rarity => {
+    renderRecipes();
+    dropRanks.forEach(rarity => {
         const rGrid = document.getElementById(`gear-grid-${rarity}`);
         if (!rGrid) return;
         rGrid.innerHTML = '';
@@ -2496,7 +2376,7 @@ function renderInventory() {
         const freeItems = player.gearInventory.filter(g => g.rarity === rarity && g.equippedTo === null);
 
         if (freeItems.length === 0) {
-            rGrid.innerHTML = `<div style="font-size:11px; color: var(--text-muted); text-align:center; padding:10px 0;">${t('no_gear_empty')}</div>`;
+            rGrid.innerHTML = `<div class="warehouse-empty">${t('no_gear_empty')}</div>`;
             return;
         }
 
@@ -2505,13 +2385,13 @@ function renderInventory() {
             row.className = 'unassigned-item';
             row.style.borderLeftColor = rarityColors[gear.rarity];
             const pctTag = gear.pct ? ` (+${gear.pct}%)` : '';
-            const sellTitle = currentLang === 'en' ? `Sell for ${GEAR_SELL_PRICES[gear.rarity] || 50} 💰` : `Продать за ${GEAR_SELL_PRICES[gear.rarity] || 50} 💰`;
+            const sellTitle = currentLang === 'en' ? `Sell for ${GEAR_SELL_PRICES[gear.rarity] || 50} ` : `Продать за ${GEAR_SELL_PRICES[gear.rarity] || 50} `;
             row.innerHTML = `
                 <div class="unassigned-item-left">
                     ${buildGearPortraitHTML(gear, 'gear-portrait-sm')}
                     <span>${gear.locked?"◆ ":""}${relicName(gear)}<br>+${gear.bonus.toFixed(2)} ${getGearLabel(gear.type)}${pctTag}</span>
                 </div>
-                <button class="btn-sell-gear" ${gear.locked?"disabled":""} onclick="sellGear('${gear.instanceId}')" title="${sellTitle}">💰</button>
+                <button class="btn-sell-gear" ${gear.locked?"disabled":""} onclick="sellGear('${gear.instanceId}')" title="${sellTitle}">${icon('coin')}</button>
             `;
             rGrid.appendChild(row);
         });
@@ -2536,7 +2416,7 @@ function showGachaModal(items, type) {
         if (type === "char") {
             el.className = 'char-card';
             el.style.setProperty('--rarity-color', rarityColors[item.stars]);
-            let starsStr = item.stars === 6 ? (currentLang === 'en' ? "👑 MYTHIC" : "👑 МИФИК") : "★".repeat(item.stars);
+            let starsStr = item.stars === 6 ? (currentLang === 'en' ? "MYTHIC" : "МИФИК") : "★".repeat(item.stars);
             el.innerHTML = `
                 ${item.stars===5 ? face(item) : buildCharPortraitSquareHTML(item)}
                 <div class="char-stars" style="color:${rarityColors[item.stars]}">${starsStr}</div>
@@ -2561,6 +2441,7 @@ function showGachaModal(items, type) {
         if (item.stars >= 4 || ['legendary','mythic'].includes(item.rarity)) el.classList.add('radiant');
         grid.appendChild(el);
     });
+    modal.classList.toggle('solitary',items.length===1);
     grid.scrollTop = 0;
     revealSummons(items);
 }
@@ -2578,7 +2459,7 @@ function closeModal() {
 }
 
 setInterval(() => {
-    if (!gameBooted || paused || ['expeditions','armory','forge','odds'].includes(currentHall) || document.visibilityState === 'hidden' || isAdFreeze || isSdkPaused) return;
+    if (!gameBooted || paused || byId('onboarding-modal').style.display==='flex' || ['expeditions','armory','forge','odds','guild'].includes(currentHall) || document.visibilityState === 'hidden' || isAdFreeze || isSdkPaused) return;
     if (pendingDroppedGear !== null || document.getElementById('overflow-modal').style.display === 'flex') {
         return; 
     }
@@ -2682,16 +2563,20 @@ setInterval(() => {
         }
 
         if (currentEnemy.hp <= 0) {
-            player.gold += currentEnemy.reward;
+            const reward = campaignGold();
+            player.gold += reward;
             if (currentEnemy.firstClear) showToast(say('Первая победа над боссом · +1 000 монет','First boss clear · +1,000 coins'), '#ffe193');
             
             player.bossWinStreak++;
             if (player.bossWinStreak > player.maxBossWinStreak) player.maxBossWinStreak = player.bossWinStreak;
             
+            if (guild().infirmary && !isBossStage()) {
+                const heal = calculateTotalHp() * guild().infirmary / 100;
+                player.squadCurrentHp = Math.min(calculateTotalHp(), player.squadCurrentHp + heal);
+            }
             player.journey.kills++;
             if (isBossStage()) player.journey.bosses++;
             player.journey.best = Math.max(player.battleStage, player.journey.best);
-            const reward = currentEnemy.reward;
             winEffect();
             const drop = player.journey.kills === 1 || isBossStage() || Math.random() < .3;
             const tier = drop && getDynamicDropTier(player.battleStage);
@@ -2724,11 +2609,11 @@ function resumeCampFromSave() {
     const bZone = document.getElementById('battle-zone-container');
     bZone.classList.add('camp-mode');
     currentEnemy.name = buildEnemyName();
-    currentEnemy.emoji = "⛺";
     currentEnemy.spriteId = "camp";
     currentEnemy.maxHp = CAMP_SECONDS;
     currentEnemy.hp = campState.timeLeft;
     currentEnemy.atk = 0;
+    currentEnemy.firstClear = 0;
     currentEnemy.reward = 0;
     player.squadCurrentHp = calculateTotalHp();
     setArenaResting(true);
@@ -2877,7 +2762,7 @@ function handleRewardedSummon() {
 }
 
 setInterval(() => {
-    if (!gameBooted || paused || currentHall === 'expeditions' || activeRun() || document.hidden || Bridge.getPlatform() === 'none' || isAdFreeze || isSdkPaused) return;
+    if (!gameBooted || paused || byId('onboarding-modal').style.display==='flex' || currentHall === 'expeditions' || activeRun() || document.hidden || Bridge.getPlatform() === 'none' || isAdFreeze || isSdkPaused) return;
     adTimerSec++;
     if (adTimerSec >= AD_INTERVAL_SEC) {
         adTimerSec = 0;
@@ -3110,73 +2995,128 @@ async function bootGame() {
 }
 
 const ONBOARDING_SLIDES = [
-    { img: 'assets/world/vale.webp', title: ['Бой за долину','Battle for the valley'], text: ['Отряд атакует сам. Каждый четвёртый бой — босс, затем привал с полным лечением. На каждом десятом этапе меняется локация.','Your party fights automatically. Every fourth fight is a boss, then camp restores all HP. The scenery changes every ten stages.'] },
-    { img: 'assets/world/shrine.webp', title: ['Магия капитана','Captain magic'], text: words.guide },
-    { img: 'assets/world/wish.webp', title: words.wish, text: words.oddsNote },
-    { img: 'assets/world/vale.webp', title: words.forge, text: ['Боссы всегда оставляют реликвию. В кузне закалите её за монеты и нанесите руну. Две или четыре одинаковые руны усиливают отряд.','Bosses always drop a relic. Temper it with coins and add a rune at the forge. Equip two or four matching runes to empower your party.'] }
+    ['start','map','vale',['Первые бои','First battles'],[
+        ['Отряд атакует сам. На каждом четвёртом этапе из пяти вас ждёт босс, затем привал с полным лечением.','Your party attacks automatically. Each group of five stages ends with a boss on stage four and a healing camp on stage five.'],
+        ['На привале выберите один дар. Он действует до следующей остановки.','Choose one boon in camp. It lasts until the next stop.'],
+        ['Если проиграли, отряд отступит на этап. Попробуйте сменить капитана или переставить героинь.','Defeat costs one stage. Try switching captains or moving heroes between slots.']
+    ]],
+    ['heroes','heroes','vale',['Расстановка героинь','Party formation'],[
+        ['В меню «Героини» выберите место и замену. Ячейки 1–2 дают героине +45% HP, ячейки 3–5 дают +30% атаки.','In Heroes, select a slot and a replacement. Slots 1–2 give that hero +45% HP. Slots 3–5 give +30% ATK.'],
+        ['Три героини одной стихии дают отряду +25% атаки. Четыре разные стихии дают +30% HP.','Three heroes of one element grant +25% party ATK. Four different elements grant +30% party HP.'],
+        ['В бой выходят до пяти героинь. Остальные продолжают добывать монеты в резерве.','Up to five heroes fight. Reserves keep earning coins.']
+    ]],
+    ['battle','shield','shrine',['Капитан и щит','Captain and Guard'],[
+        ['Нажмите на портрет под ареной. Если стихия капитана совпадает со значком у имени врага, отряд наносит на 30% больше урона.','Tap a portrait below the arena. Match the captain’s element to the icon beside the enemy name for 30% more party damage.'],
+        ['При 100 энергии доступно умение капитана. Перед пятым ударом босса оставьте 30 энергии на щит.','Cast the captain’s skill at 100 energy. Save 30 for Guard before the boss’s fifth strike.'],
+        ['Нажмите «Щит» при предупреждении. Следующие два удара слабее на 90%. Блок мощного удара считается парированием.','Use Guard when the warning appears. The next two hits deal 90% less damage. Blocking a heavy hit counts as a parry.']
+    ]],
+    ['odds','star','wish',['Призыв и гарант','Summons and guarantees'],[
+        ['Первые 10 платных призывов стоят по 100 монет, дальше по 2 000. Нажмите на портрет на баннере и выберите цель.','The first 10 paid summons cost 100 coins each, then 2,000 each. Tap the banner portrait to choose a target.'],
+        ['За 60 призывов гарантирована хотя бы одна героиня 5★. Получение любой 5★ обнуляет счётчик.','You get at least one 5★ in 60 summons. Any 5★ resets the counter.'],
+        ['Шанс получить выбранную героиню при выпадении 5★ равен 50%. Если выпала другая, следующая 5★ точно будет целью.','A 5★ has a 50% chance to be your target. If you miss, the next 5★ is guaranteed to be your target.']
+    ]],
+    ['pieces','comet','wish',['Фрагменты и копии','Fragments and copies'],[
+        ['Для героини 3★ соберите три её фрагмента, для 4★ нужны пять. Они объединяются автоматически.','Collect three matching fragments for a 3★ or five for a 4★. They fuse automatically.'],
+        ['Каждые 10 призывов дают комету. Во вкладке «Фрагменты» за кометы можно докупить недостающие части.','Every 10 summons grant a comet. Spend comets on missing pieces in Fragments.'],
+        ['Копии усиливают героиню. После десятой лишние копии превращаются в жетоны. Точные характеристики есть в справочнике.','Copies increase stats. Extra copies after the tenth become tokens. Check the Codex for exact stats.']
+    ]],
+    ['armory','forge','anvil',['Реликвии и руны','Relics and runes'],[
+        ['В Затонувшем храме выберите тип добычи. В кузне выберите героиню, затем реликвию. Зелёные числа показывают прирост после замены.','Choose your loot type in the Sunken Temple. In the forge, select a hero and a relic. Green numbers show gains after swapping.'],
+        ['Закалите предмет хотя бы до +1. Нанесение руны стоит 2 осколка и заменяет старую руну.','Temper a relic to at least +1. Inscribing a rune costs 2 shards and replaces its old rune.'],
+        ['Соберите 2 или 4 одинаковые руны на героинях в бою. Пламя усиливает умения, Иней лечит при парировании, Искра ускоряет заряд.','Equip 2 or 4 matching runes on active heroes. Blaze boosts skills, Rime heals on parries and Spark adds energy.']
+    ]],
+    ['treasures','gem','cavern',['Артефакты и тренировки','Artifacts and training'],[
+        ['В Гробнице солнца победите на трёх волнах. Вы получите случайный новый артефакт с доступной глубины. Если все найдены, получите осколки.','Clear three waves in the Solar Tomb for a random new artifact from that depth’s pool. Once you own them all, you earn extra shards.'],
+        ['Наденьте до двух артефактов на отряд. В запасе они не дают бонусов. Смена бесплатна.','Equip up to two party artifacts. Stored artifacts grant no bonus. Swapping is free.'],
+        ['Монеты и осколки повышают уровень артефакта до 10. Тренировки за монеты усиливают весь отряд навсегда.','Spend coins and shards to upgrade artifacts up to level 10. Training costs coins and permanently boosts the whole party.']
+    ]],
+    ['expeditions','skull','cavern',['Данжи и печати','Dungeons and seals'],[
+        ['На карте выберите глубину. Победа открывает следующую. Режим ×5 запускает пять заходов подряд.','Pick a depth on the map. Win to unlock the next one. Select ×5 for five runs in a row.'],
+        ['В испытании за 22 секунды снимите две печати и победите босса. Пока есть печати, у него остаётся хотя бы 1 HP.','In trials, remove both seals and defeat the boss in 22 seconds. Seals prevent the boss from dropping below 1 HP.'],
+        ['В храме парируйте два мощных удара. В гробнице парируйте один и примените умение вручную.','Parry two heavy hits in the Temple. In the Tomb, parry once and manually cast your skill.']
+    ]],
+    ['tower','storm','shrine',['Башня и рейд','Tower and raid'],[
+        ['Перед боем в Башне смотрите условие этажа. В Затишье нет критов, а в Зеркале особенно важна стихия капитана.','Read each Tower floor’s rule. Silence prevents critical hits. Mirror makes matching elements crucial.'],
+        ['Каждый третий этаж даёт комету, каждый пятый приносит тройную награду жетонами.','Every third floor gives a comet. Every fifth floor triples the token reward.'],
+        ['В рейде за 30 секунд пройдите как можно больше фаз дракона. За каждую дают 2 осколка, максимум 20 за рейд.','Clear as many dragon phases as possible in 30 seconds. Earn 2 shards per phase, up to 20 per raid.']
+    ]],
+    ['guild','guild','guild',['Гильдия и ресурсы','Guild and resources'],[
+        ['Рекорд кампании открывает ранги гильдии. Улучшайте постройки за монеты и голубые осколки.','Your best campaign stage unlocks guild ranks. Upgrade buildings with coins and blue shards.'],
+        ['Караван собирает 25% дохода офлайн до лимита ранга. Улучшение продлевает сбор на 30 минут. Точный расчёт ищите в разделе «Ресурсы».','The caravan earns 25% of income offline up to the rank cap. Each upgrade adds 30 minutes. See Resources for your rate.'],
+        ['Фиолетовые жетоны нужны для ковки и покупки копий. Осколки расходуются на руны, артефакты и постройки.','Use purple tokens for crafting and copies. Spend shards on runes, artifacts and buildings.']
+    ]],
+    ['quests','chest','guild',['Задания и достижения','Quests and achievements'],[
+        ['Во вкладке «Задания» нажмите на узел главы, чтобы посмотреть цель и награду. Заберите награду текущей цели для перехода дальше.','Tap a chapter node in Quests to preview its goal and reward. Claim the current reward to advance.'],
+        ['Заберите три ежедневные награды до полуночи, чтобы открыть общий сундук.','Claim all three daily rewards before midnight to unlock the bonus chest.'],
+        ['Готовые достижения идут первыми. Нажмите на ступень, чтобы посмотреть требования, или заберите все доступные награды сразу.','Ready achievements appear first. Tap a tier for requirements or claim all available rewards together.']
+    ]],
+    ['goddess','crown','wish',['Встреча с богиней','Meeting a goddess'],[
+        ['Загляните во вкладку «Богини». Для встречи выполните указанную цель и дождитесь окончания отсчёта.','Check Goddesses for the current goal. Meet it and wait for the timer to finish.'],
+        ['Для следующей встречи могут понадобиться победы в Башне или испытаниях. Следите за шкалой прогресса.','The next meeting may require Tower wins or completed trials. Check your progress bar.'],
+        ['Одна богиня ждёт в дарах третьего дня. Откройте «Дары дня» после достижения четвёртого этапа.','One goddess is reserved for day three. Open Daily Gifts after reaching stage four.']
+    ]]
 ];
 let onboardingIndex = 0;
 
+function lessonList(){
+    return ONBOARDING_SLIDES.map(([id,symbol,,title])=>
+        `<button class="lesson" onclick="showOnboarding('${id}')">${icon(symbol)}<span>${tr(title)}</span>›</button>`).join('');
+}
+
+function explainHall(){
+    const topic=currentHall==='expeditions'?pageKey:currentHall;
+    const related={hub:'expeditions',result:'expeditions',medals:'quests',stats:'battle',forge:'armory',odds:wishTab==='pieces'?'pieces':'odds'};
+    showOnboarding(related[topic]||topic);
+}
+
 function renderOnboardingSlide() {
-    const slide = ONBOARDING_SLIDES[onboardingIndex];
-
-    const img = document.getElementById('onboarding-slide-img');
-    img.style.display = 'block';
-    img.src = slide.img;
-
-    byId('onboarding-slide-title').textContent = tr(slide.title);
-    byId('onboarding-slide-bullets').textContent = tr(slide.text);
-
-    const dotsEl = document.getElementById('onboarding-dots');
-    dotsEl.innerHTML = ONBOARDING_SLIDES.map((_, i) =>
-        `<span class="onboarding-dot${i === onboardingIndex ? ' active' : ''}"></span>`).join('');
-
-    const isLast = onboardingIndex === ONBOARDING_SLIDES.length - 1;
-    document.getElementById('btn-onboarding-prev').style.display = onboardingIndex === 0 ? 'none' : 'inline-block';
-    const nextBtn = document.getElementById('btn-onboarding-next');
-    nextBtn.textContent = isLast ? t('onboarding_start') : t('onboarding_next');
-    nextBtn.classList.toggle('btn-onboarding-final', isLast);
+    const [,symbol,scene,title,lines]=ONBOARDING_SLIDES[onboardingIndex];
+    const panel=byId('onboarding-modal');
+    byId('onboarding-slide-img').src='assets/world/'+scene+'.webp';
+    byId('onboarding-slide-title').innerHTML=icon(symbol)+tr(title);
+    byId('onboarding-slide-bullets').innerHTML=lines.map(pair=>'<li>'+tr(pair)+'</li>').join('');
+    byId('onboarding-dots').innerHTML=ONBOARDING_SLIDES.map(([id,key,,name],i)=>
+        `<button class="lesson-tab" title="${tr(name)}" aria-label="${tr(name)}" aria-pressed="${onboardingIndex===i}" onclick="showOnboarding('${id}')">${icon(key)}</button>`).join('');
+    byId('lesson-number').textContent=(onboardingIndex+1)+' / '+ONBOARDING_SLIDES.length;
+    byId('btn-onboarding-prev').disabled=onboardingIndex===0;
+    const last=onboardingIndex===ONBOARDING_SLIDES.length-1;
+    byId('btn-onboarding-next').textContent=last?t('btn_close'):t('onboarding_next');
+    panel.querySelector('.lesson-body').scrollTop=0;
+    turnPage(panel.querySelector('.lesson-body'));
 }
 
-function showOnboarding() {
-    onboardingIndex = 0;
+function showOnboarding(id='start') {
+    onboardingIndex=Math.max(0,ONBOARDING_SLIDES.findIndex(slide=>slide[0]===id));
+    byId('onboarding-modal').style.display='flex';
     renderOnboardingSlide();
-    document.getElementById('onboarding-modal').style.display = 'flex';
-}
-
-function closeOnboarding(highlightSummonAfter) {
-    gameStorage.setItem('waifu_idle_onboarding_seen', '1');
-    document.getElementById('onboarding-modal').style.display = 'none';
-    if (highlightSummonAfter) {
-        highlightSummonSection();
-    }
 }
 
 function onboardingNext() {
-    if (onboardingIndex < ONBOARDING_SLIDES.length - 1) {
-        onboardingIndex++;
-        renderOnboardingSlide();
-    } else {
-        closeOnboarding(true);
+    if(onboardingIndex+1===ONBOARDING_SLIDES.length){
+        skipOnboarding();
+        if(!currentHall && !byId('wiki-drawer').classList.contains('open'))highlightSummonSection();
+        return;
     }
+    onboardingIndex++;
+    renderOnboardingSlide();
 }
 
 function onboardingPrev() {
-    if (onboardingIndex > 0) {
-        onboardingIndex--;
-        renderOnboardingSlide();
-    }
+    if(!onboardingIndex)return;
+    onboardingIndex--;
+    renderOnboardingSlide();
 }
 
 function skipOnboarding() {
-    closeOnboarding(false);
+    byId('onboarding-modal').style.display='none';
+    gameStorage.setItem('waifu_idle_onboarding_seen','1');
 }
 
 function highlightSummonSection() {
     const section = document.querySelector('.banner-section');
     if (!section) return;
     section.classList.add('summon-highlight');
-    section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    section.scrollIntoView({ behavior: player.settings.low?'instant':'smooth', block: 'center' });
 }
 
 function clearSummonHighlight() {

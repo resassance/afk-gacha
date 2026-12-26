@@ -97,31 +97,9 @@ function defend(){
     currentEnemy.guard=2;
     currentEnemy.guardCD=4;
     playEffect('strike',.2,.8);
-    shieldEffect();
+    explosion(476,.62,'#83fcff',55,.85);
     updateUI();
     saveGame();
-}
-
-function shieldEffect(){
-    if(player.settings.low)return;
-    enqueue(680,(c,t,h)=>{
-        c.globalAlpha=1-t*t;
-        c.translate(443,h*.62);
-        c.lineWidth=5;
-        c.shadowBlur=12;
-        c.shadowColor='#74ddff';
-        c.strokeStyle='#bafaff';
-        c.fillStyle='#5bd8ff45';
-        for(let i=-1;i<=1;i++){
-            c.beginPath();
-            for(let n=0;n<6;n++){
-                c.lineTo(28*Math.cos(Math.PI*n/3),i*49+28*Math.sin(Math.PI*n/3));
-            }
-            c.closePath();
-            c.fill();
-            c.stroke();
-        }
-    });
 }
 
 function retaliate(heavy,index){
@@ -137,15 +115,14 @@ function retaliate(heavy,index){
         atlas().parries++;
         if(leader().id==='freya'){
             player.energy=Math.min(100,player.energy+35);
-            floatText('+35 ⚡',185,.54,'#ffe6a2',200,true);
+            floatText('+35',185,.54,'#ffe6a2',200,true);
         }
         const heal=runeEffect('frost')*calculateTotalHp();
         if(heal){
             player.squadCurrentHp=Math.min(calculateTotalHp(),player.squadCurrentHp+heal);
             floatText('+'+points(heal),305,.57,'#62ffbd',250,true);
         }
-        shieldEffect();
-        floatText(say('Блок!','Parry!'),310,.42,'#73f5ff',200,true);
+        floatText(say('Блок!','Parry!'),435,.42,'#73f5ff',player.settings.low?0:530,true);
         if(mode==='tomb')dealDamage(getCombatSquadAtk()*2);
     }
     if(heavy && !blocked){
@@ -154,7 +131,7 @@ function retaliate(heavy,index){
     }
     hurt*=(blocked?.1:1)*(1-bonusFrom('guard'))*(player.blessing==='ward'?.75:1);
     player.squadCurrentHp-=hurt;
-    counterEffect(hurt,heavy,index);
+    counterEffect(hurt,heavy,index,blocked);
 }
 
 function tacticalHud(){
@@ -164,6 +141,7 @@ function tacticalHud(){
     const boss=isBossStage();
     button.hidden=!boss;
     button.disabled=paused||!!mob.guardCD||player.energy<30;
+    button.classList.toggle('protected',!!mob.guard);
     button.classList.toggle('urgent',danger&&!button.disabled);
     byId('guard-label').textContent=mob.guard?say('Блок ','Block ')+mob.guard:mob.guardCD?say('Ждать ','Wait ')+mob.guardCD:say('Щит −30','Guard −30');
     button.title=say('−90% урона на два удара. Перезарядка — 4 удара.','−90% damage for two incoming hits. Recharges in four hits.');
@@ -193,8 +171,7 @@ function pixelSheet(name){
 class GameSprite extends HTMLElement{
     connectedCallback(){
         const type=this.dataset.kind;
-        const width=type==='guardians'?48:32;
-        const cols=type==='guardians'?2:4;
+        const [width,cols]={guardians:[48,2],artifacts:[32,4],buildings:[48,3]}[type];
         const index=Number(this.dataset.slot);
         const canvas=document.createElement('canvas');
         canvas.width=canvas.height=width;

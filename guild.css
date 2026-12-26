@@ -1,0 +1,85 @@
+#guild-open{position:relative;color:#efe4ff}
+#guild-open.available:after{content:"";width:10px;height:10px;position:absolute;right:-3px;top:-4px;background:#ffc875;border:2px solid #422744;box-shadow:0 0 10px #ffd981;border-radius:50%}
+#hall:has(#guild:not([hidden])) .modal-content{max-width:860px}
+.guild-city{background:linear-gradient(90deg,#0c122cee 0,#12133182 30%,transparent 64%),url(assets/world/guild.webp) 64% 55%/cover;border:1px solid #8c709a;border-radius:14px;text-align:left;padding:27px;color:var(--cream)}
+.guild-city>div{max-width:220px}
+.guild-city small{text-transform:uppercase;font-size:12px;font-weight:bold;letter-spacing:.12em;color:var(--gold)}
+.guild-city h3{font:bold 30px var(--px);margin:7px 0 16px;text-shadow:0 2px 6px #100a28}
+.guild-city b{font-size:14px}
+.guild-balance,#guild-purse,.guild-rate{display:flex;align-items:center;justify-content:center;gap:18px;font-weight:bold;color:var(--gold);font-size:15px;flex-wrap:wrap}
+.guild-balance{margin:14px 0}
+#guild-purse{margin:0 auto 12px;padding:8px 14px;background:#161631;border:1px solid var(--rim);border-radius:11px}
+.guild-balance>pixel-icon,#guild-purse>pixel-icon,.guild-rate>pixel-icon{margin-right:-13px}
+.guild-token,.guild-comet{display:inline-flex;align-items:center;gap:4px;color:#d6b6ff;vertical-align:middle;white-space:nowrap}
+.guild-comet{color:#ffbcac}
+.go:not(:disabled) :is(.guild-token,.guild-comet){color:#42223e}
+.guild-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-top:14px}
+.guild-card,.guild-step,.recipe{border:1px solid var(--rim);border-radius:13px;background:linear-gradient(125deg,#2c2b4e,#191831);padding:14px}
+.guild-card{--tint:#ffd784;display:flex;align-items:center;flex-direction:column;gap:9px;background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--tint),#272243 70%),#1c1c37 76%)}
+.guild-card.workshop{--tint:#ff986f}
+.guild-card.infirmary{--tint:#83f1c8}
+.guild-card game-sprite{width:84px;height:84px;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--tint),transparent 56%))}
+.guild-card h4{font-size:17px;margin:0;color:var(--cream)}
+.guild-card small,.guild-step small{display:block;color:#d8d4ed;line-height:1.42;font-size:14px}
+.guild-card strong{color:var(--tint);margin-top:auto}
+.guild-card button{width:100%;padding-inline:4px;flex-wrap:wrap;gap:4px}
+.guild-card .go:not(:disabled) .shard{color:#3c3446}
+.guild-step,.recipe{display:flex;gap:9px;align-items:center;text-align:left;margin-top:8px;flex-wrap:wrap}
+.guild-step div:first-child,.recipe div{flex:1;min-width:0}
+.guild-step.next{border-color:#9d80db}
+.guild-step b,.guild-step strong{color:var(--cream)}
+.guild-step b pixel-icon{vertical-align:middle}
+.guild-step .steps{width:100%}
+.guild-step small,.recipe small{margin-top:5px}
+.guild-rate,.exchange{margin-top:12px}
+#craft-orders{max-width:700px;margin:auto}
+.recipe{padding:8px 14px;border-left:3px solid var(--tint)}
+.recipe b{color:var(--tint)}
+.recipe small{display:flex;gap:6px;align-items:center;color:var(--gold);font-weight:bold}
+.recipe .relic-img{width:45px;height:45px}
+.copy-order{margin:4px 0;width:100%;padding:6px;font-size:12px;flex-wrap:wrap;gap:4px}
+.task small,.purse{flex-wrap:wrap}
+@media(max-width:1100px){#guild-label{display:none}}
+@media(max-width:710px){
+    .guild-city{padding:15px}
+    .guild-city>div{max-width:48%}
+    .guild-city h3{font-size:22px}
+    .guild-card,.guild-step{padding:10px}
+    .guild-card h4{font-size:15px}
+    .guild-card small,.guild-step small{font-size:12px}
+    .guild-step b{font-size:14px}
+    .guild-step .atlas-btn,.guild-tabs .atlas-btn,.exchange .atlas-btn{font-size:12px;padding:6px}
+    .guild-step .steps,.guild-tabs,.exchange{gap:4px}
+    .guild-cards{grid-template-columns:1fr;gap:7px}
+    .guild-card{display:grid;grid-template-columns:48px minmax(0,1fr) 100px;gap:4px 8px;text-align:left}
+    .guild-card game-sprite{grid-row:1/4;width:48px;height:48px}
+    .guild-card strong{font-size:13px}
+    .guild-card button,.guild-card>b{grid-area:1/3/4/4;font-size:12px;align-self:stretch}
+    .guild-rate,.guild-balance,#guild-purse{font-size:13px;gap:10px}
+    .guild-rate pixel-icon,.guild-balance>pixel-icon,#guild-purse>pixel-icon{margin-right:-6px}
+    .recipe{padding:6px;gap:5px;font-size:12px}
+    .recipe .relic-img{width:30px;height:30px}
+    .recipe .atlas-btn{padding:6px;font-size:12px}
+    .recipe small{font-size:11px}
+    #craft-orders .atlas-btn{font-size:12px}
+}
+@media(max-width:525px){
+    .topbar h1 img{display:none}
+    #guild-open{padding:0 7px}
+    .topbar .resource{padding:0 6px}
+    .game-container .resource.money{padding:0 5px}
+}
+@media(max-width:390px){
+    .topbar{gap:4px}
+    .game-container .resource{padding:0 4px;font-size:12px;gap:3px}
+    .topbar h1 span,.topbar h1 b{font-size:14px}
+}
+@media(max-width:450px){
+    .topbar h1 img{display:block;width:34px}
+    .topbar h1 span{display:none}
+}
+@media(max-width:350px){
+    .topbar h1 img{width:27px}
+    .guild-card{grid-template-columns:36px 1fr 76px}
+    .guild-card game-sprite{width:36px;height:36px}
+}

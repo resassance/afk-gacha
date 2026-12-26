@@ -74,7 +74,7 @@ function recruit(hero){
         existing.count++;
         return {...hero,result:'copy',count:existing.count};
     }
-    player.tokens[TOKEN_MAP[hero.stars]]+=hero.stars===2?2:1;
+    guild().marks+=hero.stars===2?2:tokenWeights[TOKEN_MAP[hero.stars]];
     return {...hero,result:'token'};
 }
 
@@ -195,7 +195,7 @@ function wishHud(){
     if(chip.dataset.key!==key){
         chip.dataset.key=key;
         chip.innerHTML=face(target)+'<span>'+word(sky().secured?'secured':'focused')+'<b>'+say('Выбрать','Select')+' ›</b></span>'+
-            (sky().comets?'<em>✦ '+sky().comets+'</em>':'');
+            (sky().comets?'<em>'+comets(sky().comets)+'</em>':'');
     }
 }
 
@@ -222,7 +222,7 @@ function targetView(){
         <div class="path-title"><b>${word(sky().secured?'secured':'guarantee')}</b><strong>${player.pity} / ${PITY_LIMIT}</strong></div>
         ${progressBar(player.pity,PITY_LIMIT)}
         <p>${say('У каждой 5★ шанс стать выбранной героиней — 50%. Если выпала другая, следующая 5★ точно будет целью. Менять цель можно без потери гаранта.','Each 5★ has a 50% chance to be your target. If you miss, the next 5★ is your target. Switching keeps both guarantees.')}</p>
-        ${button('✦ '+sky().comets+' · '+word('pieces')+' ›',"openWishes('pieces')",false,'go')}`;
+        ${button(comets(sky().comets)+' · '+word('pieces')+' ›',"openWishes('pieces')",false,'go')}`;
 }
 
 function fragmentView(){
@@ -230,9 +230,9 @@ function fragmentView(){
         const count=ownedHero(h.id)?.count||0, cost=h.stars-2, have=sky().pieces[h.id]||0, goal=fragmentGoals[h.stars];
         return `<div class="fragment-line" style="--tint:${rarityColors[h.stars]}">${miniHero(h)}
             <div><b>${localizedName(h)}</b><span>${'★'.repeat(h.stars)} · ${have}/${goal} ${count?'· ×'+count:''}</span>${progressBar(have,goal)}</div>
-            ${button(count===10?'MAX':'+1 · ✦ '+cost,"makeFragment('"+h.id+"')",count===10||sky().comets<cost,'go')}</div>`;
+            ${button(count===10?'MAX':'+1 · '+comets(cost),"makeFragment('"+h.id+"')",count===10||sky().comets<cost,'go')}</div>`;
     }).join('');
-    return `<div class="path-title"><b>${say('Обмен комет на фрагменты','Comet exchange')}</b><strong>✦ ${sky().comets}</strong></div>
+    return `<div class="path-title"><b>${say('Обмен комет на фрагменты','Comet exchange')}</b><strong>${comets(sky().comets)}</strong></div>
         <p>${say('Кометы дают за каждые 10 призывов, каждый третий этаж Башни и все три задания дня. Полный набор сразу открывает героиню или даёт копию.','Earn a comet every 10 summons, every third tower floor and for completing all three daily goals. A complete set grants a hero or a copy instantly.')}</p>
         <div class="fragment-grid">${rows}</div>`;
 }
@@ -276,6 +276,6 @@ function renderMythicGate(){
     const gate=mythicGate();
     byId('goddess-path').innerHTML=gate?`<b>${say('Условие встречи','Encounter goal')} · ${word(gate.key)} ${Math.min(gate.goal,gate.value)}/${gate.goal}</b>
         ${progressBar(gate.value,gate.goal)}
-        <p>${say('Выполните цель и дождитесь конца отсчёта. Героиня третьего дня ждёт вас отдельно в дарах.','Meet the goal and finish the countdown. The day three hero is reserved for daily gifts.')}</p>`:say('Все богини в отряде · награда 25 000 монет','All goddesses collected · reward 25,000 coins');
+        <p>${say('Выполните цель и дождитесь конца отсчёта. Героиня третьего дня ждёт вас отдельно в дарах.','Meet the goal and finish the countdown. The day three hero is reserved for daily gifts.')}</p>`:say('Все богини в отряде · награда 3 000 монет','All goddesses collected · reward 3,000 coins');
     byId('goddess').querySelector('.btn-mythic-speedup-ad').disabled=player.mythicTimer>=1800;
 }

@@ -105,12 +105,13 @@ function itemView(g,hero){
         <button style="--tint:${color}" onclick="inscribe('${id}')" ${!level||g.rune===id||atlas().dust<2?'disabled':''} aria-pressed="${g.rune===id}">
             ${icon(id)}<b>${tr(title)}</b><span>${tr(label)}</span><strong>${pair.join(' / ')}</strong>
         </button>`).join('');
-    const action=level===5?'<b>MAX +5</b>':button(say('Закалка','Temper')+' +'+(level+1)+' · '+coinPrice(cost)+(level?' '+crystal(level):''),'temperRelic()',cost>player.gold||atlas().dust<level,'selected');
+    const polish=polishOffer(g);
+    const action=polish?button(say('Шлифовка','Polish')+' · '+coinPrice(polish.gold)+' '+crystal(polish.dust),'polishRelic()',polish.gold>player.gold||atlas().dust<polish.dust,'selected'):level===5?'<b>MAX +5</b>':button(say('Закалка','Temper')+' +'+(level+1)+' · '+coinPrice(cost)+(level?' '+crystal(level):''),'temperRelic()',cost>player.gold||atlas().dust<level,'selected');
     return `<div class="fragment-line smith-item" style="--tint:${rarityColors[g.rarity]}">${relicImage(g)}<div>
         <b>${relicName(g)}</b><span>+${g.bonus.toFixed(2)} ${getGearLabel(g.type)} ${g.pct?'(+'+g.pct+'%)':''}
-        ${level<5?' → '+nextBonus(g).toFixed(2):''}</span><small>${owner?localizedName(owner):tierLabel(g.rarity)}</small></div>
+        ${level<5?' → '+nextBonus(g).toFixed(2):polish?' → '+polish.bonus.toFixed(2):''}</span><small>${owner?localizedName(owner):tierLabel(g.rarity)}</small></div>
         ${button(name,'wearRelic()',false,current?'':'go')}</div>
-        <small class="smith-hint">${current?say('Сейчас в бою','Current party'):say('После замены','After equipping')}</small>
+        <small class="smith-hint">${current?say('Сейчас в бою','Current party'):say('После замены','After equipping')} · ${say('Монеты за бой','Victory gold')} +${victoryBonus(inventory)}%</small>
         ${projectedStats(inventory)}${runeSummary(inventory)}
         <div class="steps temper">${action}${button(g.locked?say('◆ Защищено','◆ Locked'):say('◇ Защитить','◇ Lock'),'lockRelic()')}</div>
         <div class="rune-options">${runesUI}</div>
@@ -174,5 +175,27 @@ function inscribe(id){
     atlas().dust-=2;
     g.rune=id;
     g.locked=true;
+    finishSmithAction(true);
+}
+
+function polishOffer(gear){
+    const template=GEAR_POOLS[gear.rarity].find(g=>g.id===gear.id);
+    if(!template||gear.level!==5||!gear.baseBonus||gear.baseBonus>=template.maxBonus)return null;
+    const step=(template.maxBonus-template.minBonus)*.1;
+    const base=Math.min(template.maxBonus,Number((gear.baseBonus+step).toFixed(4)));
+    const rank=RARITY_RANK[gear.rarity];
+    return {base,bonus:Number((base*2.25).toFixed(4)),gold:600*rank**2,dust:rank*4};
+}
+
+function polishRelic(){
+    const gear=selectedGear();
+    if(!gear)return;
+    const offer=polishOffer(gear);
+    if(!offer||atlas().dust<offer.dust||!spendGold(offer.gold))return;
+    const ratio=player.squadCurrentHp/calculateTotalHp();
+    atlas().dust-=offer.dust;
+    atlas().upgrades++;
+    Object.assign(gear,{baseBonus:offer.base,bonus:offer.bonus,locked:true});
+    player.squadCurrentHp=ratio*calculateTotalHp();
     finishSmithAction(true);
 }

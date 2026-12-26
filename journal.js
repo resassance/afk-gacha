@@ -57,6 +57,7 @@ function claimStory(){
     player.gold+=q.reward;
     if(j.completed>=7)addDust(2);
     j.completed++;
+    storyPreview=null;
     j.start=j.completed>=story.length?tally(questStatus().key):0;
     showToast('+'+q.reward+(j.completed>7?' · ♦ 2':''),'#ffd374');
     refreshAtlas(true);
@@ -79,7 +80,7 @@ function claimTask(day,i){
     if(i===3 && dailyBonus(d)){
         d.bonus=true;
         sky().comets++;
-        player.tokens.legendary+=3;
+        guild().marks+=15;
         addDust(10);
     }else if(i<3 && dailyReady(d.tasks[i])){
         d.tasks[i].claimed=true;
@@ -90,17 +91,32 @@ function claimTask(day,i){
     refreshAtlas(true);
 }
 function awardReady([key,,,goals]){
-    return tally(key)>=goals[atlas().medals[key]||0];
+    const rank=atlas().medals[key]||0;
+    return rank<goals.length && tally(key)>=goals[rank];
 }
-function claimAward(i){
-    const award=awards[i];
-    if(!awardReady(award))return;
-    const [key,,title]=award;
+function earnRank(award){
+    if(!awardReady(award))return 0;
+    const key=award[0];
     const rank=(atlas().medals[key]||0)+1;
     atlas().medals[key]=rank;
     addDust(rank*3);
-    player.tokens.legendary+=rank;
-    showToast(tr(title)+' · '+rank+' ★','#ffd681');
+    guild().marks+=3*rank;
+    return rank;
+}
+function claimAward(i){
+    const award=awards[i];
+    const rank=earnRank(award);
+    if(!rank)return;
+    showToast(tr(award[2])+' · '+rank+' ★','#ffd681');
+    refreshAtlas(true);
+}
+function claimAllAwards(){
+    let amount=0;
+    for(const award of awards){
+        while(awardReady(award))amount+=earnRank(award)*3;
+    }
+    if(!amount)return;
+    showToast(say('Жетоны +','Marks +')+amount+say(' · Осколки +',' · Shards +')+amount,'#ffe08c');
     refreshAtlas(true);
 }
 function goalTitle(key){
@@ -115,7 +131,7 @@ function visitGoal(key){
         return showAtlas('hub');
     }
     if(key==='upgrades')return showAtlas('treasures');
-    if(key==='days')return byId('hall-content').scrollTo({top:byId('hall-content').scrollHeight,behavior:'smooth'});
+    if(key==='days')return byId('hall-content').scrollTo({top:byId('hall-content').scrollHeight,behavior:player.settings.low?'instant':'smooth'});
     closeHall();
     if(key==='equip')openHall('heroes');
     else if(key==='forgeCount')openHall('armory');
@@ -124,42 +140,122 @@ function visitGoal(key){
 }
 function taskRow(key,value,target,loot,action,done=false){
     const finished=value>=target;
-    const control=done?'✓':!finished && action.endsWith(',3)')?icon('gift'):finished?button(word('claim'),action,false,'go'):button(word('go'),"visitGoal('"+key+"')");
+    const control=done?icon('check'):!finished && action.endsWith(',3)')?icon('gift'):finished?button(word('claim'),action,false,'go'):button(word('go'),"visitGoal('"+key+"')");
     return `<article class="task ${done?'done':''}">
         <div><b>${goalTitle(key)}</b> · ${Math.min(value,target)}/${target}
         ${progressBar(value,target)}<small>${loot}</small></div>${control}</article>`;
 }
+const chapterStarts=[0,7,12,17];
+const goalIcons={pulls:'star',kills:'power',skills:'flame',equip:'shield',bosses:'skull',stages:'map',won:'chest',found:'gift',upgrades:'forge',towerWins:'storm',raids:'moon',shards:'gem',forgeCount:'forge',days:'camp',parries:'shield',trialsWon:'frost'};
+let storyPreview=null;
+
+function previewQuest(index){
+    storyPreview=index;
+    drawAtlas();
+    turnPage(document.querySelector('.quest-detail'));
+}
+
 function journalPage(){
     const n=player.journey.completed;
+    const preview=storyPreview??n;
+    const chapter=chapterStarts.findLastIndex(start=>preview>=start);
+    const start=chapterStarts[chapter], end=chapterStarts[chapter+1]??story.length;
     const q=questStatus();
-    const chapter=chapters[Number(n>=7)+Number(n>=12)+Number(n>=17)];
-    const heading=n>=story.length?say('Контракты гильдии','Guild contracts'):tr(chapter)+' · '+(n+1)+'/'+story.length;
+    const current=preview===n;
+    const [key,goal,reward]=story[preview]||[q.key,q.target,q.reward];
+    const complete=preview<n;
+    const contract=preview>=story.length;
+    const heading=contract?say('Контракты гильдии','Guild contracts'):tr(chapters[chapter]);
     const episodes=[
         ['rose','vale','Роза собирает отряд у стен Лунной долины. Впереди первая засада.','Rose rallies her party in Moonlit Vale. An ambush lies ahead.'],
         ['lily','cavern','Лили нашла в пещерах карту. Две дороги ведут к сокровищам.','Lily found a map in the caverns. Two paths lead to treasure.'],
         ['aria','shrine','Ария слышит рёв дракона за храмом. Пора усилить отряд.','Aria hears a dragon beyond the shrine. Time to strengthen the party.'],
         ['freya','wish','Фрейя бросает вам вызов. Разбейте печати хранителей.','Freya challenges you to break the guardians’ seals.']
     ];
-    const [hero,scene,ru,en]=episodes[chapters.indexOf(chapter)];
-    const intro='<div class="episode" style="background-image:linear-gradient(90deg,#12102cec,#16133283),url(assets/world/'+scene+'.webp)"><img src="assets/characters/'+hero+'.png" alt=""><div><h3>'+heading+'</h3><small>'+ (n>=story.length?say('Гильдия выдаёт новый контракт за каждый выполненный.','The guild offers a new contract for each one completed.'):say(ru,en))+'</small></div></div>';
+    const [hero,scene,ru,en]=episodes[chapter];
+    const links=chapterStarts.map((pos,i)=>{
+        const last=chapterStarts[i+1]??story.length;
+        const state=!contract && i===chapter?'selected':'';
+        const target=n>=pos && n<last?n:pos;
+        const count=Math.max(0,Math.min(n,last)-pos);
+        return button(['I','II','III','IV'][i]+' · '+count+'/'+(last-pos),'previewQuest('+target+')',false,state);
+    }).join('');
+    const path=story.slice(start,end).map(([id,target],i)=>{
+        const index=start+i;
+        const state=index<n?'taken':index===n?q.ready?'ready':'active':'';
+        const name=(index+1)+' · '+goalTitle(id)+' · '+target;
+        return `<button class="step-node ${state}" title="${name}" aria-label="${name}" aria-pressed="${preview===index}" onclick="previewQuest(${index})">
+            ${icon(index<n?'check':goalIcons[id])}<small>${index+1}</small></button>`;
+    }).join('');
+    const loot=coinPrice(reward)+(preview>=7?crystal(2):'');
+    const detail=current?taskRow(q.key,q.progress,q.target,loot,'claimStory()'):
+        `<article class="task"><div><b>${goalTitle(key)} · ${goal}</b>
+            <small>${icon(complete?'check':'lock')}${loot}</small></div>
+            ${button(say('К цели','Current'),'previewQuest(null)')}</article>`;
     const d=atlas().daily;
-    return intro+taskRow(q.key,q.progress,q.target,coinPrice(q.reward)+(n>=7?crystal(2):''),'claimStory()')+
-        '<h3>'+say('Сегодня · до полуночи','Today · until midnight')+'</h3>'+
-        d.tasks.map((t,i)=>taskRow(t.key,tally(t.key)-t.start,t.target,coinPrice(200)+crystal(3),'claimTask('+d.day+','+i+')',t.claimed)).join('')+
-        taskRow('days',d.tasks.filter(t=>t.claimed).length,3,'🟡 ×3 '+crystal(10)+' ✦ '+word('comet'),'claimTask('+d.day+',3)',d.bonus);
+    const daily=d.tasks.map((t,i)=>taskRow(t.key,tally(t.key)-t.start,t.target,coinPrice(200)+crystal(3),'claimTask('+d.day+','+i+')',t.claimed)).join('');
+    const chest=taskRow('days',d.tasks.filter(t=>t.claimed).length,3,tokens(15)+' '+crystal(10)+comets(1),'claimTask('+d.day+',3)',d.bonus);
+    return `<section class="story-map" style="--scene:url(assets/world/${scene}.webp)">
+        <div class="steps chapters">${links}</div>
+        <div class="episode"><img src="assets/characters/${hero}.png" alt=""><div><h3>${heading}</h3>
+        <small>${contract?say('Выполняйте контракты, чтобы получать новые.','Finish a contract to unlock the next.') : say(ru,en)}</small></div></div>
+        <div class="journey-path">${path}</div></section>
+        <div class="quest-detail">${detail}</div>
+        <h3 class="daily-heading">${icon('camp')} ${say('Сегодня · до полуночи','Today · until midnight')}</h3>
+        <section class="daily-branches">${daily}${chest}</section>`;
 }
+
+function inspectAward(i,tier){
+    const branch=byId('award-'+i);
+    const section=branch.querySelector('.tier-detail');
+    const index=branch.querySelectorAll('.step-node');
+    const [key,,,goals]=awards[i];
+    const rank=atlas().medals[key]||0;
+    const selected=index[tier].getAttribute('aria-pressed')==='true'?Math.min(rank,goals.length-1):tier;
+    index.forEach((node,k)=>node.setAttribute('aria-pressed',k===selected));
+    section.innerHTML=tierDetail(i,selected);
+    turnPage(section);
+}
+
+function tierDetail(i,tier){
+    const [key,,,goals]=awards[i];
+    const rank=atlas().medals[key]||0;
+    const amount=(tier+1)*3;
+    const goal=goals[tier], value=tally(key);
+    const done=tier<rank, ready=tier===rank && awardReady(awards[i]);
+    const loot=tokens(amount)+crystal(amount);
+    const action=ready?button(word('claim')+' '+loot,'claimAward('+i+')',false,'go'):
+        '<span>'+icon(done?'check':'lock')+loot+'</span>';
+    return `<div><b>${goalTitle(key)}</b><span>${compact(done?goal:Math.min(value,goal))} / ${compact(goal)}</span></div>
+        ${progressBar(done?goal:value,goal)}${action}`;
+}
+
 function medalsPage(){
-    const earned=Object.values(atlas().medals).reduce((a,b)=>a+b,0);
-    return '<h3>'+word('medals')+' · '+earned+' / '+awards.length*5+'</h3><div class="atlas-grid">'+awards.map(([key,symbol,title,goals],i)=>{
+    let earned=0, readyCount=0;
+    const branches=awards.map(([key,symbol,title,goals],i)=>{
         const rank=atlas().medals[key]||0;
+        const selected=Math.min(goals.length-1,rank);
         const value=tally(key);
-        const target=goals[Math.min(4,rank)];
-        const ready=value>=target;
-        return `<article class="medal ${ready?'lit':''}"><div><i>${icon(symbol)}</i><span><b>${tr(title)}</b><small>${'★'.repeat(rank)+'☆'.repeat(5-rank)}</small></span></div>
-            ${goalTitle(key)} · ${compact(Math.min(value,target))}/${compact(target)}
-            ${progressBar(value,target)}
-            ${rank===5?'✓':button((ready?word('claim')+' · ':'')+'🟡 ×'+(rank+1)+' '+crystal((rank+1)*3),'claimAward('+i+')',!ready,ready?'go':'')}</article>`;
-    }).join('')+'</div>';
+        const available=goals.filter((goal,tier)=>tier>=rank && value>=goal).length;
+        earned+=rank;
+        readyCount+=available;
+        const path=goals.map((goal,tier)=>{
+            const name=tr(title)+' · '+goalTitle(key)+' · '+goal.toLocaleString(currentLang);
+            const state=tier<rank?'taken':value>=goal?'ready':tier===rank?'active':'';
+            return `<button class="step-node ${state}" title="${name}" aria-label="${name}" aria-pressed="${selected===tier}" onclick="inspectAward(${i},${tier})">
+                ${tier<rank?icon('check'):value>=goal?icon('gift'):['I','II','III','IV','V'][tier]}</button>`;
+        }).join('');
+        const status=available?'lit':rank===goals.length?'complete':'';
+        return {priority:available?0:rank===goals.length?2:1,html:`<article id="award-${i}" class="medal ${status}">
+            <div><i>${icon(symbol)}</i><b>${tr(title)}</b><span>${rank} / ${goals.length}</span></div>
+            <div class="tier-path">${path}</div>
+            <div class="tier-detail">${tierDetail(i,selected)}</div></article>`};
+    });
+    branches.sort((a,b)=>a.priority-b.priority);
+    const total=awards.reduce((sum,a)=>sum+a[3].length,0);
+    return `<div class="tree-root">${icon('crown')}<b>${say('Ступени','Tiers')} · ${earned} / ${total}</b>
+        ${readyCount?button(say('Забрать всё','Claim all')+' · '+readyCount,'claimAllAwards()',false,'go'):''}</div>
+        <section class="award-tree">${branches.map(branch=>branch.html).join('')}</section>`;
 }
 function renderQuest(){
     newDay();

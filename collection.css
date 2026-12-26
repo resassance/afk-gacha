@@ -1,4 +1,4 @@
-.star-face{display:block;aspect-ratio:1;background:url(assets/world/stars.webp) var(--cell)/202% 202%;image-rendering:pixelated}
+.star-face{display:block;aspect-ratio:1;overflow:hidden;background:url(assets/world/stars.webp) var(--cell)/202% 202%;image-rendering:auto}
 .face-freya{--cell:0 0}
 .face-kaneka{--cell:100% 0}
 .face-esdeath{--cell:0 100%}
@@ -21,7 +21,7 @@
 .star-info,.fragment-line{background:linear-gradient(120deg,color-mix(in srgb,var(--tint),#242143 86%),#171830);border:1px solid var(--rim);border-radius:12px;padding:9px 13px;margin-top:9px}
 .tiny-hero{width:54px;height:54px;image-rendering:pixelated;filter:drop-shadow(0 4px 2px #120e28)}
 .star-info b,.fragment-line span{color:var(--tint);display:block;margin-bottom:4px}
-.star-info b svg{height:20px;width:20px;vertical-align:middle}
+.star-info b pixel-icon{height:20px;width:20px;vertical-align:middle}
 #odds>.atlas-btn,#odds .fragment-line .atlas-btn{width:100%}
 .fragment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
 .fragment-line{gap:9px;padding:9px;font-size:14px}
@@ -30,8 +30,8 @@
 .fragment-line .progress{margin:5px 0 0}
 .fragment-line .tiny-hero{width:40px;height:40px}
 #odds .fragment-line .atlas-btn{padding:8px;width:auto}
-#hero-face:not(.star-face){display:none}
-#hero-face.star-face{border-radius:50%;width:94%;z-index:1;animation:reveal .6s both}
+#hero-face:empty{display:none}
+#hero-face:not(:empty){border-radius:50%;width:94%;z-index:1;animation:reveal .6s both}
 .gacha-results .star-face{width:min(100%,120px);border-radius:9px;margin-bottom:7px}
 .gacha-results .result-fragment{color:#a5eaff;font-weight:bold}
 #wish-recap{color:var(--gold);font-size:14px;font-weight:bold;margin-bottom:10px}
@@ -52,11 +52,12 @@
 }
 @media(max-width:520px){
     .star-list{grid-template-columns:1fr 1fr;gap:7px}
-    .target .star-face{aspect-ratio:1.45;background-size:202% 291%;margin-bottom:-10px}
+    .target .star-face{aspect-ratio:1.4;background-size:202% 283%;margin-bottom:-10px}
+    .target :is(.face-esdeath,.face-tiamat){background-position-y:78%}
     .target{padding-bottom:6px}
 }
 .anvil{display:flex;flex-direction:column;align-items:flex-start;background:linear-gradient(90deg,#110e27 2%,#1b1132ae 34%,transparent 73%),url(assets/world/anvil.webp) 75% 47%/cover;border-radius:14px;border:1px solid #a97356;padding:15px 22px;gap:8px}
-.anvil h3{font:bold 26px Georgia,serif;color:var(--cream);margin:0}
+.anvil h3{font:bold 26px var(--px);color:var(--cream);margin:0}
 .anvil .atlas-btn{background:#2b213cdc;border-color:#ba8c77;color:#ffe6aa}
 .smith-slots,.smith-grid,.rune-options,.rune-summary,.projection,#shelf{display:grid;gap:8px}
 .smith-slots{margin:12px auto;grid-template-columns:repeat(5,1fr);max-width:560px}
@@ -67,7 +68,7 @@
 .smith-slots .tiny-hero{width:46px;height:46px}
 .smith-grid{grid-template-columns:1.1fr 1fr;gap:14px}
 .smith-grid section{min-width:0;border:1px solid var(--rim);background:#15152e;border-radius:14px;padding:12px}
-.smith-hero{color:var(--cream);font:bold 18px Georgia,serif}
+.smith-hero{color:var(--cream);font:bold 18px var(--px)}
 #shelf{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));max-height:365px;overflow-y:auto;scrollbar-width:thin;align-content:start;padding:6px 3px;margin-top:7px}
 #shelf button{flex-direction:column;border-color:var(--tint);background-image:radial-gradient(ellipse at top,color-mix(in srgb,var(--tint),transparent 67%),transparent);font-size:11px}
 #shelf .tiny-hero{position:absolute;right:0;bottom:19px;width:24px;height:24px}
@@ -75,7 +76,7 @@
 #shelf p{grid-column:1/-1}
 #shelf b,#shelf small{position:absolute;left:2px;top:5px;color:var(--gold);text-shadow:0 1px 3px black}
 #shelf small{left:auto;right:6px}
-#shelf b svg{display:block}
+#shelf b pixel-icon{display:block}
 .smith-item{padding:8px}
 .smith-item .relic-img{width:52px;height:52px}
 .smith-item small{font-size:11px}
@@ -84,7 +85,7 @@
 .projection b{color:#87efc4;display:block;margin-top:3px}
 .projection .less{color:#ff927c}
 .rune-summary span{font-weight:bold;font-size:12px;color:#b3acce;display:flex;align-items:center;justify-content:center;gap:4px}
-.rune-summary svg,.rune-options svg,.rune-summary .active,.rune-options strong{color:var(--tint)}
+.rune-summary pixel-icon,.rune-options pixel-icon,.rune-summary .active,.rune-options strong{color:var(--tint)}
 .rune-summary .active,.rune-options [aria-pressed=true]{background:color-mix(in srgb,var(--tint),#17152b 83%);box-shadow:inset 0 0 0 1px var(--tint)}
 .rune-options button{flex-direction:column;padding:7px 2px}
 .rune-options span{font-size:12px;min-height:29px;display:flex;align-items:center}
