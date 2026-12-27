@@ -1,0 +1,14 @@
+{
+  "name": "fantasy-waifu-arena",
+  "private": true,
+  "scripts": {
+    "build:android": "python3 package.py && cap sync android && cd android && ./gradlew :app:assembleDebug --max-workers=2"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/core": "^8.7.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2"
+  }
+}

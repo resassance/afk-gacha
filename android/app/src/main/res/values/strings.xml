@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Fantasy Waifu Arena</string>
+    <string name="title_activity_main">Fantasy Waifu Arena</string>
+    <string name="package_name">com.doloredo.fantasywaifuarena</string>
+    <string name="custom_url_scheme">com.doloredo.fantasywaifuarena</string>
+</resources>

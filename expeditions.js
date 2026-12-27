@@ -279,7 +279,7 @@ function finishRun(outcome){
     saveGame();
     if(outcome){
         lastResult={...r,outcome};
-        if(outcome!=='lost')playEffect('chime');
+        if(outcome!=='lost')playEffect('reward');
         if(currentHall)closeHall();
 
         showAtlas('result');

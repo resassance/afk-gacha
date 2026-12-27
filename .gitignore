@@ -1,0 +1,14 @@
+server/node_modules/
+server/.local/
+
+/node_modules/
+/dist/
+/afk-gacha*.zip
+.env
+.env.local
+*.keystore
+*.jks
+*.p12
+*.pem
+key.properties
+keystore.properties

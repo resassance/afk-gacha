@@ -309,6 +309,9 @@
                 <label class="option"><span data-word="sound"></span><input type="checkbox" id="sound" onchange="setOption(this)"></label>
                 <label class="dial" for="volume"><span data-word="volume"></span><output for="volume"></output>
                     <input type="range" id="volume" min="0" max="100" step="5"></label>
+                <label class="option"><span data-word="music"></span><input type="checkbox" id="music" onchange="setOption(this)"></label>
+                <label class="dial" for="musicVolume"><span data-word="volume"></span><output for="musicVolume"></output>
+                    <input type="range" id="musicVolume" min="0" max="100" step="5"></label>
                 <label class="option"><span data-word="low"></span><input type="checkbox" id="low" onchange="setOption(this)"></label>
                 <label class="dial" for="density"><span data-word="particles"></span><output for="density"></output>
                     <input type="range" id="density" min="0" max="100" step="5"></label>
@@ -319,6 +322,32 @@
                 <button class="btn-settings-lang" onclick="toggleLanguage()" id="btn-lang-toggle">RU / EN</button></div>
             <div class="settings-row"><span data-i18n="settings_tutorial_title"></span>
                 <button class="btn-settings-tutorial" onclick="toggleSettings(); showOnboarding();" data-i18n="settings_tutorial_btn"></button></div>
+            <details id="profile-panel" class="mix" hidden>
+                <summary></summary>
+                <p role="status"></p>
+                <div class="settings-row" id="vk-actions" hidden>
+                    <button id="vk-login" onclick="profileAction('vk-login')"></button>
+                </div>
+                <div class="settings-row" id="profile-tools">
+                    <button id="profile-sync" onclick="profileAction('sync')"></button>
+                </div>
+                <details id="profile-recovery">
+                    <summary></summary>
+                    <div id="vk-reauth-row" class="settings-row" hidden><button id="vk-reauth" onclick="profileAction('vk-reauth')"></button></div>
+                    <div class="settings-row" id="profile-create-code">
+                        <button id="profile-bind" onclick="profileAction('bind')"></button>
+                    </div>
+                    <label id="profile-secret" hidden><span></span><input readonly onclick="this.select()"></label>
+                    <div class="settings-row">
+                        <input id="profile-key" type="password" maxlength="64" autocomplete="off">
+                        <button id="profile-restore" onclick="profileAction('restore')"></button>
+                    </div>
+                    <div id="web-transfer" hidden>
+                        <p></p>
+                        <div class="settings-row"><button onclick="profileAction('web-transfer')"></button></div>
+                    </div>
+                </details>
+            </details>
             <details class="reset-progress"><summary data-i18n="settings_reset_title"></summary>
                 <p data-i18n="settings_reset_desc"></p>
                 <button class="btn-settings-reset" onclick="resetProgress()" data-i18n="settings_reset_btn"></button>
@@ -374,6 +403,8 @@
 <script src="wishes.js"></script>
 <script src="armory.js"></script>
 <script src="guild.js"></script>
+<script src="saves.js"></script>
+<script src="profiles.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

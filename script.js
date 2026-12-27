@@ -1,19 +1,3 @@
-let storageAvailable = true;
-const gameStorage = {
-    getItem(key) {
-        try { return localStorage.getItem(key); }
-        catch { storageAvailable = false; return null; }
-    },
-    setItem(key, data) {
-        try { localStorage.setItem(key, data); return true; }
-        catch { storageAvailable = false; return false; }
-    },
-    removeItem(key) {
-        try { localStorage.removeItem(key); }
-        catch { storageAvailable = false; }
-    }
-};
-
 let currentLang = gameStorage.getItem('waifu_idle_lang') || 'ru';
 
 const I18N = {
@@ -317,6 +301,7 @@ function setLanguage(lang, opts) {
         switchWikiTab(currentWikiTab);
     }
     localizeAdventure();
+    renderProfile();
     const onboardingModal = document.getElementById('onboarding-modal');
     if (onboardingModal && onboardingModal.style.display === 'flex') {
         renderOnboardingSlide();
@@ -819,80 +804,20 @@ function formatTime(seconds) {
 }
 
 let resettingProgress = false;
-const SAVE_KEY = 'waifu_idle_save_v2';
-const BACKUP_KEY = SAVE_KEY + '_backup';
-let lastLocalSave = null;
-let recoveredProgress = false;
-
 function saveGame() {
     if (resettingProgress || !player.journey) return;
     try {
-        if (activeRun()) activeRun().enemy = {...currentEnemy};
-        player.encounter = campState.isActive || activeRun() ? null : {
-            stage: player.battleStage, hp: currentEnemy.hp, turn: currentEnemy.turn, freeze: currentEnemy.freeze, guard: currentEnemy.guard, guardCD: currentEnemy.guardCD
-        };
-        player.pendingDrop = pendingDroppedGear;
-        player.savedCampState = campState.isActive ? { timeLeft: campState.timeLeft, hasDroppedGear: campState.hasDroppedGear } : null;
-        player.lastActiveAt = Date.now();
-        const data = JSON.stringify(player);
-        if (gameStorage.setItem(SAVE_KEY, data)) {
-            gameStorage.setItem(BACKUP_KEY, lastLocalSave || data);
-            lastLocalSave = data;
-        }
+        captureProgress();
+        markProfileChanges();
+        if (writeProgress()) scheduleProfileSync();
         scheduleCloudSave();
     } catch (e) {
         console.error(e);
     }
 }
 
-function readLocalSave(data) {
-    try {
-        const save = JSON.parse(data);
-        if (!save || typeof save !== 'object' || Array.isArray(save)) return null;
-        if (!('battleStage' in save || 'ownedCharacters' in save || 'gold' in save)) return null;
-        if (save.ownedCharacters != null && !Array.isArray(save.ownedCharacters)) return null;
-        if (save.gearInventory != null && !Array.isArray(save.gearInventory)) return null;
-        return save;
-    } catch {
-        return null;
-    }
-}
-
 async function loadGame() {
-    const saved = gameStorage.getItem(SAVE_KEY);
-    const primary = readLocalSave(saved);
-    const backup = primary ? null : gameStorage.getItem(BACKUP_KEY);
-    const localSave = primary || readLocalSave(backup);
-    const cloudSave = Bridge.hasCloudSave() ? await Bridge.loadCloudData() : null;
-    const localTime = Number(localSave && localSave.lastActiveAt) || 0;
-    const cloudTime = Number(cloudSave && cloudSave.lastActiveAt) || 0;
-    const parsed = localSave && (!cloudSave || localTime > cloudTime) ? localSave : cloudSave;
-    if (!parsed && (saved !== null || backup !== null)) return false;
-    lastLocalSave = localSave && (primary ? saved : backup);
-    recoveredProgress = !primary && !!localSave && parsed === localSave;
-
-    if (parsed) {
-        player = Object.assign({}, player, parsed);
-    }
-
-    if (!player.gearInventory) player.gearInventory = [];
-    if (!player.ownedCharacters) player.ownedCharacters = [];
-    if (!player.mythicCooldowns) player.mythicCooldowns = { mythic_oneclick: 0, mythic_loot: 0, mythic_autoheal: 0 };
-    if (player.gold === undefined || isNaN(player.gold)) player.gold = 1000;
-    if (player.battleStage === undefined || isNaN(player.battleStage)) player.battleStage = 1;
-    if (player.bossWinStreak === undefined) player.bossWinStreak = 0;
-    if (player.maxBossWinStreak === undefined) player.maxBossWinStreak = player.bossWinStreak;
-    if (player.timeAlive === undefined) player.timeAlive = 0;
-    if (player.totalTimeAlive === undefined) player.totalTimeAlive = 0;
-    if (player.mythicTimer === undefined) player.mythicTimer = 0;
-    if (player.goldBoostSec === undefined || isNaN(player.goldBoostSec)) player.goldBoostSec = 0;
-    if (!player.settings) player.settings = { autoMythicAbilities: false };
-    if (player.settings.autoMythicAbilities === undefined) player.settings.autoMythicAbilities = false;
-    player.dailyReward = Object.assign({ lastClaimDay: '', streakDay: 0, powerDoubles: 0, timedExcludedHeroIds: [], featuredHeroId: '', featuredCycleKey: '' }, player.dailyReward || {});
-    if (!Array.isArray(player.dailyReward.timedExcludedHeroIds)) player.dailyReward.timedExcludedHeroIds = [];
-    if (!Number.isFinite(player.dailyReward.powerDoubles) || player.dailyReward.powerDoubles < 0) player.dailyReward.powerDoubles = 0;
-    if (!Number.isFinite(player.lastActiveAt)) player.lastActiveAt = 0;
-
+    if (!await readProgress()) return false;
     initGuild();
     collectOfflineIncome();
 
@@ -1155,7 +1080,7 @@ function claimDailyReward() {
     renderInventory();
     updateUI();
     renderDailyRewards();
-    playEffect("chime");
+    playEffect("reward");
     sweepDailyRewards();
     saveGame();
 }
@@ -1750,44 +1675,10 @@ async function resetProgress() {
     const secondConfirm = await customConfirm(t('confirm_reset2'));
     if (!secondConfirm) return;
 
-    // From this exact moment nothing else may schedule or send a save.
-    // Without this, the game's own "save on tab-hide/unload" safety net
-    // (flushCloudSaveNow, wired to beforeunload) would fire on the very
-    // reload() below and re-upload the still-in-memory OLD player object
-    // with flush:true right after our empty write, silently undoing the
-    // reset. Same risk from the periodic autosave in the game loop.
-    resettingProgress = true;
-    clearTimeout(cloudSaveTimer);
-
-    gameStorage.removeItem(SAVE_KEY);
-    gameStorage.removeItem(BACKUP_KEY);
-    gameStorage.removeItem('waifu_idle_onboarding_seen');
-
-    let reloaded = false;
-    const doReload = () => {
-        if (reloaded) return;
-        reloaded = true;
-        location.reload();
-    };
-
-    if (Bridge.hasCloudSave()) {
-        // clearCloudProgress() clears via both setData and setStats (per the
-        // SDK's own documented reset procedure) and verifies/retries against
-        // a stale queued autosave landing late. Still guarded by a hard
-        // timeout in case the SDK call hangs in some environment.
-        setTimeout(doReload, 5000);
-        try {
-            await Bridge.clearCloudProgress();
-        } catch (err) {
-            console.warn('Bridge(yandex): reset cloud save failed:', err);
-        }
-        doReload();
-    } else {
-        doReload();
-    }
+    await eraseProgress();
 }
 
-function customConfirm(text) {
+function customConfirm(text, yes = t('confirm_yes')) {
     return new Promise(resolve => {
         const dialog = document.createElement('dialog');
         dialog.className = 'modal-content confirm-reset';
@@ -1797,7 +1688,7 @@ function customConfirm(text) {
             <div class="hall-top"><i>${icon('shield')}</i><h2 id="confirm-title">${t('confirm_title')}</h2></div>
             <p id="confirm-text"></p>
             <form method="dialog">
-                <button id="confirm-btn-yes" value="yes">${t('confirm_yes')}</button>
+                <button id="confirm-btn-yes" value="yes">${yes}</button>
                 <button id="confirm-btn-no" value="no" autofocus>${t('confirm_no')}</button>
             </form>`;
         dialog.querySelector('p').textContent = text;
@@ -2046,6 +1937,7 @@ function useMythicAbility(heroId) {
         }
         currentEnemy.hp = 0;
         player.mythicCooldowns[heroId] = Math.round(300 * cdrMult);
+        playEffect('annihilate',.32);
         showToast(t('toast_annihilate'), "#ff3366");
         rollMythicArtifactChance();
     } else if (heroId === "mythic_loot") {
@@ -2064,6 +1956,7 @@ function useMythicAbility(heroId) {
             renderInventory();
         }
         player.mythicCooldowns[heroId] = Math.round(300 * cdrMult);
+        playEffect('fortune',.35);
         rollMythicArtifactChance();
     }
     updateUI();
@@ -2101,6 +1994,7 @@ function buyMythicArtifact(type) {
     item.bonus = GEAR_POOLS.mythic.find(g => g.type === type).maxBonus;
     item.locked = true;
     player.gearInventory.push(item);
+    playEffect('relic',.3);
     showToast(t('toast_shop_bought', { name: localizedName(item) }), '#ff3366');
     renderInventory();
     updateUI();
@@ -2462,7 +2356,7 @@ function closeModal() {
 }
 
 setInterval(() => {
-    if (!gameBooted || paused || byId('onboarding-modal').style.display==='flex' || ['expeditions','armory','forge','odds','guild','heroes'].includes(currentHall) || document.visibilityState === 'hidden' || isAdFreeze || isSdkPaused) return;
+    if (!gameBooted || gameSuspended || refreshingProfile || paused || byId('onboarding-modal').style.display==='flex' || ['expeditions','armory','forge','odds','guild','heroes'].includes(currentHall) || document.visibilityState === 'hidden' || isAdFreeze || isSdkPaused) return;
     if (pendingDroppedGear !== null || document.getElementById('overflow-modal').style.display === 'flex') {
         return; 
     }
@@ -2498,6 +2392,7 @@ setInterval(() => {
             player.squadCurrentHp = maxSquadHp;
             const hasCdrChronos = player.ownedCharacters.some(c => c.id === "mythic_cdr_buff");
             player.mythicCooldowns.mythic_autoheal = Math.round(600 * (hasCdrChronos ? 0.9 : 1.0));
+            playEffect('revive',.34);
             showToast(t('toast_phoenix'), "#ff3366");
             rollMythicArtifactChance();
         }
@@ -2639,6 +2534,7 @@ async function initPlatformSDK() {
         },
         onResume: () => {
             isSdkPaused = false;
+            syncMusic();
             document.body.classList.remove('sdk-paused');
         }
     });
@@ -2671,6 +2567,7 @@ function toggleFullscreen() {
 function freezeGameForAd(freeze) {
     isAdFreeze = freeze;
     if (freeze) stopSounds();
+    else syncMusic();
     const overlay = document.getElementById('ad-freeze-overlay');
     if (overlay) overlay.style.display = freeze ? 'flex' : 'none';
     document.body.classList.toggle('game-frozen', freeze);
@@ -2765,7 +2662,7 @@ function handleRewardedSummon() {
 }
 
 setInterval(() => {
-    if (!gameBooted || paused || byId('onboarding-modal').style.display==='flex' || currentHall === 'expeditions' || activeRun() || document.hidden || Bridge.getPlatform() === 'none' || isAdFreeze || isSdkPaused) return;
+    if (!gameBooted || gameSuspended || refreshingProfile || paused || byId('onboarding-modal').style.display==='flex' || currentHall === 'expeditions' || activeRun() || document.hidden || Bridge.getPlatform() === 'none' || isAdFreeze || isSdkPaused) return;
     adTimerSec++;
     if (adTimerSec >= AD_INTERVAL_SEC) {
         adTimerSec = 0;
@@ -2918,20 +2815,34 @@ function flushCloudSaveNow() {
 }
 
 window.addEventListener('beforeunload', () => { if (gameBooted) { saveGame(); flushCloudSaveNow(); } });
-document.addEventListener('visibilitychange', () => {
-    if (!gameBooted) return;
-    if (document.visibilityState === 'hidden') {
+let gameSuspended = false;
+let activityPaused = false;
+
+async function updateGameVisibility() {
+    const hidden = activityPaused || document.hidden;
+    if (!gameBooted || resettingProgress || hidden === gameSuspended) return;
+    gameSuspended = hidden;
+    if (hidden) {
         stopSounds();
         saveGame();
         flushCloudSaveNow();
     } else {
+        if (profile?.vk) await resumeProfile();
+        if (resettingProgress || refreshingProfile || gameSuspended) return;
+        syncMusic();
         collectOfflineIncome();
         updateUI();
         showOfflineReport();
         saveGame();
         maybeOpenDailyRewards();
     }
-});
+}
+
+document.addEventListener('visibilitychange', updateGameVisibility);
+window.arenaActivityPaused = paused => {
+    activityPaused = paused;
+    updateGameVisibility();
+};
 
 /**
  * Ждёт, пока браузер реально отрисует текущее состояние DOM на экране.
@@ -3002,6 +2913,11 @@ async function bootGame() {
     Bridge.notifyLoadingStart();
 
     const [loaded] = await Promise.all([loadGame(),assets]);
+    if (unsupportedSave) {
+        byId('arrival-count').hidden = true;
+        byId('arrival-label').textContent = say('Обновите игру, чтобы открыть сохранение.', 'Update the game to open this save.');
+        return;
+    }
     if (!loaded) {
         byId('arrival-count').hidden = true;
         byId('arrival-label').textContent = say('Сохранение повреждено. Нет исправной копии.', 'Save damaged. No usable backup found.');
@@ -3009,14 +2925,13 @@ async function bootGame() {
         reset.textContent = say('Стереть прогресс и начать заново', 'Erase progress and start over');
         reset.onclick = () => {
             if (!window.confirm(t('confirm_reset2'))) return;
-            gameStorage.removeItem(SAVE_KEY);
-            gameStorage.removeItem(BACKUP_KEY);
-            location.reload();
+            eraseProgress();
         };
         reset.hidden = false;
         return;
     }
     prepareAdventure();
+    renderProfile();
     if (player.pendingDrop) {
         pendingDroppedGear = player.pendingDrop;
         openOverflowModal();
@@ -3046,6 +2961,8 @@ async function bootGame() {
     }
     byId('arrival').remove();
     gameBooted = true;
+    updateGameVisibility();
+    syncMusic();
 
     Bridge.notifyLoadingStop();
     Bridge.notifyGameplayStart();

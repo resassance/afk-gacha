@@ -109,6 +109,7 @@ input[type=range]{
 }
 input[type=range]:disabled{cursor:default}
 #volume{--bar:#16cfc3;--light:#adffdf}
+#musicVolume{--bar:#f9a846;--light:#fff1ab}
 #daily-scroll{--bar:#f9a846;--light:#fff1ab;flex:none;width:78%;margin:0 auto}
 input[type=range]::-webkit-slider-thumb{
     appearance:none;width:21px;height:26px;border:2px solid #ffe1a0;clip-path:var(--cut);
@@ -827,3 +828,17 @@ body .atlas-btn.go:disabled{background:var(--lapis);border-color:#62537a;color:#
     #gacha-modal.solitary .loot-art{grid-area:1/1/4/2;justify-self:center}
     #gacha-modal.solitary #modal-results-grid :is(.char-name,.char-stars){font-size:15px}
 }
+
+#profile-panel{flex:none;font:16px/1.25 var(--px);color:#ebdbff}
+#profile-panel summary{padding:12px 13px;cursor:pointer;color:#ffdc84}
+#profile-panel p,#profile-secret span{display:block;margin:0 13px 9px}
+#profile-panel .settings-row{flex-wrap:wrap;border:0;box-shadow:none}
+#profile-panel button{flex:1;min-width:fit-content}
+#profile-panel input{font:16px monospace;background:#15132a;color:#92f6d1;border:1px solid #74669a;padding:8px;min-width:0;flex:1 1 90px}
+#profile-secret{display:block;overflow:hidden}#profile-secret[hidden]{display:none}
+#profile-secret input{display:block;box-sizing:border-box;margin:0 13px;width:calc(100% - 26px)}
+#profile-panel [hidden]{display:none}
+#profile-panel #profile-recovery summary{font-size:14px;color:#cab8ed}
+#profile-panel #vk-login{background:linear-gradient(#477de1 48%,#3056af 48%);border-color:#9fc8ff}
+#profile-panel p{line-height:1.35}
+#confirm-text{white-space:pre-line}

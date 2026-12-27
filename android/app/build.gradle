@@ -1,0 +1,61 @@
+apply plugin: 'com.android.application'
+
+def localConfig = new Properties()
+def localFile = rootProject.file('local.properties')
+if (localFile.exists()) localFile.withInputStream { localConfig.load(it) }
+def arenaPage = file('src/main/assets/public/index.html')
+def testServer = arenaPage.exists() && arenaPage.getText('UTF-8').contains('data-arena-host=')
+def vkSecret = testServer ? 'disabled' : System.getenv('VKID_CLIENT_SECRET') ?: localConfig.getProperty('VKIDClientSecret')
+if (!vkSecret) throw new GradleException('Set VKID_CLIENT_SECRET or VKIDClientSecret in local.properties')
+
+android {
+    namespace = "com.doloredo.fantasywaifuarena"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.doloredo.fantasywaifuarena"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 8
+        versionName "0.1.7"
+        manifestPlaceholders = [VKIDClientID: '54997886', VKIDClientSecret: vkSecret,
+                                VKIDRedirectScheme: 'vk54997886', VKIDRedirectHost: 'vk.ru']
+        if (testServer) {
+            applicationIdSuffix '.test'
+            versionNameSuffix '-test'
+            manifestPlaceholders.VKIDClientID = '0'
+            manifestPlaceholders.VKIDRedirectScheme = 'arena-test-disabled'
+        }
+        manifestPlaceholders.arenaLabel = testServer ? 'Fantasy Waifu Arena Test' : '@string/app_name'
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation 'com.vk.id:vkid:2.7.3'
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'

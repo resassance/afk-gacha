@@ -1,0 +1,27 @@
+{
+  "name": "arena-local",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node index.ts",
+    "check": "tsc --noEmit --allowImportingTsExtensions --strict --target es2023 --module nodenext index.ts local.ts test.ts",
+    "test": "node --test test.ts",
+    "local": "node local.ts",
+    "vk:chrome": "google-chrome --user-data-dir=\"$HOME/.config/doloredo-arena-test\" --host-resolver-rules=\"MAP localhost:80 127.0.0.1:3000\" --no-first-run http://localhost/"
+  },
+  "dependencies": {
+    "@vkid/sdk": "^2.6.14",
+    "fastify": "^5.12.10",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
+    "embedded-postgres": "^17.0.0-beta.14",
+    "playwright-core": "^1.63.0",
+    "typescript": "^5.9.3"
+  }
+}

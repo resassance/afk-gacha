@@ -1,0 +1,29 @@
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.13.2'
+
+    }
+}
+
+apply from: "variables.gradle"
+
+allprojects {
+    repositories {
+        exclusiveContent {
+            forRepository {
+                maven { url 'https://nexus-external.vkteam.ru/repository/maven/' }
+            }
+            filter { includeGroupByRegex 'com[.]vk[.]id([.].*)?' }
+        }
+        google()
+        mavenCentral()
+    }
+}
+
+task clean(type: Delete) {
+    delete rootProject.buildDir
+}

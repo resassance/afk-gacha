@@ -246,7 +246,9 @@ function missile(s,x,y,delay,power){
 
 function fireSpell(s,damage,special,index=0,critical=false){
     if(!currentHall && byId('gacha-modal').style.display!=='flex' && canvasVisible){
-        playEffect('strike',special?.45:critical?.18:.08,special?.8:1+index*.1);
+        if(special)playEffect('spell-'+(s.hero || s.id),.34);
+        else if(critical)playEffect('critical',.17,1.04);
+        else playEffect('strike',.18,.96+index*.035);
     }
     const slot=byId('arena-squad-side').children[index];
     const x=(slot.offsetLeft+slot.offsetWidth/2)/Math.max(1,slot.parentNode.offsetWidth)*900;
@@ -383,18 +385,82 @@ function celebrate(color){
     explosion(440,.58,color,0,1.7);
 }
 
-const sounds = {
-    chime: new Audio('assets/world/chime.wav'),
-    strike: new Audio('assets/world/strike.wav')
-};
+const sounds = Object.fromEntries(['tap','strike','critical','chime','reward','summon']
+    .map(name=>[name,new Audio('assets/world/'+name+'.wav')]));
+const musicTracks = new Map();
+let currentMusic, musicFade;
 
-function stopSounds(){
+function canPlayAudio(){
+    return gameBooted && navigator.userActivation?.hasBeenActive && !gameSuspended &&
+        !document.hidden && !paused && !isAdFreeze && !isSdkPaused;
+}
+
+function musicTheme(){
+    const mode=activeRun()?.mode;
+    if(places.includes(mode))return mode==='reef'?'dungeon':mode;
+    return ['guild','heroes','goddess','armory','forge','odds'].includes(currentHall)?'guild':'campaign';
+}
+
+function stopMusic(){
+    cancelAnimationFrame(musicFade);
+    for(const track of musicTracks.values()){
+        track.pause();
+        track.volume=0;
+    }
+}
+
+function syncMusic(){
+    if(!gameBooted)return;
+    const {music,musicVolume}=player.settings;
+    if(!music || !musicVolume || !canPlayAudio())return stopMusic();
+    const name=musicTheme();
+    if(!musicTracks.has(name)){
+        const track=new Audio('assets/world/'+name+'.mp3');
+        track.loop=true;
+        track.volume=0;
+        musicTracks.set(name,track);
+    }
+    const next=musicTracks.get(name);
+    const target=musicVolume/100;
+    if(next===currentMusic && !next.paused && next.volume===target)return;
+    currentMusic=next;
+    if(next.paused)next.play().catch(()=>{});
+    cancelAnimationFrame(musicFade);
+    const fading=[...musicTracks.values()].filter(track=>track!==next && !track.paused);
+    const initial=next.volume;
+    const previous=fading.map(track=>track.volume);
+    const start=performance.now();
+    const duration=fading.length || !initial ? 900 : 100;
+    function fade(now){
+        const progress=Math.min(1,Math.max(0,(now-start)/duration));
+        next.volume=initial*(1-progress)+target*progress;
+        fading.forEach((track,i)=>{
+            track.volume=previous[i]*(1-progress);
+            if(progress===1)track.pause();
+        });
+        if(progress<1)musicFade=requestAnimationFrame(fade);
+    }
+    musicFade=requestAnimationFrame(fade);
+}
+
+function startMusic(){
+    if(!currentMusic || currentMusic.paused)syncMusic();
+}
+
+function stopEffects(){
     Object.values(sounds).forEach(sound=>sound.pause());
 }
 
+function stopSounds(){
+    stopEffects();
+    stopMusic();
+}
+
 function playEffect(name,volume=.38,rate=1){
-    if(!player.settings.sound || !navigator.userActivation?.hasBeenActive || document.hidden || isAdFreeze || isSdkPaused)return;
-    const sound=sounds[name];
+    if(!player.settings.sound || !player.settings.volume || !canPlayAudio())return;
+    const sound=sounds[name] ??= new Audio('assets/world/'+name+'.wav');
+    if(!sound.paused && sound.currentTime<(name==='tap'?.06:.22))return;
+    sound.preservesPitch=false;
     sound.volume=volume*player.settings.volume/100;
     sound.playbackRate=rate;
     sound.currentTime=0;
@@ -414,7 +480,7 @@ function revealSummons(items){
     const rank=featured.stars||RARITY_RANK[featured.rarity]+1;
     const color=rarityColors[featured.stars||featured.rarity]||'#80caff';
     byId('gacha-modal').style.setProperty('--shine',color);
-    playEffect('chime',.42,rank>=4?.92:1.14);
+    playEffect('summon',.41,rank>=4?.96:1.12);
     if(player.settings.low)return;
     if(rank>=4 || items.length===1){
         byId('hero-face').innerHTML=featured.stars===5?face(featured):'';
@@ -602,7 +668,9 @@ function elementImpact(s,delay,special){
 
 function buttonEffect(event){
     const button=event.target.closest('button:enabled');
-    if(!button || player.settings.low || button.id==='spotlight')return;
+    if(!button || button.id==='spotlight')return;
+    playEffect('tap',.27);
+    if(player.settings.low)return;
     const reward=button.matches('.quest.ready,.daily-claimable,.medal .go,.tree-root .go,.task .go,.guild-step.next button,.guild-card button,.temper button');
     const count=Math.round((reward?14:5)*player.settings.density/100);
     if(!count)return;

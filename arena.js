@@ -6,6 +6,7 @@ const words = {
     blessing: ['Выберите дар до следующего привала','Choose a boon until the next camp'],
     might: ['Урон +20%','Damage +20%'], ward: ['Защита 25%','Block 25%'], wealth: ['Награда ×2','Loot gold ×2'],
     sound: ['Звуки','Sound effects'], continue: ['Нажмите, чтобы продолжить','Tap to continue'],
+    music: ['Музыка','Music'],
     cavern: ['Кристальные пещеры','Crystal Caverns'], frozen: ['Заморозка','Frozen'],
     full: ['Полный экран','Full screen'], settings: ['Настройки','Settings'], pause: ['Пауза','Pause'],
     team: ['Мой отряд','My party'], resume: ['Продолжить','Resume'], close: ['Закрыть','Close'],
@@ -88,6 +89,8 @@ function prepareAdventure() {
     player.pity ??= 0;
     player.energy ??= 50;
     player.settings.sound ??= true;
+    player.settings.music ??= player.settings.sound;
+    player.settings.musicVolume ??= 35;
     player.settings.low ??= matchMedia('(prefers-reduced-motion: reduce)').matches;
     document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
     document.body.classList.toggle('standalone', Bridge.getPlatform()==='none');
@@ -119,7 +122,8 @@ function setOption(box) {
         endReveal();
         visuals.length=0;
     }
-    if(box.id==='sound') box.checked ? playEffect('chime') : stopSounds();
+    if(box.id==='sound') box.checked ? playEffect('chime') : stopEffects();
+    if(box.id==='music')syncMusic();
     document.body.classList.toggle('low',player.settings.low);
     saveGame();
     updateUI();
@@ -130,6 +134,7 @@ function pauseBattle() {
     byId('resume').hidden=!paused;
     byId('arena-container').classList.toggle('paused',paused);
     if (paused) {stopSounds(); saveGame()}
+    else syncMusic();
     renderLineup();
     tacticalHud();
 }
@@ -142,6 +147,7 @@ function dailyAction() {
 function openHall(name) {
     if(name==='heroes' && currentHall!=='heroes')pickedSlot=Math.max(0,player.lineup.indexOf(player.captain));
     currentHall=name;
+    syncMusic();
     byId('hall-icon').innerHTML=icon(({odds:'star',stats:'power',quests:'chest',goddess:'crown',expeditions:'map',armory:'shield'})[name]||name);
     byId('hall-name').textContent=word(name);
     for(const el of byId('hall-content').children) {
@@ -158,6 +164,7 @@ function openHall(name) {
 function closeHall() {
     byId('hall').style.display='none';
     currentHall='';
+    syncMusic();
 }
 
 function chooseCaptain(id) {
@@ -407,6 +414,7 @@ function paintDial(input){
 
 function syncDials(){
     byId('volume').disabled=!player.settings.sound;
+    byId('musicVolume').disabled=!player.settings.music;
     byId('density').disabled=player.settings.low;
     for(const dial of document.querySelectorAll('.dial input')){
         dial.value=player.settings[dial.id];
@@ -429,6 +437,7 @@ function setupControls(){
         player.settings[dial.id]=Number.isFinite(saved)?Math.max(0,Math.min(100,saved)):100;
         dial.addEventListener('input',()=>{
             player.settings[dial.id]=dial.valueAsNumber;
+            if(dial.id==='musicVolume')syncMusic();
             syncDials();
         });
         dial.addEventListener('change',()=>{
@@ -437,6 +446,8 @@ function setupControls(){
         });
     }
     syncDials();
+    document.addEventListener('click',startMusic,true);
+    document.addEventListener('keydown',startMusic,true);
     document.addEventListener('click',buttonEffect,true);
     const grid=byId('daily-rewards-grid');
     grid.addEventListener('scroll',syncDailyScroll);
@@ -453,3 +464,16 @@ function turnPage(element){
     element.pageTurn?.cancel();
     element.pageTurn=element.animate([{opacity:.35,translate:'0 7px'},{opacity:1,translate:'0 0'}],{duration:210,easing:'ease-out',id:'arena-motion'});
 }
+
+window.arenaBack = () => {
+    if (!gameBooted) return false;
+    const dialog = document.querySelector('dialog[open]');
+    if (dialog) {
+        dialog.close('no');
+        return true;
+    }
+    if (!currentHall && byId('spotlight').hidden && !byId('wiki-drawer').classList.contains('open')
+        && !Array.from(document.querySelectorAll('.modal-overlay')).some(el => getComputedStyle(el).display !== 'none')) return false;
+    document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));
+    return true;
+};

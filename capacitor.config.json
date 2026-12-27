@@ -1,0 +1,8 @@
+{
+  "appId":"com.doloredo.fantasywaifuarena",
+  "appName":"Fantasy Waifu Arena",
+  "webDir":"dist/android",
+  "loggingBehavior":"none",
+  "backgroundColor":"#181328",
+  "server":{"hostname":"localhost","androidScheme":"https"}
+}
